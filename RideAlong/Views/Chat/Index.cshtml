@@ -1,0 +1,17 @@
+﻿@model List<Core.Models.ChatMessage>
+
+<h2>Chat</h2>
+
+<form method="post" asp-action="Send">
+    <input type="hidden" name="senderId" value="user1" />
+    <input type="hidden" name="receiverId" value="user2" />
+    <input type="text" name="content" placeholder="Type a message..." required />
+    <button type="submit">Send</button>
+</form>
+
+@foreach (var msg in Model)
+{
+    <div>
+        <strong>@msg.SenderId:</strong> @msg.Content <small>@msg.SentAt</small>
+    </div>
+}
