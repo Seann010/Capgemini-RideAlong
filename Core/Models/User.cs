@@ -1,45 +1,52 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Models
 {
     public class User
     {
+        public User() { }
+
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public string Id { get; private set; }
+        [Column("id")]
+        public int Id { get; set; }
 
         [Required]
+        [MaxLength(255)]
+        [Column("username")]
+        public string Username { get; set; }
+
+        [Required]
+        [MaxLength(255)]
+        [Column("email")]
+        public string Email { get; set; }
+
+        [Required]
+        [MaxLength(255)]
+        [Column("password_hash")]
+        public string PasswordHash { get; set; }
+
         [MaxLength(50)]
-        public string Nickname { get; private set; }
+        [Column("role")]
+        public string? Role { get; set; }
 
-        [MaxLength(500)]
-        public string Bio { get; private set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        [Column("created_at")]
+        public DateTime CreatedAt { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        public string FirstName { get; private set; }
+        [Column("profilePicture")]
+        public string? ProfilePicture { get; set; }
 
-        [Required]
-        [MaxLength(100)]
-        public string LastName { get; private set; }
-
-        public User(string id, string nickname, string bio, string firstName, string lastName)
+        public User(string username, string email, string passwordHash, string? role = null, string? profilePicture = null)
         {
-            Id = id;
-            Nickname = nickname;
-            Bio = bio;
-            FirstName = firstName;
-            LastName = lastName;
-        }
-
-        public void Update(string? nickname = null, string? bio = null, string? firstName = null, string? lastName = null)
-        {
-            if (nickname != null) Nickname = nickname;
-            if (bio != null) Bio = bio;
-            if (firstName != null) FirstName = firstName;
-            if (lastName != null) LastName = lastName;
+            Username = username;
+            Email = email;
+            PasswordHash = passwordHash;
+            Role = role;
+            ProfilePicture = profilePicture;
+            CreatedAt = DateTime.Now.Date;
         }
     }
 }
-

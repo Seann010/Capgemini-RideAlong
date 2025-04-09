@@ -38,7 +38,8 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Rides</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Chat</a>
+                            @* TODO: USER ID NEEDS TO BE DINAMIC!!! *@
+                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Community</a>

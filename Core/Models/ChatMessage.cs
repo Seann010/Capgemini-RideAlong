@@ -1,32 +1,39 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Core.Models
 {
     public class ChatMessage
     {
         [Key]
-        public Guid Id { get; set; }
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+        [Column("id")]
+        public int Id { get; set; }
 
         [Required]
-        public string SenderId { get; set; }
+        [Column("sender_id")]
+        public int SenderId { get; set; }
 
         [Required]
-        public string ReceiverId { get; set; }
+        [Column("recipient_id")]
+        public int RecipientId { get; set; }
 
-        [Required]
         [StringLength(500)]
-        public string Content { get; set; }
+        [Column("content")]
+        public string? Content { get; set; }
 
-        public DateTime SentAt { get; set; }
-        public ChatMessage(string senderId, string receiverId, string content)
+        [DataType(DataType.DateTime)]
+        [Column("sent_at")]
+        public DateTime? SentAt { get; set; }
+
+        [Column("conversation_id")]
+        public int? ConversationId { get; set; }
+
+        public ChatMessage(int senderId, int recipientId, string content)
         {
             SenderId = senderId;
-            ReceiverId = receiverId;
+            RecipientId = recipientId;
             Content = content;
             SentAt = DateTime.UtcNow;
         }
