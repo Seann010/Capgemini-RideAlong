@@ -8,6 +8,9 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RideAlong.Logic", "RideAlong.Logic\RideAlong.Logic.csproj", "{7BD11D72-1350-480F-BAA2-E669348B53CC}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RideAlong", "RideAlong\RideAlong.csproj", "{7F1684D4-05EA-446C-A470-323BF42BC774}"
+	ProjectSection(ProjectDependencies) = postProject
+		{5E69FBDF-8908-4C97-BDD5-98E825B24011} = {5E69FBDF-8908-4C97-BDD5-98E825B24011}
+	EndProjectSection
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

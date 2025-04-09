@@ -1,32 +1,56 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RideAlong.Models;
+using RideAlong.Logic.Services;
 
-namespace RideAlong.Controllers
+namespace RideAlong.Controllers;
+
+public class HomeController : Controller
 {
-    public class HomeController : Controller
+    private readonly ILogger<HomeController> _logger;
+    private readonly FestivalService _festivalService;
+    public HomeController(ILogger<HomeController> logger, FestivalService festivalService)
     {
-        private readonly ILogger<HomeController> _logger;
+        _logger = logger;
+        _festivalService = festivalService;
+    }
 
-        public HomeController(ILogger<HomeController> logger)
+    public IActionResult Index()
+    {
+        var festivals = _festivalService.GetAllFestivals();
+        var festivalsModel = festivals.Select(f => new FestivalViewModel
         {
-            _logger = logger;
-        }
+            FestivalId = f.FestivalId,
+            FestivalName = f.FestivalName,
+            Latitude = f.Latitude,
+            Longitude = f.Longitude,
+            Address = f.Address,
+            MusicType = f.MusicType,
+            Description = f.Description,
+            Picture = f.Picture
+        }).ToList();
 
-        public IActionResult Index()
-        {
-            return View();
-        }
+        return View(festivalsModel);
+    }
 
-        public IActionResult Privacy()
-        {
-            return View();
-        }
+    public IActionResult Privacy()
+    {
+        return View();
+    }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
-        {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
-        }
+    public IActionResult Login()
+    {
+        return View();
+    }
+
+    public IActionResult Signup()
+    {
+        return View();
+    }
+
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Error()
+    {
+        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
 }

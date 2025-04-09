@@ -1,0 +1,56 @@
+﻿@* @model *@
+@{
+    ViewData["Title"] = "Login";
+}
+
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-content">
+            <h3>Welcome back to <a href="#" class="brand-link">RideAlong</a> !!!</h3>
+            <h1>Log In</h1>
+
+            <form method="post">
+                <div class="form-group">
+                    <label for="Email">Email</label>
+                    <input id="Email" name="Input.Email" class="form-control" aria-required="true" placeholder="Email" />
+                </div>
+
+                <div class="form-group">
+                    <label for="Password">Password</label>
+                    <div class="password-container">
+                        <input id="Password" name="Input.Password" class="form-control" aria-required="true" type="password" placeholder="Password" />
+                        <a href="#" class="forgot-password">Forgot Password?</a>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <button id="login-submit" type="submit" class="login-button">
+                        LOGIN <span class="arrow-icon">→</span>
+                    </button>
+                </div>
+
+                <div class="separator">
+                    <span>or continue with</span>
+                </div>
+
+                <div class="social-login">
+                    <button type="button" class="social-button google">
+                        <div class="social-icon">G</div>
+                    </button>
+                    <button type="button" class="social-button github">
+                        <div class="social-icon">G</div>
+                    </button>
+                    <button type="button" class="social-button facebook">
+                        <div class="social-icon">f</div>
+                    </button>
+                </div>
+
+                <div class="signup-prompt">
+                    Don't have an account yet? <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Signup">Sign up now</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="background-image"></div>
+</div>

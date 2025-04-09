@@ -1,0 +1,140 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Google Map</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <!-- Bootstrap CSS & jQuery -->
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
+
+    <!-- Google Maps API with Places Library -->
+    <script defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=myMap">
+    </script>
+</head>
+
+<body>
+    <div class="container">
+        <fieldset>
+            <legend>Find your destination</legend>
+            <div id="fordragging">
+                <input id="pac-input" class="controls form-control" type="text" placeholder="Search For Keywords">
+                <button type="button" class="btn btn-primary" id="searchid" style="margin-top: 9px;">Search</button>
+            </div>
+            <div id="googleMap" style="height: 500px;"></div>
+        </fieldset>
+    </div>
+
+    <script>
+        let map;
+        let markers = [];
+        let geocoder;
+
+        function myMap() {
+          const myCenter = new google.maps.LatLng(51.4416, 5.4697); // Eindhoven
+
+          const mapProp = {
+            center: myCenter,
+            zoom: 13,
+            scrollwheel: true,
+            draggable: true,
+            mapTypeId: google.maps.MapTypeId.ROADMAP
+          };
+
+          map = new google.maps.Map(document.getElementById("googleMap"), mapProp);
+          geocoder = new google.maps.Geocoder();
+
+          const trafficLayer = new google.maps.TrafficLayer();
+          trafficLayer.setMap(map);
+
+          const input = document.getElementById("pac-input");
+          const button = document.getElementById("searchid");
+          const searchBox = new google.maps.places.Autocomplete(input);
+
+          map.controls[google.maps.ControlPosition.TOP_CENTER].push(input);
+          map.controls[google.maps.ControlPosition.TOP_CENTER].push(button);
+
+          button.onclick = function () {
+            const event = new KeyboardEvent('keydown', { keyCode: 13 });
+            input.dispatchEvent(event);
+          };
+
+          searchBox.addListener("place_changed", function () {
+            const place = searchBox.getPlace();
+            if (!place.geometry) return;
+
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+
+            const bounds = new google.maps.LatLngBounds();
+
+            const marker = new google.maps.Marker({
+              map: map,
+              title: place.name,
+              position: place.geometry.location
+            });
+
+            markers.push(marker);
+
+            const infoWindow = new google.maps.InfoWindow({
+              content: `<strong>${place.name}</strong><br>${place.formatted_address}`
+            });
+
+            marker.addListener('click', function () {
+              infoWindow.open(map, marker);
+            });
+
+            if (place.geometry.viewport) {
+              bounds.union(place.geometry.viewport);
+            } else {
+              bounds.extend(place.geometry.location);
+            }
+
+            map.fitBounds(bounds);
+          });
+
+          map.addListener("click", function (event) {
+            addCustomMarker(event.latLng);
+          });
+        }
+
+        function addCustomMarker(location) {
+          geocoder.geocode({ location: location }, function (results, status) {
+            let address = "Unknown address";
+            if (status === "OK" && results[0]) {
+              address = results[0].formatted_address;
+            }
+
+            const marker = new google.maps.Marker({
+              position: location,
+              map: map,
+              animation: google.maps.Animation.DROP,
+              title: "You clicked here!",
+              draggable: true
+            });
+
+            const infoWindow = new google.maps.InfoWindow({
+              content: `
+                <div class="info-window">
+                  <img src="https://randomuser.me/api/portraits/men/${Math.floor(Math.random() * 90)}.jpg" alt="Profile">
+                  <div>
+                    <strong>User Name</strong><br>
+                    ${address}
+                  </div>
+                </div>
+              `
+            });
+
+            marker.addListener("click", function () {
+              infoWindow.open(map, marker);
+            });
+
+            markers.push(marker);
+          });
+        }
+    </script>
+</body>
+</html>

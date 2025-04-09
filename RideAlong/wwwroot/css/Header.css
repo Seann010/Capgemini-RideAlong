@@ -1,0 +1,121 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+
+header {
+    background-color: #262626;
+    padding: 10px 0;
+    font-family: 'Urbanist', sans-serif;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+}
+
+.navbar {
+    background-color: transparent !important;
+    padding: 0 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    width: 50px; /* Adjust the width as needed */
+    height: auto; /* Maintain aspect ratio */
+    margin-right: 10px; /* Space between logo and text */
+}
+
+.navbar-brand {
+    color: white !important;
+    font-size: 1.5rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+}
+
+    .navbar-brand img {
+        margin-right: 10px;
+        height: 30px;
+    }
+
+.navbar-nav {
+    margin: 0 auto;
+}
+
+.nav-link {
+    color: #ffffff !important;
+    font-size: 1rem;
+    margin: 0 15px;
+    transition: color 0.3s ease;
+}
+
+    .nav-link:hover {
+        color: #3A7D92 !important;
+    }
+
+
+.button-group {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-left: auto;
+}
+
+    .button-group button {
+        margin-left: 10px;
+        padding: 8px 30px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+        .button-group button:nth-child(1) {
+            background-color: #3A7D92;
+            color: #ffffff;
+            border: none;
+        }
+
+            .button-group button:nth-child(1):hover {
+                background-color: white;
+                color: #3A7D92;
+            }
+
+        .button-group button:nth-child(2) {
+            background-color: white;
+            color: #3A7D92;
+            border: 1px solid #1a1a1a;
+        }
+
+            .button-group button:nth-child(2):hover {
+                background-color: #3A7D92;
+                color: #ffffff;
+            }
+
+/* Responsive adjustments */
+@media (max-width: 576px) {
+    .navbar-nav {
+        text-align: center;
+    }
+
+        .navbar-nav button {
+            margin: 10px 0;
+            width: 100%;
+        }
+
+    .nav-link {
+        margin: 10px 0;
+    }
+}
+
+@media (max-width: 768px) {
+    .button-group {
+        margin-top: 10px;
+        margin-bottom: 10px;
+    }
+
+    .navbar-collapse {
+        justify-content: flex-start;
+    }
+}

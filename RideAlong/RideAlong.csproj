@@ -7,4 +7,13 @@
     <RootNamespace>RideAlong</RootNamespace>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RideAlong.Logic\RideAlong.Logic.csproj" />
+    <ProjectReference Include="..\RideAlong.Data\RideAlong.Data.csproj" />
+  </ItemGroup>
+
 </Project>

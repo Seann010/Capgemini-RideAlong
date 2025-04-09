@@ -1,8 +1,72 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
-}
+﻿@model IEnumerable<RideAlong.Models.FestivalViewModel>
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<link rel="stylesheet" href="~/css/Index.css" asp-append-version="true" />
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" />
+
+<section class="hero-section">
+    <div class="hero-content">
+        <h1>FESTIVAL TRAVEL MADE EASY<span>Ride Together, Enjoy the Journey!</span></h1>
+        <div class="search-bar">
+            <input type="text" id="festivalSearch" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
+            <button type="submit" onclick="searchFestival()"><span class="search-icon"></span></button>
+        </div>
+        <div class="festival-results">
+            @if (Model != null && Model.Any())
+            {
+                @foreach (var festival in Model)
+                {
+                    <div class="festival-item">
+                        <h2>@festival.FestivalName</h2>
+                        <p>@festival.Description</p>
+                        <span class="festival-location">@festival.Address</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p>No festivals found.</p>
+            }
+        </div>
+    </div>
+</section>
+
+
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<script type="text/javascript">
+    $(document).ready(function () {
+        $("#festivalSearch").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    url: '@Url.Action("FestivalDetail", "Festival")',
+                    dataType: "json",
+                    data: { term: request.term },
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return {
+                                label: item.label,
+                                value: item.value,
+                                location: item.location
+                            };
+                        }));
+                    }
+                });
+            },
+            minLength: 1,
+            select: function (event, ui) {
+                window.location.href = '@Url.Action("Index", "Home")?searchTerm=' + encodeURIComponent(ui.item.value);
+            }
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<div><span class='suggestion-icon'></span>" + item.label + "<span class='suggestion-location'>" + item.location + "</span></div>")
+                .appendTo(ul);
+        };
+
+        function searchFestival() {
+            var searchTerm = $("#festivalSearch").val();
+            if (searchTerm) {
+                window.location.href = '@Url.Action("Index", "Home")?searchTerm=' + encodeURIComponent(searchTerm);
+            }
+        }
+    });
+</script>
