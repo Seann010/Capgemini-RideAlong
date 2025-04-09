@@ -86,7 +86,7 @@ $RECYCLE.BIN/
 *.publishsettings
 
 # Layer-specific exclusions
-Capgemini/*.csproj.user
+RideAlong/*.csproj.user
 RideAlong.Data/*.csproj.user
 RideAlong.Logic/*.csproj.user
 
