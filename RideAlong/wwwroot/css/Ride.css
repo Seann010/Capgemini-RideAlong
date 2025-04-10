@@ -71,7 +71,7 @@ textarea.form-control {
     display: block;
 }
 
-.btn-primary {
+.Ride-btn-primary {
     background-color: var(--accent-color);
     color: white;
     border: none;
@@ -84,7 +84,7 @@ textarea.form-control {
     width: 100%;
 }
 
-    .btn-primary:hover {
+    .Ride-btn-primary:hover {
         background-color: var(--dark-accent);
     }
 
