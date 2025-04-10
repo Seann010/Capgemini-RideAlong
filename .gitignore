@@ -95,3 +95,8 @@ RideAlong.Logic/*.csproj.user
 **/obj/**/*.AssemblyAttributes.cs
 **/obj/**/*.assets.json
 **/obj/**/*.nuget.*
+
+Core/obj/
+Core/bin/
+DAL/obj/
+DAL/bin/

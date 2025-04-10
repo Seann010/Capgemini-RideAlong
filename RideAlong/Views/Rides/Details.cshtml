@@ -1,0 +1,76 @@
+﻿@model RideAlong.Logic.Models.Ride
+@{
+    ViewData["Title"] = "Details";
+}
+
+<div class="content-area">
+    <section class="form-section">
+        <h2>Ride Details</h2>
+        <div class="ride-details">
+            <dl class="row">
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.id)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.id)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.user_id)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.user_id)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.start_location_id)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.start_location_id)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.end_location_id)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.end_location_id)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.Departure_time)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.Departure_time)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.available_seats)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.available_seats)
+                </dd>
+                <dt class="col-sm-4">
+                    @Html.DisplayNameFor(model => model.notes)
+                </dt>
+                <dd class="col-sm-8">
+                    @Html.DisplayFor(model => model.notes)
+                </dd>
+            </dl>
+        </div>
+        <div class="action-buttons">
+            @Html.ActionLink("Edit", "Edit", new { id = Model.id }, new { @class = "btn btn-primary" })
+            <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+        </div>
+    </section>
+
+    <section class="passengers-section">
+        <h2>Passengers</h2>
+
+        <div class="passenger-card">
+            <div class="passenger-info">
+                <span class="passenger-name">John Nguyen</span>
+                <span class="passenger-details">5 successful trips</span>
+            </div>
+            <div class="action-buttons">
+                <button class="btn-small btn-accept">Accept</button>
+                <button class="btn-small btn-reject">Decline</button>
+            </div>
+        </div>
+        </div>
+    </section>
+</div>

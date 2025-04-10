@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="~/css/Header.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/LoginPage.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/signupPage.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Ride.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Map.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RideAlong.styles.css" asp-append-version="true" />
 </head>
 <body>
@@ -35,10 +37,14 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Festival" asp-action="FestivalsList">Festivals</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Rides</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Rides" asp-action="Index">Rides</a>
+                        </li>                        
+                        <li class="nav-item">
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Map" asp-action="Index">Rides</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Chat</a>
+                            @* TODO: USER ID NEEDS TO BE DINAMIC!!! *@
+                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Community</a>
@@ -71,6 +77,9 @@
         </footer>
     }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
