@@ -35,7 +35,8 @@ namespace Core.Models
             SenderId = senderId;
             RecipientId = recipientId;
             Content = content;
-            SentAt = DateTime.UtcNow;
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
+            SentAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
         }
     }
 }
