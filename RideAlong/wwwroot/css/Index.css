@@ -10,13 +10,13 @@ body {
     background-color: black; 
     background-size: cover;
     background-position: center;
-    height: 400px;
     display: flex;
     justify-content: center;
     align-items: center;
     text-align: center;
     position: relative;
     opacity: 0.8; 
+    height: 100vh;
 }
 
     .hero-section::before {

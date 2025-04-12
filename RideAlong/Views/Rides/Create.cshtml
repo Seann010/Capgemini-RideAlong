@@ -1,0 +1,58 @@
+﻿@model RideAlong.Logic.Models.Ride
+
+@{
+    ViewData["Title"] = "Create";
+}
+
+<h1>Create</h1>
+
+<h4>Ride</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+<form asp-action="Create" enctype="multipart/form-data">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            @* <div class="form-group"> *@
+            @*     <label asp-for="user_id" class="control-label"></label> *@
+            @*     <input asp-for="user_id" class="form-control" /> *@
+            @*     <span asp-validation-for="user_id" class="text-danger"></span> *@
+            @* </div> *@
+            @* <div class="form-group"> *@
+            @*     <label asp-for="start_location_id" class="control-label"></label> *@
+            @*     <input asp-for="start_location_id" class="form-control" /> *@
+            @*     <span asp-validation-for="start_location_id" class="text-danger"></span> *@
+            @* </div> *@
+            @* <div class="form-group"> *@
+            @*     <label asp-for="end_location_id" class="control-label"></label> *@
+            @*     <input asp-for="end_location_id" class="form-control" /> *@
+            @*     <span asp-validation-for="end_location_id" class="text-danger"></span> *@
+            @* </div> *@
+            <div class="form-group">
+                <label asp-for="Departure_time" class="control-label"></label>
+                <input asp-for="Departure_time" class="form-control" />
+                <span asp-validation-for="Departure_time" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="available_seats" class="control-label"></label>
+                <input asp-for="available_seats" class="form-control" />
+                <span asp-validation-for="available_seats" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="notes" class="control-label"></label>
+                <input asp-for="notes" class="form-control" />
+                <span asp-validation-for="notes" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

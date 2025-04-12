@@ -1,0 +1,65 @@
+﻿@model IEnumerable<RideAlong.Logic.Models.Ride>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.user_id)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.start_location_id)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.end_location_id)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Departure_time)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.available_seats)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.notes)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.user_id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.start_location_id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.end_location_id)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Departure_time)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.available_seats)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.notes)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

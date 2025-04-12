@@ -1,32 +1,17 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Google Map</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+﻿@{
+    ViewData["Title"] = "Map";
+}
 
-    <!-- Bootstrap CSS & jQuery -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css">
-    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
-
-    <!-- Google Maps API with Places Library -->
-    <script defer
-            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=myMap">
-    </script>
-</head>
-
-<body>
-    <div class="container">
-        <fieldset>
-            <legend>Find your destination</legend>
-            <div id="fordragging">
-                <input id="pac-input" class="controls form-control" type="text" placeholder="Search For Keywords">
-                <button type="button" class="btn btn-primary" id="searchid" style="margin-top: 9px;">Search</button>
-            </div>
-            <div id="googleMap" style="height: 500px;"></div>
-        </fieldset>
-    </div>
+<div class="map-container">
+    <fieldset>
+        <legend>Find your destination</legend>
+        <div id="fordragging">
+            <input id="pac-input" class="controls form-control" type="text" placeholder="Search For Keywords">
+            <button type="button" class="btn btn-primary" id="searchid">Search</button>
+        </div>
+        <div id="googleMap" style="height: 500px;"></div>
+    </fieldset>
+</div>
 
     <script>
         let map;
@@ -136,5 +121,8 @@
           });
         }
     </script>
-</body>
-</html>
+
+    <script defer
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=myMap">
+    </script>
+
