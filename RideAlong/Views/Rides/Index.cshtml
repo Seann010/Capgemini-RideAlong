@@ -1,65 +1,111 @@
 ﻿@model IEnumerable<RideAlong.Logic.Models.Ride>
-
 @{
-    ViewData["Title"] = "Index";
+    ViewData["Title"] = "Rides";
 }
 
-<h1>Index</h1>
+<div class="rides-container">
+    <h1>Rides</h1>
+    <div class="action-bar">
+        <a asp-action="Create" class="btn btn-primary">Create New Ride</a>
+    </div>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.user_id)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.start_location_id)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.end_location_id)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Departure_time)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.available_seats)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.notes)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-@foreach (var item in Model) {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.user_id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.start_location_id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.end_location_id)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Departure_time)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.available_seats)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.notes)
-            </td>
-            <td>
-                <a asp-action="Edit" asp-route-id="@item.id">Edit</a> |
-                <a asp-action="Details" asp-route-id="@item.id">Details</a> |
-                <a asp-action="Delete" asp-route-id="@item.id">Delete</a>
-            </td>
-        </tr>
+    <div class="rides-list">
+        @foreach (var ride in Model)
+        {
+                <div class="ride-card">
+                    <div class="ride-header" onclick="toggleRideDetails('@ride.id')">
+                        <div class="ride-summary">
+                            <div class="ride-route">
+                                <span class="location">@Html.DisplayFor(modelItem => ride.start_location_id)</span>
+                                <span class="direction-arrow">→</span>
+                                <span class="location">@Html.DisplayFor(modelItem => ride.end_location_id)</span>
+                            </div>
+                            <div class="ride-time">
+                                <i class="fa fa-clock-o"></i> @Html.DisplayFor(modelItem => ride.Departure_time)
+                            </div>
+                        </div>
+                        <div class="ride-seats">
+                            <span class="seats-available">@Html.DisplayFor(modelItem => ride.available_seats) seats available</span>
+                            <i class="fa fa-chevron-down toggle-icon" id="icon-@ride.id"></i>
+                        </div>
+                    </div>
+                            <div class="ride-details" id="details-@ride.id" style="display: none;">
+                            <div class="ride-info">
+                                <h3>Ride Details</h3>
+                                <h3>Link to Driver profile</h3>
+                                <dl class="details-grid">
+                                    @* <dt>Driver</dt> *@
+                                    @* <dd>@Html.DisplayFor(modelItem => ride.user_id)</dd> *@
+
+                                    <dt>From</dt>
+                                    <dd>@Html.DisplayFor(modelItem => ride.start_location_id)</dd>
+
+                                    <dt>To</dt>
+                                    <dd>@Html.DisplayFor(modelItem => ride.end_location_id)</dd>
+
+                                    <dt>Departure</dt>
+                                    <dd>@Html.DisplayFor(modelItem => ride.Departure_time)</dd>
+
+                                    <dt>Available Seats</dt>
+                                    <dd>@Html.DisplayFor(modelItem => ride.available_seats)</dd>
+
+                                    <dt>Notes</dt>
+                                    <dd>@Html.DisplayFor(modelItem => ride.notes)</dd>
+                                </dl>
+                            </div>
+
+                            <div class="ride-passengers">
+                                <h3>Passengers</h3>
+                                <div class="passengers-list">
+                                    <div class="passenger-card">
+                                        <div class="passenger-info">
+                                            <span class="passenger-name">John Nguyen</span>
+                                            <span class="passenger-details">5 successful trips</span>
+                                        </div>
+                                        <div class="passenger-actions">
+                                            <button class="btn-small btn-accept">Accept</button>
+                                            <button class="btn-small btn-reject">Decline</button>
+                                        </div>
+                                    </div>
+                                    <div class="passenger-card">
+                                        <div class="passenger-info">
+                                            <span class="passenger-name">Sarah Johnson</span>
+                                            <span class="passenger-details">2 successful trips</span>
+                                        </div>
+                                        <div class="passenger-actions">
+                                            <button class="btn-small btn-accept">Accept</button>
+                                            <button class="btn-small btn-reject">Decline</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* @if(User is ride Creator or Admin){} *@
+                        <div class="ride-actions">
+                            <a asp-action="Edit" asp-route-id="@ride.id" class="btn btn-secondary">Edit</a>
+                            <a asp-action="Details" asp-route-id="@ride.id" class="btn btn-info">Details</a>
+                        </div>
+                    </div>
+        }
+    </div>
+</div>
+
+<script>
+function toggleRideDetails(rideId) {
+    const detailsElement = document.getElementById(`details-${rideId}`);
+    const iconElement = document.getElementById(`icon-${rideId}`);
+
+    if (detailsElement.style.display === 'none') {
+        detailsElement.style.display = 'flex';
+        iconElement.classList.add('active');
+
+        setTimeout(() => {
+            detailsElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+    } else {
+        detailsElement.style.display = 'none';
+        iconElement.classList.remove('active');
+    }
 }
-    </tbody>
-</table>
+</script>

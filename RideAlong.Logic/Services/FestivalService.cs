@@ -15,6 +15,7 @@ namespace RideAlong.Logic.Services
         {
             _festivalRepository = festivalRepository;
         }
+
         //public List<FestivalsModel> GetAllFestivals()
         //{
         //    return _festivalRepository.FestivalsList();

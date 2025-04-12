@@ -3,58 +3,65 @@
     var contacts = (List<RideAlong.Logic.Models.Contact>)ViewBag.Contacts;
     int userId = (int)ViewBag.UserId;
     int contactId = ViewBag.ContactId != null ? (int)ViewBag.ContactId : 0;
-}
+}    
 
-<h2 class="text-light mb-3">Chat</h2>
-
-<div style="display: flex; gap: 2rem;">
-    <!-- Contacts Sidebar -->
-    <div style="min-width: 200px;">
-        <h5 class="text-light">Contacts</h5>
-        <ul class="list-unstyled">
-            @foreach (var contact in contacts)
-            {
-                <li>
-                    <a href="@Url.Action("Index", new { contactId = contact.ContactUserId })"
-                       style="color: @(contact.ContactUserId == contactId ? "#0d6efd" : "#17a2b8"); text-decoration: none;">
-                        User @contact.ContactUserId
-                    </a>
-                </li>
-            }
-        </ul>
-    </div>
-
-    <!-- Chat Window -->
-    <div style="flex: 1;">
-        @if (contactId != 0)
-        {
-            <div style="background-color: #1f1f1f; padding: 1rem; border-radius: 10px; max-height: 400px; overflow-y: auto;">
-                @foreach (var msg in Model)
+<div class="parent-container">
+    <h2 class="text-light mb-3">Chat</h2>
+    <div class="chat-container">
+        <!-- Contacts Sidebar -->
+        <div class="contacts-sidebar">
+            <h5>Contacts</h5>
+            <ul class="list-unstyled">
+                @foreach (var contact in contacts)
                 {
-                    <div style="margin-bottom: 0.75rem;">
-                        <strong style="color: #17a2b8;">@msg.SenderId:</strong>
-                        <span style="color: #f8f9fa;">@msg.Content</span>
-                        <small style="color: #6c757d; display: block;">@msg.SentAt</small>
-                    </div>
+                    <li class="contact-item @(contact.ContactUserId == contactId ? "active-contact" : "")">
+                        <a href="@Url.Action("Index", new { contactId = contact.ContactUserId })" class="contact-link">
+                            <div class="contact-container">
+                                <div class="contact-avatar">
+                                    <img src="/api/placeholder/50/50" alt="User @contact.ContactUserId" />
+                                </div>
+                                <div class="contact-info">
+                                    <div class="contact-name">User @contact.ContactUserId</div>
+                                    <div class="contact-preview">Contact Preview</div>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
                 }
-            </div>
+            </ul>
+        </div>
 
-            <form method="post" asp-action="Send" class="mt-4">
-                <input type="hidden" name="senderId" value="@userId" />
-                <input type="hidden" name="receiverId" value="@contactId" />
-                <div style="display: flex; gap: 0.5rem;">
-                    <input type="text" name="content" placeholder="Type a message..." required
-                           style="flex: 1; padding: 0.5rem; border-radius: 5px; border: none;" />
-                    <button type="submit"
-                            style="padding: 0.5rem 1rem; background-color: #0d6efd; color: white; border: none; border-radius: 5px;">
-                        Send
-                    </button>
-                </div>
-            </form>
-        }
-        else
-        {
-            <p class="text-light">Select a contact to start chatting.</p>
-        }
+        <!-- Chat Window -->
+        <div class="chat-window">
+            @if (contactId != 0)
+            {
+                    <div class="chat-messages">
+                    @foreach (var msg in Model)
+                    {
+                                <div class="@(msg.SenderId == userId ? "message-sent" : "message-received")">
+                                    <div class="message-bubble">
+                                @if (msg.SenderId != userId)
+                                {
+                                                <div class="message-sender">User @msg.SenderId</div>
+                                }
+                                        <div class="message-content">@msg.Content</div>
+                                        <div class="message-time">@msg.SentAt</div>
+                                    </div>
+                                </div>
+                    }
+                    </div>
+
+                    <form method="post" asp-action="Send" class="message-form">
+                        <input type="hidden" name="senderId" value="@userId" />
+                        <input type="hidden" name="receiverId" value="@contactId" />
+                        <input type="text" name="content" class="message-input" placeholder="Type a message..." required />
+                        <button type="submit" class="send-button">Send</button>
+                    </form>
+            }
+            else
+            {
+                    <p class="no-contact-selected">Select a contact to start chatting.</p>
+            }
+        </div>
     </div>
 </div>
