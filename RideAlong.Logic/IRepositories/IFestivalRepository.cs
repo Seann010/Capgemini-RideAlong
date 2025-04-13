@@ -4,12 +4,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using RideAlong.Logic.DTO;
+using RideAlong.Logic.Models; 
 
 namespace RideAlong.Logic.IRepositories
 {
     public interface IFestivalRepository
     {
-        //List<FestivalDto> FestivalsList(); 
-        List<FestivalDto> FestivalsList(string searchTerm = null);
+        List<FestivalModel> GetFestivalsByName(string name);
+        FestivalModel GetFestivalById (int id); 
     }
 }

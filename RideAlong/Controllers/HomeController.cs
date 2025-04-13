@@ -14,10 +14,27 @@ public class HomeController : Controller
         _logger = logger;
         _festivalService = festivalService;
     }
-
-    public IActionResult Index()
+    //public IActionResult FestivalsList()
+    //{
+    //    var festivals = _festivalService.GetFestivalsByName(null);
+    //    var festivalsList = festivals.Select(f => new FestivalViewModel
+    //    {
+    //        FestivalId = f.FestivalId,
+    //        FestivalName = f.FestivalName,
+    //        Latitude = f.Latitude,
+    //        Longitude = f.Longitude,
+    //        Address = f.Address,
+    //        MusicType = f.MusicType,
+    //        Description = f.Description,
+    //        Picture = f.Picture
+    //    }).ToList();
+    //    return View(festivalsList);
+    //}
+    [HttpGet]
+    public IActionResult Index(string searchTerm = null)
     {
-        var festivals = _festivalService.GetAllFestivals();
+        // Fetch festivals for initial display (optional)
+        var festivals = _festivalService.GetFestivalsByName(searchTerm);
         var festivalsModel = festivals.Select(f => new FestivalViewModel
         {
             FestivalId = f.FestivalId,
@@ -30,9 +47,9 @@ public class HomeController : Controller
             Picture = f.Picture
         }).ToList();
 
+        ViewBag.SearchTerm = searchTerm; // Pass search term to view for input binding
         return View(festivalsModel);
     }
-
     public IActionResult Privacy()
     {
         return View();
