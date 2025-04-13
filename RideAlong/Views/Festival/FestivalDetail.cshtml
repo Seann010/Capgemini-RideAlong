@@ -1,6 +1,20 @@
 ﻿@model RideAlong.Models.FestivalViewModel
 
-<h1>@Model.FestivalName</h1>
-<p>@Model.Description</p>
-<p>Location: @Model.Address</p>
-<p>Music Type: @Model.MusicType</p>
+<link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
+<section class="festival-detail-section">
+    <div class="festival-detail-content">
+        <h1 class="festival-title">
+            @Model.FestivalName
+        </h1>
+        <p class="festival-description">@Model.Description</p>
+        <div class="festival-info">
+            <p><span class="info-label">Location:</span> @Model.Address</p>
+            <p><span class="info-label">Music Type:</span> @Model.MusicType</p>
+            <p><span class="info-label">Picture:</span> @Model.Picture</p>
+        </div>
+        <div class="button-group">
+            <a href="" class="cta-button">Make A Ride</a>
+            <button class="list-btn">List of Riders</button>
+        </div>
+    </div>
+</section>
