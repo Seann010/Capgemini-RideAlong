@@ -2,6 +2,7 @@
 using RideAlong.Models;
 using RideAlong.Logic.Services;
 using RideAlong.Logic.DTO;
+using RideAlong.Logic.Models;
 
 
 namespace RideAlong.Controllers
@@ -13,27 +14,10 @@ namespace RideAlong.Controllers
         {
             _festivalService = festivalService;
         }
-        //public IActionResult FestivalsList()
-        //{
-        //    IEnumerable<FestivalsModel> festivals = _festivalService.GetAllFestivals(); 
-        //    var festivalsModel = festivals.Select(f => new FestivalViewModel
-        //    {
-        //        FestivalId = f.FestivalId,
-        //        FestivalName = f.FestivalName,
-        //        Latitude = f.Latitude,
-        //        Longitude = f.Longitude,
-        //        Address = f.Address,
-        //        MusicType = f.MusicType,
-        //        Description = f.Description,
-        //        Picture = f.Picture
-        //    }).ToList();
-        //    return View(festivalsModel); 
-        //}
-
-        public IActionResult FestivalsList(string searchTerm = null)
+        public IActionResult FestivalsList()
         {
-            IEnumerable<FestivalDto> festivals = _festivalService.GetAllFestivals(searchTerm);
-            var festivalsModel = festivals.Select(f => new FestivalViewModel
+            var festivals = _festivalService.GetFestivalsByName(null);
+            var festivalsList = festivals.Select(f => new FestivalViewModel
             {
                 FestivalId = f.FestivalId,
                 FestivalName = f.FestivalName,
@@ -44,7 +28,41 @@ namespace RideAlong.Controllers
                 Description = f.Description,
                 Picture = f.Picture
             }).ToList();
-            return View(festivalsModel);
+            return View(festivalsList);
+        }
+        [HttpGet]
+        public IActionResult SearchFestivals(string term)
+        {
+            var festivals = _festivalService.GetFestivalsByName(term);
+            var suggestions = festivals.Select(f => new
+            {
+                label = f.FestivalName,
+                value = f.FestivalName,
+                id = f.FestivalId,
+                location = f.Address ?? "Unknown Location", 
+            }).ToList();
+            return Json(suggestions);
+        }
+        [HttpGet]
+        public IActionResult FestivalDetail(int id)
+        {
+            var festival = _festivalService.GetFestivalById(id);
+            if (festival == null)
+            {
+                return NotFound();
+            }
+            var festivalViewModel = new FestivalViewModel
+            {
+                FestivalId = festival.FestivalId,
+                FestivalName = festival.FestivalName,
+                Latitude = festival.Latitude,
+                Longitude = festival.Longitude,
+                Address = festival.Address,
+                MusicType = festival.MusicType,
+                Description = festival.Description,
+                Picture = festival.Picture
+            };
+            return View(festivalViewModel);
         }
     }
 }

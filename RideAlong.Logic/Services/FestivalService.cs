@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.DTO;
+using RideAlong.Logic.Models;
 
 namespace RideAlong.Logic.Services
 {
@@ -15,16 +16,14 @@ namespace RideAlong.Logic.Services
         {
             _festivalRepository = festivalRepository;
         }
-
-        //public List<FestivalsModel> GetAllFestivals()
-        //{
-        //    return _festivalRepository.FestivalsList();
-        //}
-
-        public List<FestivalDto> GetAllFestivals(string searchTerm = null)
+        public List<FestivalModel> GetFestivalsByName(string name)
         {
-            return _festivalRepository.FestivalsList(searchTerm);
+            return _festivalRepository.GetFestivalsByName(name);
         }
+        public FestivalModel GetFestivalById(int id)
+        {
+            return _festivalRepository.GetFestivalById(id);
+        }   
 
     }
 }

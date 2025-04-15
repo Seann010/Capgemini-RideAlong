@@ -1,24 +1,25 @@
 ﻿@model IEnumerable<RideAlong.Models.FestivalViewModel>
+@using System.Linq
 
 <link rel="stylesheet" href="~/css/Index.css" asp-append-version="true" />
-<link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" />
+<link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
 
 <section class="hero-section">
     <div class="hero-content">
         <h1>FESTIVAL TRAVEL MADE EASY<span>Ride Together, Enjoy the Journey!</span></h1>
         <div class="search-bar">
             <input type="text" id="festivalSearch" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
-            <button type="submit" onclick="searchFestival()"><span class="search-icon"></span></button>
+            <button type="submit"><span class="search-icon"></span></button>
+
+            @* <button type="submit" onclick="searchFestival()"><span class="search-icon"></span></button> *@
         </div>
-        <div class="festival-results">
+        <div class="festival-results" id="festivalResultsContainer" style="@(string.IsNullOrEmpty(ViewBag.SearchTerm) ? "display:none;" : "")">
             @if (Model != null && Model.Any())
             {
                 @foreach (var festival in Model)
                 {
                     <div class="festival-item">
-                        <h2>@festival.FestivalName</h2>
-                        <p>@festival.Description</p>
-                        <span class="festival-location">@festival.Address</span>
+                        <h3>@festival.FestivalName</h3>
                     </div>
                 }
             }
@@ -30,15 +31,29 @@
     </div>
 </section>
 
-
-<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-<script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
 <script type="text/javascript">
-    $(document).ready(function () {
+    // function searchFestival() {
+    //     var searchTerm = $("#festivalSearch").val();
+    //     if (searchTerm) {
+    //         $("#festivalResultsContainer").show();
+    //         window.location.href = '@Url.Action("Index", "Home")?searchTerm=' + encodeURIComponent(searchTerm);
+    //     }
+    // }
+
+    jQuery(document).ready(function ($) {
+        $("#festivalSearch").keypress(function (e) {
+            if (e.which == 13) {
+                searchFestival();
+                return false;
+            }
+        });
+
         $("#festivalSearch").autocomplete({
             source: function (request, response) {
                 $.ajax({
-                    url: '@Url.Action("FestivalDetail", "Festival")',
+                    url: '@Url.Action("SearchFestivals", "Festival")',
                     dataType: "json",
                     data: { term: request.term },
                     success: function (data) {
@@ -46,27 +61,30 @@
                             return {
                                 label: item.label,
                                 value: item.value,
+                                id: item.id, 
                                 location: item.location
                             };
                         }));
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("AJAX error:", error);
+                        response([]);
                     }
                 });
             },
             minLength: 1,
             select: function (event, ui) {
-                window.location.href = '@Url.Action("Index", "Home")?searchTerm=' + encodeURIComponent(ui.item.value);
+                $("#festivalSearch").val(ui.item.value);
+                window.location.href = '@Url.Action("FestivalDetail", "Festival")/' + ui.item.id;
             }
         }).data("ui-autocomplete")._renderItem = function (ul, item) {
             return $("<li>")
-                .append("<div><span class='suggestion-icon'></span>" + item.label + "<span class='suggestion-location'>" + item.location + "</span></div>")
+                .append("<div class='suggestion-item'>" +
+                        "<span class='suggestion-icon'></span>" +
+                        "<span class='suggestion-name'>" + item.label + "</span>" +
+                        "<span class='suggestion-location'>" + item.location + "</span>" +
+                        "</div>")
                 .appendTo(ul);
         };
-
-        function searchFestival() {
-            var searchTerm = $("#festivalSearch").val();
-            if (searchTerm) {
-                window.location.href = '@Url.Action("Index", "Home")?searchTerm=' + encodeURIComponent(searchTerm);
-            }
-        }
     });
 </script>

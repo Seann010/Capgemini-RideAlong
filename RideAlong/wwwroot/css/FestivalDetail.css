@@ -1,0 +1,154 @@
+﻿@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
+
+.festival-detail-section {
+    background-color: #262626;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+    position: relative;
+    margin-top: 50px;
+
+}
+.festival-detail-content {
+    max-width: 800px;
+    width: 100%;
+    text-align: center;
+    color: #ffffff;
+    background-color: rgba(0, 0, 0, 0.7);
+    border-radius: 15px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    padding: 10px 50px;
+}
+
+.festival-title {
+    font-family: 'Urbanist', sans-serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: #ffffff;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    line-height: 1.2;
+}
+
+.festival-description {
+    font-size: 1.1rem;
+    font-weight: 400;
+    color: #d3d3d3;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.festival-info {
+    margin-bottom: 30px;
+    text-align: left;
+    display: inline-block;
+    padding: 0 50px; 
+}
+
+    .festival-info p {
+        font-size: 1rem;
+        font-weight: 500;
+        color: #ffffff;
+        margin: 10px 0;
+    }
+
+.info-label {
+    font-weight: 700;
+    color: #3A7D92;
+    margin-right: 10px;
+}
+
+.button-group {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+}
+    .button-group button:nth-child(2) {
+        background-color: white;
+        color: #3A7D92;
+        border: 1px solid #1a1a1a;
+        border-radius: 25px;
+        padding: 0 30px;
+        height: 55px;
+    }
+
+.cta-button, .list-btn {
+    display: inline-block;
+    padding: 12px 40px;
+    background-color: #ffffff;
+    color: #262626;
+    font-family: 'Urbanist', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 25px;
+    transition: background-color 0.3s ease, color 0.3s ease;
+    border: 2px solid transparent;
+}
+
+    .cta-button:hover {
+        background-color: #3A7D92;
+        color: #ffffff;
+    }
+.cta-button{
+    width: 500px;
+}
+.list-btn {
+    padding: 12px 40px;
+    height: 40px;
+    border-radius: 25px;
+}
+@media (max-width: 768px) {
+    .festival-detail-section {
+        padding: 30px 15px;
+    }
+
+    .festival-detail-content {
+        padding: 30px;
+    }
+
+    .festival-title {
+        font-size: 2.5rem;
+    }
+
+    .festival-description {
+        font-size: 1rem;
+    }
+
+    .festival-info p {
+        font-size: 0.9rem;
+    }
+
+    .cta-button {
+        padding: 10px 30px;
+        font-size: 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .festival-detail-content {
+        padding: 20px;
+    }
+
+    .festival-title {
+        font-size: 2rem;
+    }
+
+    .festival-description {
+        font-size: 0.9rem;
+    }
+
+    .festival-info p {
+        font-size: 0.85rem;
+    }
+
+    .cta-button {
+        padding: 8px 25px;
+        font-size: 0.9rem;
+    }
+}
