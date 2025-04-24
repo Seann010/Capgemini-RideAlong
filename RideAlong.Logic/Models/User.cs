@@ -27,14 +27,16 @@ namespace RideAlong.Logic.Models
         [MaxLength(255)]
         [Column("password_hash")]
         public string PasswordHash { get; set; }
-
+        
+        [Required]
         [MaxLength(50)]
         [Column("role")]
-        public string? Role { get; set; }
+        public string? Role { get; set; } = "User";
 
-        [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
+        [Required]
         [Column("created_at")]
         public DateTime CreatedAt { get; set; }
+
 
         [Column("profilePicture")]
         public string? ProfilePicture { get; set; }

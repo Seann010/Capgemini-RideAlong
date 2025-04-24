@@ -87,4 +87,29 @@
                 .appendTo(ul);
         };
     });
+
+</script>
+<script>
+    function sendLocalStorageDataToServer() {
+        const data = localStorage.getItem('username');
+        if (data) {
+            fetch('/Profile/SaveLocalStorageData', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ data: data })
+            })
+            .then(response => {
+                if (!response.ok) {
+                    console.error('Failed to send localStorage data to server.');
+                }
+            })
+            .catch(error => {
+                console.error('Error sending localStorage data:', error);
+            });
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', sendLocalStorageDataToServer);
 </script>

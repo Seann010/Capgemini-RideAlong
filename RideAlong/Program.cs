@@ -32,6 +32,7 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MessagingService>();
 builder.Services.AddScoped<FestivalService>();
 builder.Services.AddScoped<RideService>();
+builder.Services.AddScoped<JWTService>();
 
 var app = builder.Build();
 

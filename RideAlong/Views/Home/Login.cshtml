@@ -9,7 +9,7 @@
             <h3>Welcome back to <a href="#" class="brand-link">RideAlong</a> !!!</h3>
             <h1>Log In</h1>
 
-            <form method="post">
+            <form method="post" onsubmit="event.preventDefault(); login();">
                 <div class="form-group">
                     <label for="Email">Email</label>
                     <input id="Email" name="Input.Email" class="form-control" aria-required="true" placeholder="Email" />
@@ -54,3 +54,36 @@
 
     <div class="background-image"></div>
 </div>
+@section Scripts {
+    <script>
+        async function login() {
+            const email = document.getElementById('Email').value;
+            const password = document.getElementById('Password').value;
+
+            const LoginView = {
+                Email: email,
+                Password: password
+            };
+
+            const response = await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(LoginView)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                localStorage.setItem('authToken', result.token);
+                localStorage.setItem('username', result.username);
+                window.location.href = '/';
+            } else {
+                alert('Login failed. Please check your credentials and try again.');
+            }
+        }
+
+
+
+    </script>
+}

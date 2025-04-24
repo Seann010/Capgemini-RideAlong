@@ -21,14 +21,13 @@
 <body>
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm">
-            @* <nav> *@
             <div class="container-fluid">
                 <img src="~/image/logo.png" class="logo" />
                 <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">
                     RideAlong
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
+                aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex">
@@ -36,20 +35,13 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        @* <li class="nav-item"> *@
-                        @*     <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a> *@
-                        @* </li> *@
-                        @* <li class="nav-item"> *@
-                        @*     <a class="nav-link text-dark" asp-area="" asp-controller="Festival" asp-action="FestivalsList">Festivals</a> *@
-                        @* </li> *@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Rides" asp-action="Index">Rides</a>
-                        </li>                        
+                        </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Map" asp-action="Index">Map</a>
                         </li>
                         <li class="nav-item">
-                            @* TODO: USER ID NEEDS TO BE DINAMIC!!! *@
                             <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
                         </li>
                         <li class="nav-item">
@@ -59,9 +51,9 @@
                 </div>
                 <div class="button-group">
                     <button class="btn-contact">Contact us</button>
-                    <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Login">
-                        <button class="btn-login">Log in/ Register</button>
-                    </a>
+                    <div id="auth-buttons">
+                     
+                    </div>
                 </div>
             </div>
         </nav>
@@ -71,7 +63,6 @@
             @RenderBody()
         </main>
     </div>
-
 
     @if (ViewData["Title"] != "Login" && ViewData["Title"] != "Signup" && ViewData["Title"] != "Map")
     {
@@ -127,15 +118,41 @@
                         </p>
                     </div>
                 </div>
-            </footer>
-        }
+        </footer>
+    }
     }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    @* <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css"> *@
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+        const authButtons = document.getElementById('auth-buttons');
+        const token = localStorage.getItem('authToken');
+        const username = localStorage.getItem('username');
+
+        if (token) {
+        authButtons.innerHTML = `
+        <a class="nav-link" href="/Profile/Account">
+        <button class="btn-login">Hi! ${username}
+            </button>
+                    </a>
+                    
+                `;
+            } else {
+                authButtons.innerHTML = `
+                    <a class="nav-link" href="/Home/Login">
+                        <button class="btn-login">Log in/ Register</button>
+                    </a>
+                `;
+            }
+        });
+
+       
+
+
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

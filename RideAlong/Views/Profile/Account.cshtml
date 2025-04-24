@@ -1,0 +1,28 @@
+﻿@model RideAlong.Logic.Models.User
+@{
+    ViewData["Title"] = "Account";
+}
+
+<div class="profile-container">
+    <h1>@Model.Username's Profile</h1>
+    <form asp-action="UpdateProfile" method="post">
+        <div class="form-group">
+            <label for="Username">Username</label>
+            <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" readonly />
+        </div>
+        <div class="form-group">
+            <label for="Email">Email</label>
+            <input type="email" id="Email" name="Email" class="form-control" value="@Model.Email" />
+        </div>
+        <div class="form-group">
+            <label for="Password">New Password</label>
+            <input type="password" id="Password" name="PasswordHash" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label for="ProfilePicture">Profile Picture URL</label>
+            <input type="text" id="ProfilePicture" name="ProfilePicture" class="form-control" value="@Model.ProfilePicture" />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Profile</button>
+    </form>
+</div>
+

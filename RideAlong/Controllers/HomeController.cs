@@ -2,6 +2,9 @@ using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using RideAlong.Models;
 using RideAlong.Logic.Services;
+using AspNetCoreGeneratedDocument;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace RideAlong.Controllers;
 
@@ -9,6 +12,7 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly FestivalService _festivalService;
+    
     public HomeController(ILogger<HomeController> logger, FestivalService festivalService)
     {
         _logger = logger;
@@ -64,7 +68,6 @@ public class HomeController : Controller
     {
         return View();
     }
-
     public IActionResult Chat()
     {
         return View();
@@ -75,4 +78,7 @@ public class HomeController : Controller
     {
         return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
     }
+
+ 
+
 }

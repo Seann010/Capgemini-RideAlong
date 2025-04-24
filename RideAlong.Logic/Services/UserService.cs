@@ -71,5 +71,7 @@ namespace RideAlong.Logic.Services
         {
             return await _userRepository.AuthenticateAsync(identifier, passwordHash);
         }
+
+
     }
 }
