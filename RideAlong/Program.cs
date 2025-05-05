@@ -7,6 +7,7 @@ using RideAlong.Data.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using RideAlong.Data;
+using Microsoft.AspNetCore.Authentication.Cookies;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,15 @@ builder.Services.AddScoped<FestivalService>();
 builder.Services.AddScoped<RideService>();
 builder.Services.AddScoped<JWTService>();
 
+//builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+//    .AddCookie(options =>
+//    {
+//        options.LoginPath = "/Auth/Login";
+//        options.LogoutPath = "/Auth/Logout";
+//        options.Cookie.HttpOnly = true;
+//        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+//        options.SlidingExpiration = true;
+//    });
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

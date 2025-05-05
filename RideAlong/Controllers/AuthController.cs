@@ -87,7 +87,8 @@ namespace RideAlong.Controllers
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             HttpContext.Session.Clear();
             _logger.LogInformation("User logged out successfully.");
-            return Ok(new { message = "Logged out successfully" });
+            return RedirectToAction("Account", "Profile");
+            ;
         }
 
     }
