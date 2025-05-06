@@ -34,15 +34,15 @@ namespace RideAlong.Logic.Models
         [Column("id")]
         public int Id { get; set; }
 
-        [Required]
+        //[Required]
         [Column("user_id")]
         public int UserId { get; set; }
 
-        [Required]
+        //[Required]
         [Column("festival_id")]
         public int FestivalId { get; set; }
 
-        [Required]
+        //[Required]
         [StringLength(500)]
         [Column("description")]
         public string Description { get; set; }

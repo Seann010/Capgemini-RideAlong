@@ -12,7 +12,7 @@ namespace RideAlong.Logic.Models
         [Column("id")]
         public int FestivalId { get; set; }
 
-        [Required]
+        //[Required]
         [Column("festival_name")]
         public string FestivalName { get; set; }
 
@@ -34,7 +34,6 @@ namespace RideAlong.Logic.Models
         [Column("picture")]
         public string Picture { get; set; }
 
-        // Navigation property for posts
         public virtual ICollection<Post> Posts { get; set; }
     }
 }

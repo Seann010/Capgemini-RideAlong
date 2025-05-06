@@ -1,9 +1,11 @@
-﻿
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using RideAlong.Logic.Services;
 using RideAlong.Logic.Models;
-using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
+using RideAlong.Models;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
@@ -17,6 +19,7 @@ namespace RideAlong.Controllers
             _postService = postService;
             _festivalService = festivalService;
         }
+
         [HttpGet]
         public async Task<IActionResult> Index()
         {
@@ -31,8 +34,8 @@ namespace RideAlong.Controllers
                 CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
-                LikedByMe = false, 
-                UserName = "User " + p.UserId, 
+                LikedByMe = false,
+                UserName = "User " + p.UserId,
                 UserHandle = "user" + p.UserId,
                 UserAvatar = "/api/placeholder/48/48"
             }).ToList();
@@ -49,67 +52,60 @@ namespace RideAlong.Controllers
                 avatar = "/api/placeholder/48/48"
             };
 
-            return View(viewModels);
-        }
-        [HttpGet]
-        public async Task<IActionResult> Create()
-        {
-            ViewBag.Festivals = await _festivalService.GetAllAsync();
-            return View(new PostViewModel());
+            var model = new PostIndexViewModel
+            {
+                Posts = viewModels,
+                NewPost = new PostViewModel()
+            };
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PostViewModel model)
         {
-            Console.WriteLine($"Received post creation request - FestivalId: {model.FestivalId}, Desc: {model.Description?.Length} chars");
-
-            if (!ModelState.IsValid)
+            if (model.FestivalId == null || string.IsNullOrWhiteSpace(model.Description))
             {
-                Console.WriteLine("Model state invalid - returning to index");
-                var errors = ModelState.Values.SelectMany(v => v.Errors);
-                foreach (var error in errors)
-                {
-                    Console.WriteLine($"Validation error: {error.ErrorMessage}");
-                }
-
-                var viewModels = await GetPostViewModels();
-                ViewBag.Festivals = await _festivalService.GetAllAsync();
-                return View("Index", viewModels);
+                ModelState.AddModelError("", "Please select a festival and enter a description");
+                return await ReloadIndexViewWithError();
             }
 
             try
             {
-                var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
+                // get current user info from authentication  
+                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                var userName = User.Identity?.Name ?? "Anonymous";
+
+                // create the post  
                 var post = new Post
                 {
-                    UserId = userId,
-                    FestivalId = model.FestivalId,
+                    UserId = int.Parse(userId),
+                    FestivalId = model.FestivalId.Value,
                     Description = model.Description,
                     Likes = 0,
                     CreatedAt = DateTime.UtcNow
                 };
 
-                Console.WriteLine("Creating new post in database");
                 await _postService.AddAsync(post);
-                Console.WriteLine("Post created successfully");
-
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error creating post: {ex}");
+                Console.WriteLine($"[ERROR] Failed to create post: {ex.Message}\n{ex.StackTrace}");
                 ModelState.AddModelError("", "An error occurred while creating the post.");
-                var viewModels = await GetPostViewModels();
-                ViewBag.Festivals = await _festivalService.GetAllAsync();
-                return View("Index", viewModels);
+                return await ReloadIndexViewWithError();
             }
         }
 
-        private async Task<List<PostViewModel>> GetPostViewModels()
+        private async Task<IActionResult> ReloadIndexViewWithError(string errorMessage = null)
         {
+            if (!string.IsNullOrEmpty(errorMessage))
+            {
+                ModelState.AddModelError("", errorMessage);
+            }
+
             var posts = await _postService.GetAllAsync();
-            return posts.Select(p => new PostViewModel
+            var viewModels = posts.Select(p => new PostViewModel
             {
                 Id = p.Id,
                 UserId = p.UserId,
@@ -120,11 +116,22 @@ namespace RideAlong.Controllers
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
                 LikedByMe = false,
-                UserName = "User " + p.UserId,
-                UserHandle = "user" + p.UserId,
+                UserName = $"User {p.UserId}",
+                UserHandle = $"user{p.UserId}",
                 UserAvatar = "/api/placeholder/48/48"
             }).ToList();
+
+            var festivals = await _festivalService.GetAllAsync();
+            ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
+
+            var model = new PostIndexViewModel
+            {
+                Posts = viewModels,
+                NewPost = new PostViewModel()
+            };
+            return View("Index", model);
         }
+
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
@@ -141,11 +148,15 @@ namespace RideAlong.Controllers
                 CommentId = post.CommentId,
                 CreatedAt = post.CreatedAt,
                 FestivalName = post.Festival?.FestivalName ?? "Unknown Festival",
-                LikedByMe = false 
+                LikedByMe = false,
+                UserName = $"User {post.UserId}",
+                UserHandle = $"user{post.UserId}",
+                UserAvatar = "/api/placeholder/48/48"
             };
+
+            // Using PostViewModel here now, not a complex index model
             return View(viewModel);
         }
-
 
         [HttpPost]
         public async Task<IActionResult> Like(int id, [FromBody] PostViewModel model)

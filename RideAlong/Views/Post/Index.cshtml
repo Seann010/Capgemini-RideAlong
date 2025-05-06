@@ -1,4 +1,5 @@
-﻿@model List<RideAlong.Logic.Models.PostViewModel>
+﻿@model PostIndexViewModel
+
 <div class="post-container">
     <div class="header">
         <h1>RideAlong Posts</h1>
@@ -7,7 +8,7 @@
     <div class="post-form">
         <form id="post-form" asp-action="Create" asp-controller="Post" method="post">
             @Html.AntiForgeryToken()
-            <textarea id="post-input" name="Description" placeholder="What's happening at the festival?" maxlength="500" required></textarea>
+            <textarea id="post-input" name="Description" placeholder="What's happening at the festival?" maxlength="500" required>@Model.NewPost.Description</textarea>
             <div class="form-footer">
                 <div class="char-counter">
                     <span id="char-count">0</span>/500
@@ -16,16 +17,22 @@
                     <option value="">Select festival</option>
                     @foreach (var festival in ViewBag.Festivals)
                     {
-                        <option value="@festival.FestivalId">@festival.FestivalName</option>
+                        <option value="@festival.FestivalId" selected="@(Model.NewPost.FestivalId == festival.FestivalId ? "selected" : null)">@festival.FestivalName</option>
                     }
                 </select>
                 <button id="post-button" class="post-btn" type="submit" disabled>Post</button>
             </div>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="text-danger">
+                    @Html.ValidationSummary(true)
+                </div>
+            }
         </form>
     </div>
 
     <div class="posts-container" id="posts-container">
-        @foreach (var post in Model)
+        @foreach (var post in Model.Posts)
         {
             <div class="post" data-post-id="@post.Id">
                 <div class="post-header">
@@ -68,4 +75,3 @@
         }
     </div>
 </div>
-

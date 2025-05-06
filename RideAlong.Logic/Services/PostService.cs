@@ -33,7 +33,7 @@ namespace RideAlong.Logic.Services
         {
             if (post == null)
             {
-                throw new ArgumentNullException(nameof(post));  
+                throw new ArgumentNullException(nameof(post));
             }
             if (!await _festivalRepository.ExistsAsync(post.FestivalId))
             {
@@ -43,10 +43,10 @@ namespace RideAlong.Logic.Services
             {
                 throw new ArgumentException("User ID cannot be zero", nameof(post.UserId));
             }
-            if (!await _postRepository.ExistsAsync(post.Id))
+            if (await _postRepository.ExistsAsync(post.Id)) 
             {
                 throw new ArgumentException("Post ID already exists", nameof(post.Id));
-            }   
+            }
             await _postRepository.AddAsync(post);
         }
 
