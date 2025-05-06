@@ -81,15 +81,8 @@ namespace RideAlong.Controllers
             var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Role);
             return Ok(new { token, username = existingUser.Username });
         }
-        [HttpPost("logout")]
-        public async Task<IActionResult> Logout()
-        {
-            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            HttpContext.Session.Clear();
-            _logger.LogInformation("User logged out successfully.");
-            return RedirectToAction("Account", "Profile");
-            ;
-        }
+        //[HttpPost("logout")]
+        //public async Task<IActionResult> Logout() => Ok("Logged out successfully.");
 
     }
 }
