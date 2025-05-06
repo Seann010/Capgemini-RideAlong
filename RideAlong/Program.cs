@@ -23,6 +23,7 @@ builder.Services.AddScoped<IContactRepository, ContactRepository>();
 builder.Services.AddScoped<IFestivalRepository, FestivalRepository>();
 builder.Services.AddScoped<IRideRepository, RideRepository>();
 builder.Services.AddScoped<IFileService, FileService>();
+builder.Services.AddScoped<IPostRepository, PostRepository>();
 
 // Repository by string
 builder.Services.AddSingleton<string>("Server=mssqlstud.fhict.local;User Id=dbi548224_capgemdb;Password=CapgemDB1;TrustServerCertificate=True;");
@@ -33,6 +34,7 @@ builder.Services.AddScoped<MessagingService>();
 builder.Services.AddScoped<FestivalService>();
 builder.Services.AddScoped<RideService>();
 builder.Services.AddScoped<JWTService>();
+builder.Services.AddScoped<PostService>();
 
 var app = builder.Build();
 

@@ -3,20 +3,23 @@ using RideAlong.Models;
 using RideAlong.Logic.Services;
 using RideAlong.Logic.DTO;
 using RideAlong.Logic.Models;
-
+using System.Threading.Tasks;
+using System.Linq;
 
 namespace RideAlong.Controllers
 {
     public class FestivalController : Controller
     {
         private readonly FestivalService _festivalService;
+
         public FestivalController(FestivalService festivalService)
         {
             _festivalService = festivalService;
         }
-        public IActionResult FestivalsList()
+
+        public async Task<IActionResult> FestivalsList()
         {
-            var festivals = _festivalService.GetFestivalsByName(null);
+            var festivals = await _festivalService.GetFestivalsByNameAsync(null);
             var festivalsList = festivals.Select(f => new FestivalViewModel
             {
                 FestivalId = f.FestivalId,
@@ -30,23 +33,25 @@ namespace RideAlong.Controllers
             }).ToList();
             return View(festivalsList);
         }
+
         [HttpGet]
-        public IActionResult SearchFestivals(string term)
+        public async Task<IActionResult> SearchFestivals(string term)
         {
-            var festivals = _festivalService.GetFestivalsByName(term);
+            var festivals = await _festivalService.GetFestivalsByNameAsync(term);
             var suggestions = festivals.Select(f => new
             {
                 label = f.FestivalName,
                 value = f.FestivalName,
                 id = f.FestivalId,
-                location = f.Address ?? "Unknown Location", 
+                location = f.Address ?? "Unknown Location",
             }).ToList();
             return Json(suggestions);
         }
+
         [HttpGet]
-        public IActionResult FestivalDetail(int id)
+        public async Task<IActionResult> FestivalDetail(int id)
         {
-            var festival = _festivalService.GetFestivalById(id);
+            var festival = await _festivalService.GetByIdAsync(id);
             if (festival == null)
             {
                 return NotFound();

@@ -1,0 +1,31 @@
+﻿@* @model List<RideAlong.Logic.Models.Message> *@
+@{
+    ViewData["Title"] = "Community";
+}
+
+<div class="post-container">
+    <div class="header">
+        <h1>RideAlong Posts</h1>
+    </div>
+
+    <div class="post-form">
+        <textarea id="post-input" placeholder="What's happening at the festival?"></textarea>
+        <div class="form-footer">
+            <div class="char-counter">
+                <span id="char-count">0</span>/500
+            </div>
+            <select id="festival-select" class="festival-select">
+                <option value="">Select festival</option>
+                <option value="1">Coachella</option>
+                <option value="2">Glastonbury</option>
+                <option value="3">Burning Man</option>
+                <option value="4">EDC Las Vegas</option>
+            </select>
+            <button id="post-button" class="post-btn" disabled>Post</button>
+        </div>
+    </div>
+
+    <div class="posts-container" id="posts-container">
+
+    </div>
+</div>

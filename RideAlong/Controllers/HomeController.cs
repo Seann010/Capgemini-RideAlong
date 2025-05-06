@@ -18,27 +18,27 @@ public class HomeController : Controller
         _logger = logger;
         _festivalService = festivalService;
     }
-    //public IActionResult FestivalsList()
-    //{
-    //    var festivals = _festivalService.GetFestivalsByName(null);
-    //    var festivalsList = festivals.Select(f => new FestivalViewModel
-    //    {
-    //        FestivalId = f.FestivalId,
-    //        FestivalName = f.FestivalName,
-    //        Latitude = f.Latitude,
-    //        Longitude = f.Longitude,
-    //        Address = f.Address,
-    //        MusicType = f.MusicType,
-    //        Description = f.Description,
-    //        Picture = f.Picture
-    //    }).ToList();
-    //    return View(festivalsList);
-    //}
+    public async Task<IActionResult> FestivalsList()
+    {
+        var festivals = await _festivalService.GetFestivalsByNameAsync(null);
+        var festivalsList = festivals.Select(f => new FestivalViewModel
+        {
+            FestivalId = f.FestivalId,
+            FestivalName = f.FestivalName,
+            Latitude = f.Latitude,
+            Longitude = f.Longitude,
+            Address = f.Address,
+            MusicType = f.MusicType,
+            Description = f.Description,
+            Picture = f.Picture
+        }).ToList();
+        return View(festivalsList);
+    }
     [HttpGet]
-    public IActionResult Index(string searchTerm = null)
+    public async Task<IActionResult> Index(string searchTerm = null)
     {
         // Fetch festivals for initial display (optional)
-        var festivals = _festivalService.GetFestivalsByName(searchTerm);
+        var festivals = await _festivalService.GetFestivalsByNameAsync(searchTerm);
         var festivalsModel = festivals.Select(f => new FestivalViewModel
         {
             FestivalId = f.FestivalId,
@@ -51,7 +51,7 @@ public class HomeController : Controller
             Picture = f.Picture
         }).ToList();
 
-        ViewBag.SearchTerm = searchTerm; // Pass search term to view for input binding
+        ViewBag.SearchTerm = searchTerm; 
         return View(festivalsModel);
     }
     public IActionResult Privacy()

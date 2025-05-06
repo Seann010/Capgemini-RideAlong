@@ -1,10 +1,6 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 using RideAlong.Logic.IRepositories;
-using RideAlong.Logic.DTO;
 using RideAlong.Logic.Models;
 
 namespace RideAlong.Logic.Services
@@ -12,18 +8,45 @@ namespace RideAlong.Logic.Services
     public class FestivalService
     {
         private readonly IFestivalRepository _festivalRepository;
+
         public FestivalService(IFestivalRepository festivalRepository)
         {
             _festivalRepository = festivalRepository;
         }
-        public List<FestivalModel> GetFestivalsByName(string name)
-        {
-            return _festivalRepository.GetFestivalsByName(name);
-        }
-        public FestivalModel GetFestivalById(int id)
-        {
-            return _festivalRepository.GetFestivalById(id);
-        }   
 
+        public async Task<List<FestivalModel>> GetAllAsync()
+        {
+            return await _festivalRepository.GetAllAsync();
+        }
+
+        public async Task<FestivalModel> GetByIdAsync(int id)
+        {
+            return await _festivalRepository.GetByIdAsync(id);
+        }
+
+        public async Task<List<FestivalModel>> GetFestivalsByNameAsync(string name)
+        {
+            return await _festivalRepository.GetFestivalsByNameAsync(name);
+        }
+
+        public async Task AddAsync(FestivalModel festival)
+        {
+            await _festivalRepository.AddAsync(festival);
+        }
+
+        public async Task UpdateAsync(FestivalModel festival)
+        {
+            await _festivalRepository.UpdateAsync(festival);
+        }
+
+        public async Task DeleteAsync(int id)
+        {
+            await _festivalRepository.DeleteAsync(id);
+        }
+
+        public async Task<bool> ExistsAsync(int id)
+        {
+            return await _festivalRepository.ExistsAsync(id);
+        }
     }
 }

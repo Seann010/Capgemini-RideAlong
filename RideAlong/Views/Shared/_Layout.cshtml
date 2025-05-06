@@ -16,7 +16,9 @@
     <link rel="stylesheet" href="~/css/Footer.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Map.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Chat.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/Post.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RideAlong.styles.css" asp-append-version="true" />
+    
 </head>
 <body>
     <header>
@@ -45,7 +47,7 @@
                             <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="" asp-action="">Community</a>
+                            <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
                         </li>
                     </ul>
                 </div>
@@ -64,7 +66,7 @@
         </main>
     </div>
 
-    @if (ViewData["Title"] != "Login" && ViewData["Title"] != "Signup" && ViewData["Title"] != "Map")
+    @if (ViewData["Title"] != "Login" && ViewData["Title"] != "Signup" && ViewData["Title"] != "Map" && ViewData["Title"] != "Community")
     {
         <footer class=" pt-5">
             <div>
@@ -126,6 +128,7 @@
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/Post.js" asp-append-version="true"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
         const authButtons = document.getElementById('auth-buttons');

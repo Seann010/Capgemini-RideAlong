@@ -1,0 +1,20 @@
+﻿using RideAlong.Logic.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace RideAlong.Logic.IRepositories
+{
+    public interface IPostRepository
+    {
+        Task AddAsync(Post post);
+        Task DeleteAsync(int postId);
+        Task<bool> ExistsAsync(int id);
+        Task<List<Post>> GetAllAsync();
+        Task<Post> GetByIdAsync(int id);
+        Task<List<Post>> GetPostsByUserIdAsync(int userId);
+        Task UpdateAsync(Post updatedPost);
+    }
+}

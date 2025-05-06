@@ -13,6 +13,7 @@ namespace RideAlong.Data
         public DbSet<Message> Messages { get; set; }
         public DbSet<Contact> Contacts { get; set; }
         public DbSet<Ride> Rides { get; set; }
-
+        public DbSet<Post> Posts { get; set; }
+        public DbSet<Post> Festivals { get; set; }
     }
 }

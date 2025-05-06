@@ -10,7 +10,12 @@ namespace RideAlong.Logic.IRepositories
 {
     public interface IFestivalRepository
     {
-        List<FestivalModel> GetFestivalsByName(string name);
-        FestivalModel GetFestivalById (int id); 
+        Task<List<FestivalModel>> GetAllAsync();
+        Task<FestivalModel> GetByIdAsync(int id);
+        Task<List<FestivalModel>> GetFestivalsByNameAsync(string name);
+        Task AddAsync(FestivalModel entity);
+        Task UpdateAsync(FestivalModel entity);
+        Task DeleteAsync(int id);
+        Task<bool> ExistsAsync(int id);
     }
 }
