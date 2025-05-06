@@ -14,6 +14,21 @@ namespace RideAlong.Data
         public DbSet<Contact> Contacts { get; set; }
         public DbSet<Ride> Rides { get; set; }
         public DbSet<Post> Posts { get; set; }
-        public DbSet<Post> Festivals { get; set; }
+        //public DbSet<Post> Festivals { get; set; }
+        public DbSet<FestivalModel> Festivals { get; set; }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<Post>()
+                .HasOne(p => p.Festival)
+                .WithMany(f => f.Posts)
+                .HasForeignKey(p => p.FestivalId);
+
+            modelBuilder.Entity<Post>().ToTable("post");
+            modelBuilder.Entity<FestivalModel>().ToTable("festivals");
+        }
+
     }
 }

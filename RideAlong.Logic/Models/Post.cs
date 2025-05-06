@@ -1,17 +1,38 @@
-﻿using Microsoft.VisualBasic;
+﻿using System;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RideAlong.Logic.Models
 {
+    [Table("post")]
     public class Post
     {
-        public Post() { }
-        
+        public Post()
+        {
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+                OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
+            );
+            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        }
+
+        public Post(int userId, int festivalId, string description, int? likes = null, int? commentId = null)
+        {
+            UserId = userId;
+            FestivalId = festivalId;
+            Description = description;
+            Likes = likes;
+            CommentId = commentId;
+            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+                OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
+            );
+            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        }
+
+        [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         [Column("id")]
-        public int Id {  get; set; }
+        public int Id { get; set; }
 
         [Required]
         [Column("user_id")]
@@ -29,22 +50,13 @@ namespace RideAlong.Logic.Models
         [Column("likes")]
         public int? Likes { get; set; }
 
-        [Required]
         [Column("comment_id")]
         public int? CommentId { get; set; }
 
         [Column("created_at")]
         public DateTime CreatedAt { get; set; }
 
-        public Post(int userId, int festivalId, string description, int? likes = null) 
-        {
-            UserId = userId;
-            FestivalId = festivalId;
-            Description = description;
-            Likes = likes;
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
-            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-        }
-
+        [ForeignKey("FestivalId")]
+        public virtual FestivalModel Festival { get; set; }
     }
 }
