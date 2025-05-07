@@ -1,4 +1,4 @@
-﻿@model RideAlong.Logic.Models.Ride
+﻿@model RideAlong.Models.RideCreateViewModel
 
 @{
     ViewData["Title"] = "Create";
@@ -10,49 +10,118 @@
 <hr />
 <div class="row">
     <div class="col-md-4">
-<form asp-action="Create" enctype="multipart/form-data">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @* <div class="form-group"> *@
-            @*     <label asp-for="user_id" class="control-label"></label> *@
-            @*     <input asp-for="user_id" class="form-control" /> *@
-            @*     <span asp-validation-for="user_id" class="text-danger"></span> *@
-            @* </div> *@
-            @* <div class="form-group"> *@
-            @*     <label asp-for="start_location_id" class="control-label"></label> *@
-            @*     <input asp-for="start_location_id" class="form-control" /> *@
-            @*     <span asp-validation-for="start_location_id" class="text-danger"></span> *@
-            @* </div> *@
-            @* <div class="form-group"> *@
-            @*     <label asp-for="end_location_id" class="control-label"></label> *@
-            @*     <input asp-for="end_location_id" class="form-control" /> *@
-            @*     <span asp-validation-for="end_location_id" class="text-danger"></span> *@
-            @* </div> *@
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All" class="text-danger"></div>
+
+            <h4>Ride Details</h4>
             <div class="form-group">
-                <label asp-for="Departure_time" class="control-label"></label>
-                <input asp-for="Departure_time" class="form-control" />
-                <span asp-validation-for="Departure_time" class="text-danger"></span>
+                <label asp-for="Ride.Departure_time">Departure Time</label>
+                <input asp-for="Ride.Departure_time" class="form-control" type="datetime-local" required />
+                <span asp-validation-for="Ride.Departure_time" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="available_seats" class="control-label"></label>
-                <input asp-for="available_seats" class="form-control" />
-                <span asp-validation-for="available_seats" class="text-danger"></span>
+                <label asp-for="Ride.available_seats">Available Seats</label>
+                <input asp-for="Ride.available_seats" class="form-control" type="number" min="1" value="1" required />
+                <span asp-validation-for="Ride.available_seats" class="text-danger"></span>
             </div>
             <div class="form-group">
-                <label asp-for="notes" class="control-label"></label>
-                <input asp-for="notes" class="form-control" />
-                <span asp-validation-for="notes" class="text-danger"></span>
+                <label asp-for="Ride.notes">Notes</label>
+                <textarea asp-for="Ride.notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Ride.notes" class="text-danger"></span>
+            </div>
+
+            <h4>Start Address</h4>
+            <div class="form-group">
+                <label asp-for="StartAddress.street">Street</label>
+                <input asp-for="StartAddress.street" class="form-control" required />
+                <span asp-validation-for="StartAddress.street" class="text-danger"></span>
             </div>
             <div class="form-group">
+                <label asp-for="StartAddress.city">City</label>
+                <input asp-for="StartAddress.city" class="form-control" required />
+                <span asp-validation-for="StartAddress.city" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartAddress.state">State</label>
+                <input asp-for="StartAddress.state" class="form-control" required />
+                <span asp-validation-for="StartAddress.state" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartAddress.country">Country</label>
+                <input asp-for="StartAddress.country" class="form-control" required />
+                <span asp-validation-for="StartAddress.country" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="StartAddress.postal_code">Postal Code</label>
+                <input asp-for="StartAddress.postal_code" class="form-control" required />
+                <span asp-validation-for="StartAddress.postal_code" class="text-danger"></span>
+            </div>
+            <input asp-for="StartAddress.longitude" type="hidden" value="0" />
+            <input asp-for="StartAddress.latitude" type="hidden" value="0" />
+
+            <h4>End Address</h4>
+            <div class="form-group">
+                <label asp-for="EndAddress.street">Street</label>
+                <input asp-for="EndAddress.street" class="form-control" required />
+                <span asp-validation-for="EndAddress.street" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndAddress.city">City</label>
+                <input asp-for="EndAddress.city" class="form-control" required />
+                <span asp-validation-for="EndAddress.city" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndAddress.state">State</label>
+                <input asp-for="EndAddress.state" class="form-control" required />
+                <span asp-validation-for="EndAddress.state" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndAddress.country">Country</label>
+                <input asp-for="EndAddress.country" class="form-control" required />
+                <span asp-validation-for="EndAddress.country" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EndAddress.postal_code">Postal Code</label>
+                <input asp-for="EndAddress.postal_code" class="form-control" required />
+                <span asp-validation-for="EndAddress.postal_code" class="text-danger"></span>
+            </div>
+            <input asp-for="EndAddress.longitude" type="hidden" value="0" />
+            <input asp-for="EndAddress.latitude" type="hidden" value="0" />
+
+            <div class="form-group mt-4">
+                <input asp-for="Ride.FestivalId" type="hidden" />
                 <input type="submit" value="Create" class="btn btn-primary" />
+            </div>
+
+            <div class="mt-2">
+                <a asp-action="Index">Back to List</a>
             </div>
         </form>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
-
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.querySelector('form').addEventListener('submit', function(e) {
+            console.log('Form submission attempted');
+        });
+
+        // Set default date-time value for departure time
+        document.addEventListener('DOMContentLoaded', function() {
+            var now = new Date();
+            var year = now.getFullYear();
+            var month = (now.getMonth() + 1).toString().padStart(2, '0');
+            var day = now.getDate().toString().padStart(2, '0');
+            var hours = now.getHours().toString().padStart(2, '0');
+            var minutes = now.getMinutes().toString().padStart(2, '0');
+
+            var defaultDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+            document.querySelector('input[type="datetime-local"]').value = defaultDateTime;
+        });
+    </script>
 }

@@ -2,6 +2,7 @@
 using RideAlong.Logic.Models;
 using Microsoft.EntityFrameworkCore;
 using RideAlong.Data;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,10 +41,64 @@ namespace RideAlong.Data.Repositories
                 .AnyAsync(r => r.user_id == userId && r.id == rideId);
         }
 
-        public async Task AddAsync(Ride entity)
+        public async Task AddAsync(Ride entity, Address startAddress, Address endAddress)
         {
-            await _context.Rides.AddAsync(entity);
-            await _context.SaveChangesAsync();
+            try
+            {
+                // Debug information
+                Console.WriteLine("Adding addresses and ride:");
+                Console.WriteLine($"Start Address: {startAddress.street}, {startAddress.city}, {startAddress.state}");
+                Console.WriteLine($"End Address: {endAddress.street}, {endAddress.city}, {endAddress.state}");
+                Console.WriteLine($"Ride: Departure={entity.Departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId}");
+
+                // Set default values for longitude and latitude if they're null
+                if (string.IsNullOrEmpty(startAddress.longitude))
+                    startAddress.longitude = "0";
+                if (string.IsNullOrEmpty(startAddress.latitude))
+                    startAddress.latitude = "0";
+                if (string.IsNullOrEmpty(endAddress.longitude))
+                    endAddress.longitude = "0";
+                if (string.IsNullOrEmpty(endAddress.latitude))
+                    endAddress.latitude = "0";
+
+                // Add addresses to context
+                await _context.Addresses.AddAsync(startAddress);
+                await _context.Addresses.AddAsync(endAddress);
+
+                // Save changes to get the address IDs
+                Console.WriteLine("Saving addresses...");
+                await _context.SaveChangesAsync();
+                Console.WriteLine($"Addresses saved. Start ID: {startAddress.id}, End ID: {endAddress.id}");
+
+                // Set the location IDs on the ride
+                entity.start_location_id = startAddress.id;
+                entity.end_location_id = endAddress.id;
+
+                // Add ride to context
+                await _context.Rides.AddAsync(entity);
+
+                // Save changes again to save the ride
+                Console.WriteLine("Saving ride...");
+                await _context.SaveChangesAsync();
+                Console.WriteLine($"Ride saved. ID: {entity.id}");
+            }
+            catch (DbUpdateException ex)
+            {
+                var innerException = ex.InnerException;
+                Console.WriteLine($"Database error: {ex.Message}");
+                if (innerException != null)
+                {
+                    Console.WriteLine($"Inner exception: {innerException.Message}");
+                    Console.WriteLine($"Stack trace: {innerException.StackTrace}");
+                }
+                throw;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in AddAsync: {ex.Message}");
+                Console.WriteLine($"Stack trace: {ex.StackTrace}");
+                throw;
+            }
         }
 
         public async Task UpdateAsync(Ride entity)
