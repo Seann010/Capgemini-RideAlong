@@ -13,11 +13,13 @@ namespace RideAlong.Controllers
     {
         private readonly PostService _postService;
         private readonly FestivalService _festivalService;
+        private readonly ILogger<PostController> _logger;
 
-        public PostController(PostService postService, FestivalService festivalService)
+        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger)
         {
             _postService = postService;
             _festivalService = festivalService;
+            _logger = logger;
         }
 
         [HttpGet]
@@ -43,7 +45,8 @@ namespace RideAlong.Controllers
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
+            var userId = 1; 
+            //var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
             ViewBag.CurrentUser = new
             {
                 id = userId,
@@ -64,22 +67,46 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PostViewModel model)
         {
-            if (model.FestivalId == null || string.IsNullOrWhiteSpace(model.Description))
+            _logger.LogInformation("Create action started");
+            _logger.LogInformation($"Model state: {ModelState.IsValid}");
+            _logger.LogInformation($"Model values: FestivalId={model.FestivalId}, Description={model.Description}");
+
+            ModelState.Remove("UserName");
+            ModelState.Remove("UserHandle");
+            ModelState.Remove("UserAvatar");
+            ModelState.Remove("FestivalName");
+            ModelState.Remove("Likes");
+            ModelState.Remove("CommentId");
+            ModelState.Remove("CreatedAt");
+            ModelState.Remove("LikedByMe");
+            if (!ModelState.IsValid)
             {
-                ModelState.AddModelError("", "Please select a festival and enter a description");
+                _logger.LogWarning("Model state invalid");
+                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    _logger.LogWarning($"Validation error: {error.ErrorMessage}");
+                }
                 return await ReloadIndexViewWithError();
             }
 
             try
             {
-                // get current user info from authentication  
-                var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                var userName = User.Identity?.Name ?? "Anonymous";
+                int userId;
+                var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (userIdClaim == null)
+                {
+                    _logger.LogWarning("User ID claim not found, using default ID for development");
+                    userId = 1; 
+                }
+                else if (!int.TryParse(userIdClaim, out userId))
+                {
+                    _logger.LogWarning("Failed to parse user ID from claim");
+                    return RedirectToAction("Login", "Auth");
+                }
 
-                // create the post  
                 var post = new Post
                 {
-                    UserId = int.Parse(userId),
+                    UserId = userId,
                     FestivalId = model.FestivalId.Value,
                     Description = model.Description,
                     Likes = 0,
@@ -87,16 +114,16 @@ namespace RideAlong.Controllers
                 };
 
                 await _postService.AddAsync(post);
+                _logger.LogInformation("Post created successfully");
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[ERROR] Failed to create post: {ex.Message}\n{ex.StackTrace}");
+                _logger.LogError(ex, "Failed to create post");
                 ModelState.AddModelError("", "An error occurred while creating the post.");
                 return await ReloadIndexViewWithError();
             }
         }
-
         private async Task<IActionResult> ReloadIndexViewWithError(string errorMessage = null)
         {
             if (!string.IsNullOrEmpty(errorMessage))

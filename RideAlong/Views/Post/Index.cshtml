@@ -4,30 +4,37 @@
     <div class="header">
         <h1>RideAlong Posts</h1>
     </div>
-
     <div class="post-form">
         <form id="post-form" asp-action="Create" asp-controller="Post" method="post">
             @Html.AntiForgeryToken()
-            <textarea id="post-input" name="Description" placeholder="What's happening at the festival?" maxlength="500" required>@Model.NewPost.Description</textarea>
+            <textarea id="post-input" name="Description"
+                      placeholder="What's happening at the festival?"
+                      oninput="updateCharCount(this)">@Model.NewPost.Description</textarea>
+
             <div class="form-footer">
                 <div class="char-counter">
-                    <span id="char-count">0</span>/500
+                    <span id="char-count">@(Model.NewPost.Description?.Length ?? 0)</span>/500
                 </div>
+
                 <select id="festival-select" name="FestivalId" class="festival-select" required>
                     <option value="">Select festival</option>
                     @foreach (var festival in ViewBag.Festivals)
                     {
-                        <option value="@festival.FestivalId" selected="@(Model.NewPost.FestivalId == festival.FestivalId ? "selected" : null)">@festival.FestivalName</option>
+                        <option value="@festival.FestivalId"
+                                selected="@(Model.NewPost.FestivalId == festival.FestivalId)">
+                            @festival.FestivalName
+                        </option>
                     }
                 </select>
-                <button id="post-button" class="post-btn" type="submit" disabled>Post</button>
+
+                <button id="post-button" class="post-btn" type="submit"
+                        disabled="@(string.IsNullOrEmpty(Model.NewPost.Description) || Model.NewPost.FestivalId == null)">
+                    Post
+                </button>
             </div>
-            @if (!ViewData.ModelState.IsValid)
-            {
-                <div class="text-danger">
-                    @Html.ValidationSummary(true)
-                </div>
-            }
+
+            @Html.ValidationMessageFor(m => m.NewPost.Description, "", new { @class = "text-danger" })
+            @Html.ValidationMessageFor(m => m.NewPost.FestivalId, "", new { @class = "text-danger" })
         </form>
     </div>
 
