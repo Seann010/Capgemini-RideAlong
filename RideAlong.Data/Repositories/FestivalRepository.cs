@@ -17,7 +17,15 @@ namespace RideAlong.Data.Repositories
         }
         public async Task<List<FestivalModel>> GetAllAsync()
         {
-            return await _context.Festivals.ToListAsync();
+            try
+            {
+                return await _context.Festivals.ToListAsync();
+
+            }
+            catch (Exception ex)
+            {
+               throw new Exception("An error occurred while retrieving festivals.", ex);    
+            }
         }
         
         public Task<FestivalModel> GetByIdAsync(int id)

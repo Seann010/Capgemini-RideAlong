@@ -16,14 +16,8 @@ namespace RideAlong.Logic.Models
         [Column("festival_name")]
         public string FestivalName { get; set; }
 
-        [Column("latitude")]
-        public int Latitude { get; set; }
-
-        [Column("longitude")]
-        public int Longitude { get; set; }
-
-        [Column("address")]
-        public string Address { get; set; }
+        [Column("address_id")]
+        public int AddressId { get; set; }
 
         [Column("music_type")]
         public string MusicType { get; set; }

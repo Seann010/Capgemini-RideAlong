@@ -39,6 +39,11 @@ namespace RideAlong.Data.Repositories
             await _context.SaveChangesAsync();
         }
 
+        public async Task<int> GetMaxIdAsync()
+        {
+            return await _context.Posts.MaxAsync(p => (int?)p.Id) ?? 0;
+        }
+
         public async Task UpdateAsync(Post entity)
         {
             _context.Posts.Update(entity);

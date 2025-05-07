@@ -22,6 +22,11 @@ namespace RideAlong.Logic.Services
             return await _postRepository.GetAllAsync();
         }
 
+        public async Task<int> GetNextIdAsync()
+        {
+            var maxId = await _postRepository.GetMaxIdAsync();
+            return maxId + 1;
+        }
         public async Task<Post> GetByIdAsync(int id)
         {
             return await _postRepository.GetByIdAsync(id);

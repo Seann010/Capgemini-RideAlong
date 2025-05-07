@@ -1,9 +1,12 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RideAlong.Models {
     public class PostViewModel
     {
+        [Key]
+        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? Id { get; set; }
 
         [Required]
@@ -13,7 +16,6 @@ namespace RideAlong.Models {
         [StringLength(500)]
         public string Description { get; set; }
 
-        // Make these optional
         public string FestivalName { get; set; }
         public int UserId { get; set; } 
         public string UserName { get; set; }

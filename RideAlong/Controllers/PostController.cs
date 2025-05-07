@@ -45,12 +45,12 @@ namespace RideAlong.Controllers
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            var userId = 1; 
-            //var userId = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
+            // Use a hardcoded userId for development until authentication is implemented
+            var userId = 1;
             ViewBag.CurrentUser = new
             {
                 id = userId,
-                name = User.Identity.Name ?? "John Doe",
+                name = "John Doe",
                 handle = "johndoe",
                 avatar = "/api/placeholder/48/48"
             };
@@ -67,63 +67,40 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PostViewModel model)
         {
-            _logger.LogInformation("Create action started");
-            _logger.LogInformation($"Model state: {ModelState.IsValid}");
-            _logger.LogInformation($"Model values: FestivalId={model.FestivalId}, Description={model.Description}");
-
             ModelState.Remove("UserName");
             ModelState.Remove("UserHandle");
             ModelState.Remove("UserAvatar");
             ModelState.Remove("FestivalName");
-            ModelState.Remove("Likes");
-            ModelState.Remove("CommentId");
-            ModelState.Remove("CreatedAt");
-            ModelState.Remove("LikedByMe");
+
             if (!ModelState.IsValid)
             {
-                _logger.LogWarning("Model state invalid");
-                foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
-                {
-                    _logger.LogWarning($"Validation error: {error.ErrorMessage}");
-                }
-                return await ReloadIndexViewWithError();
+                return await ReloadIndexViewWithError("Please select a festival and enter a description");
             }
 
             try
             {
-                int userId;
-                var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
-                if (userIdClaim == null)
-                {
-                    _logger.LogWarning("User ID claim not found, using default ID for development");
-                    userId = 1; 
-                }
-                else if (!int.TryParse(userIdClaim, out userId))
-                {
-                    _logger.LogWarning("Failed to parse user ID from claim");
-                    return RedirectToAction("Login", "Auth");
-                }
+                int userId = 1;
 
                 var post = new Post
                 {
                     UserId = userId,
                     FestivalId = model.FestivalId.Value,
-                    Description = model.Description,
+                    Description = model.Description.Trim(),
                     Likes = 0,
                     CreatedAt = DateTime.UtcNow
                 };
 
                 await _postService.AddAsync(post);
-                _logger.LogInformation("Post created successfully");
+                TempData["Success"] = "Post created successfully!";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Failed to create post");
-                ModelState.AddModelError("", "An error occurred while creating the post.");
-                return await ReloadIndexViewWithError();
+                _logger.LogError(ex, "Post creation failed");
+                return await ReloadIndexViewWithError("Failed to create post. Please try again.");
             }
         }
+
         private async Task<IActionResult> ReloadIndexViewWithError(string errorMessage = null)
         {
             if (!string.IsNullOrEmpty(errorMessage))
@@ -180,8 +157,6 @@ namespace RideAlong.Controllers
                 UserHandle = $"user{post.UserId}",
                 UserAvatar = "/api/placeholder/48/48"
             };
-
-            // Using PostViewModel here now, not a complex index model
             return View(viewModel);
         }
 

@@ -12,6 +12,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RideAlong", "RideAlong\Ride
 		{5E69FBDF-8908-4C97-BDD5-98E825B24011} = {5E69FBDF-8908-4C97-BDD5-98E825B24011}
 	EndProjectSection
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "UnitTest", "UnitTest\UnitTest.csproj", "{B0DF27C0-680B-4E33-97DA-BD1E7DDB93B8}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,6 +32,10 @@ Global
 		{7F1684D4-05EA-446C-A470-323BF42BC774}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{7F1684D4-05EA-446C-A470-323BF42BC774}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{7F1684D4-05EA-446C-A470-323BF42BC774}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B0DF27C0-680B-4E33-97DA-BD1E7DDB93B8}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B0DF27C0-680B-4E33-97DA-BD1E7DDB93B8}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B0DF27C0-680B-4E33-97DA-BD1E7DDB93B8}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B0DF27C0-680B-4E33-97DA-BD1E7DDB93B8}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

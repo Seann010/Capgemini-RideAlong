@@ -24,9 +24,7 @@ namespace RideAlong.Controllers
             {
                 FestivalId = f.FestivalId,
                 FestivalName = f.FestivalName,
-                Latitude = f.Latitude,
-                Longitude = f.Longitude,
-                Address = f.Address,
+                AddressId = f.AddressId,
                 MusicType = f.MusicType,
                 Description = f.Description,
                 Picture = f.Picture
@@ -43,7 +41,7 @@ namespace RideAlong.Controllers
                 label = f.FestivalName,
                 value = f.FestivalName,
                 id = f.FestivalId,
-                location = f.Address ?? "Unknown Location",
+                location = f.AddressId ,
             }).ToList();
             return Json(suggestions);
         }
@@ -60,9 +58,7 @@ namespace RideAlong.Controllers
             {
                 FestivalId = festival.FestivalId,
                 FestivalName = festival.FestivalName,
-                Latitude = festival.Latitude,
-                Longitude = festival.Longitude,
-                Address = festival.Address,
+                AddressId = festival.AddressId,
                 MusicType = festival.MusicType,
                 Description = festival.Description,
                 Picture = festival.Picture

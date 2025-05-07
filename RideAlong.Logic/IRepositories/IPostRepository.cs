@@ -10,6 +10,7 @@ namespace RideAlong.Logic.IRepositories
     public interface IPostRepository
     {
         Task AddAsync(Post post);
+        Task<int> GetMaxIdAsync();
         Task DeleteAsync(int postId);
         Task<bool> ExistsAsync(int id);
         Task<List<Post>> GetAllAsync();
