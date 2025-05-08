@@ -1,6 +1,7 @@
 ﻿@model PostIndexViewModel
 
 <div class="post-container">
+    <div class="post-container-body">
     <div class="header">
         <h1>RideAlong Posts</h1>
     </div>
@@ -48,12 +49,12 @@
                     </div>
                     <div class="user-info">
                         <div class="user-name">@post.UserName</div>
-                        <div class="user-handle">@post.UserHandle</div>
+                            <div class="user-handle">@post.FestivalName | @post.CreatedAt.ToString("g")</div>
                     </div>
                 </div>
-                <div class="festival-tag">@post.FestivalName</div>
+                @* <div class="festival-tag">@post.FestivalName</div> *@
                 <div class="post-content">@post.Description</div>
-                <div class="post-time">@post.CreatedAt.ToString("g")</div>
+                @* <div class="post-time">@post.CreatedAt.ToString("g")</div> *@
                 <div class="post-actions">
                     <button class="action-btn comment-btn" onclick="toggleCommentInput(@post.Id)">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -67,16 +68,16 @@
                         </svg>
                         <span class="like-count">@(post.Likes ?? 0)</span>
                     </button>
-                    <button class="action-btn share-btn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M18 8C19.6569 8 21 6.65685 21 5C21 3.34315 19.6569 2 18 2C16.3431 2 15 3.34315 15 5C15 6.65685 16.3431 8 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M6 15C7.65685 15 9 13.6569 9 12C9 10.3431 7.65685 9 6 9C4.34315 9 3 10.3431 3 12C3 13.6569 4.34315 15 6 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M18 22C19.6569 22 21 20.6569 21 19C21 17.3431 19.6569 16 18 16C16.3431 16 15 17.3431 15 19C15 20.6569 18 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M8.59 13.51L15.42 17.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="M15.41 6.51L8.59 10.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        Share
-                    </button>
+                    @* <button class="action-btn share-btn"> *@
+                    @*     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> *@
+                    @*         <path d="M18 8C19.6569 8 21 6.65685 21 5C21 3.34315 19.6569 2 18 2C16.3431 2 15 3.34315 15 5C15 6.65685 16.3431 8 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                    @*         <path d="M6 15C7.65685 15 9 13.6569 9 12C9 10.3431 7.65685 9 6 9C4.34315 9 3 10.3431 3 12C3 13.6569 4.34315 15 6 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                    @*         <path d="M18 22C19.6569 22 21 20.6569 21 19C21 17.3431 19.6569 16 18 16C16.3431 16 15 17.3431 15 19C15 20.6569 18 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                    @*         <path d="M8.59 13.51L15.42 17.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                    @*         <path d="M15.41 6.51L8.59 10.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                    @*     </svg> *@
+                    @*     Share *@
+                    @* </button> *@
                 </div>
                 <div class="comment-input-area" id="comment-input-@post.Id" style="display: none;">
                     <form class="comment-form" asp-action="AddComment" asp-controller="Post" method="post" onsubmit="submitComment(event, @post.Id)">
@@ -97,20 +98,20 @@
                                 </div>
                                 <div class="user-info">
                                     <div class="user-name">@comment.UserName</div>
-                                    <div class="user-handle">@comment.UserHandle</div>
+                                    <div class="user-handle">@comment.Description</div>
                                 </div>
                             </div>
                             <div class="comment-body">
-                                <div class="comment-content">@comment.Description</div>
-                                <div class="comment-time">@comment.CreatedAt.ToString("g")</div>
-                                <div class="comment-actions">
-                                    <button class="action-btn like-btn @(comment.LikedByMe ? "active" : "")" onclick="toggleLike(@comment.Id)">
-                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="currentColor" fill="@(comment.LikedByMe ? "currentColor" : "none")" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                        </svg>
-                                        <span class="like-count">@(comment.Likes ?? 0)</span>
-                                    </button>
-                                </div>
+                                @* <div class="comment-content">@comment.Description</div> *@
+                                @* <div class="comment-time">@comment.CreatedAt.ToString("g")</div> *@
+                                @* <div class="comment-actions"> *@
+                                @*     <button class="action-btn like-btn @(comment.LikedByMe ? "active" : "")" onclick="toggleLike(@comment.Id)"> *@
+                                @*         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> *@
+                                @*             <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="currentColor" fill="@(comment.LikedByMe ? "currentColor" : "none")" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
+                                @*         </svg> *@
+                                @*         <span class="like-count">@(comment.Likes ?? 0)</span> *@
+                                @*     </button> *@
+                                @* </div> *@
                             </div>
                         </div>
                     }
@@ -119,5 +120,4 @@
         }
     </div>
 </div>
-
-
+</div>
