@@ -13,6 +13,7 @@ namespace RideAlong.Controllers
     public class RidesController : Controller
     {
         private readonly IRideRepository _rideRepository;
+        private readonly IFestivalRepository _festivalRepository;
 
         public RidesController(IRideRepository rideRepository)
         {
@@ -37,18 +38,29 @@ namespace RideAlong.Controllers
         }
 
         // GET: Rides/Create
-        public IActionResult Create(int? festivalId)
+        public async Task<IActionResult> Create(int? festivalId)
         {
             var model = new RideCreateViewModel
             {
                 Ride = new Ride
                 {
                     FestivalId = festivalId,
-                    departure_time = DateTime.Now // Set a default date
+                    departure_time = DateTime.Now
                 },
                 StartAddress = new Address(),
-                EndAddress = new Address()
+                festival = new FestivalModel(),
             };
+
+            if (festivalId.HasValue)
+            {
+                var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
+                if (festival == null)
+                {
+                    return NotFound("Festival not found.");
+                }
+
+                model.festival = festival;
+            }
 
             return View(model);
         }
@@ -92,7 +104,7 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
 
-                if (model.EndAddress == null)
+                if (model.festival == null)
                 {
                     ModelState.AddModelError("", "End address information is missing");
                     return View(model);
@@ -115,7 +127,7 @@ namespace RideAlong.Controllers
                 Console.WriteLine($"Departure time: {model.Ride.departure_time}");
                 Console.WriteLine($"User ID: {model.Ride.user_id}");
 
-                await _rideRepository.AddAsync(model.Ride, model.StartAddress, model.EndAddress);
+                await _rideRepository.AddAsync(model.Ride, model.StartAddress, model.festival);
                 Console.WriteLine("Ride added successfully");
 
                 if (model.Ride.FestivalId.HasValue)

@@ -35,9 +35,9 @@ namespace RideAlong.Logic.Services
             return await _rideRepository.RideExistsAsync(userId, rideId);
         }
 
-        public async Task AddRideAsync(Ride ride, Address startAddress, Address endAddress)
+        public async Task AddRideAsync(Ride ride, Address startAddress, FestivalModel festival)
         {
-            await _rideRepository.AddAsync(ride, startAddress, endAddress);
+            await _rideRepository.AddAsync(ride, startAddress, festival);
         }
 
         public async Task UpdateRideAsync(Ride ride)

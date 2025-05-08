@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace RideAlong.Logic.Models
 {
-    public class AdressesModel
+    public class AddressesModel
     {
         public int AdressId { get; set; }
         public string Street { get; set; }

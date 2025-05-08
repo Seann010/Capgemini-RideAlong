@@ -6,7 +6,7 @@ namespace RideAlong.Models
     {
         public Ride Ride { get; set; }
         public Address StartAddress { get; set; }
-        public Address EndAddress { get; set; }
+        public FestivalModel festival { get; set; }
     }
 }
 
