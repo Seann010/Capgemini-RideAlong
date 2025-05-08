@@ -1,20 +1,33 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RideAlong.Logic.Models
 {
-    public  class FestivalModel
+    [Table("festivals")]
+    public class FestivalModel
     {
+        [Key]
+        [Column("id")]
         public int FestivalId { get; set; }
+
+        //[Required]
+        [Column("festival_name")]
         public string FestivalName { get; set; }
-        //public int Latitude { get; set; }
-        //public int Longitude { get; set; }
-        public string Address { get; set; }
+
+        [Column("address_id")]
+        public int AddressId { get; set; }
+
+        [Column("music_type")]
         public string MusicType { get; set; }
+
+        [Column("description")]
         public string Description { get; set; }
+
+        [Column("picture")]
         public string Picture { get; set; }
+
+        public virtual ICollection<Post> Posts { get; set; }
     }
 }

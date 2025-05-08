@@ -1,7 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RideAlong.Logic.IRepositories;
+using RideAlong.Data;
+using RideAlong.Logic.DTO;
+using System; 
 using RideAlong.Logic.Models;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,18 +21,27 @@ namespace RideAlong.Data.Repositories
 
         public async Task<List<Post>> GetAllAsync()
         {
-            return await _context.Posts.ToListAsync();
+            return await _context.Posts
+                .Include(p => p.Festival)
+                .ToListAsync();
         }
 
         public async Task<Post> GetByIdAsync(int id)
         {
-            return await _context.Posts.FindAsync(id);
+            return await _context.Posts
+                .Include(p => p.Festival) 
+                .FirstOrDefaultAsync(p => p.Id == id);
         }
 
         public async Task AddAsync(Post entity)
         {
             await _context.Posts.AddAsync(entity);
             await _context.SaveChangesAsync();
+        }
+
+        public async Task<int> GetMaxIdAsync()
+        {
+            return await _context.Posts.MaxAsync(p => (int?)p.Id) ?? 0;
         }
 
         public async Task UpdateAsync(Post entity)
@@ -54,9 +65,12 @@ namespace RideAlong.Data.Repositories
             return await _context.Posts.AnyAsync(p => p.Id == id);
         }
 
-        public Task<List<Post>> GetPostsByUserIdAsync(int userId)
+        public async Task<List<Post>> GetPostsByUserIdAsync(int userId)
         {
-            throw new NotImplementedException();
+            return await _context.Posts
+                .Include(p => p.Festival) 
+                .Where(p => p.UserId == userId)
+                .ToListAsync();
         }
     }
 }
