@@ -25,8 +25,6 @@ public class HomeController : Controller
         {
             FestivalId = f.FestivalId,
             FestivalName = f.FestivalName,
-            Latitude = f.Latitude,
-            Longitude = f.Longitude,
             Address = f.Address,
             MusicType = f.MusicType,
             Description = f.Description,
@@ -43,8 +41,6 @@ public class HomeController : Controller
         {
             FestivalId = f.FestivalId,
             FestivalName = f.FestivalName,
-            Latitude = f.Latitude,
-            Longitude = f.Longitude,
             Address = f.Address,
             MusicType = f.MusicType,
             Description = f.Description,

@@ -21,7 +21,7 @@
                                 <span class="location">@Html.DisplayFor(modelItem => ride.end_location_id)</span>
                             </div>
                             <div class="ride-time">
-                                <i class="fa fa-clock-o"></i> @Html.DisplayFor(modelItem => ride.Departure_time)
+                                <i class="fa fa-clock-o"></i> @Html.DisplayFor(modelItem => ride.departure_time)
                             </div>
                         </div>
                         <div class="ride-seats">
@@ -44,7 +44,7 @@
                                     <dd>@Html.DisplayFor(modelItem => ride.end_location_id)</dd>
 
                                     <dt>Departure</dt>
-                                    <dd>@Html.DisplayFor(modelItem => ride.Departure_time)</dd>
+                                    <dd>@Html.DisplayFor(modelItem => ride.departure_time)</dd>
 
                                     <dt>Available Seats</dt>
                                     <dd>@Html.DisplayFor(modelItem => ride.available_seats)</dd>

@@ -4,55 +4,139 @@
     ViewData["Title"] = "Create";
 }
 
-<h1>Create</h1>
+<h1>Create Ride</h1>
 
-<h4>Ride</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-<form asp-action="Create" enctype="multipart/form-data">
-    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            @* <div class="form-group"> *@
-            @*     <label asp-for="user_id" class="control-label"></label> *@
-            @*     <input asp-for="user_id" class="form-control" /> *@
-            @*     <span asp-validation-for="user_id" class="text-danger"></span> *@
-            @* </div> *@
-            @* <div class="form-group"> *@
-            @*     <label asp-for="start_location_id" class="control-label"></label> *@
-            @*     <input asp-for="start_location_id" class="form-control" /> *@
-            @*     <span asp-validation-for="start_location_id" class="text-danger"></span> *@
-            @* </div> *@
-            @* <div class="form-group"> *@
-            @*     <label asp-for="end_location_id" class="control-label"></label> *@
-            @*     <input asp-for="end_location_id" class="form-control" /> *@
-            @*     <span asp-validation-for="end_location_id" class="text-danger"></span> *@
-            @* </div> *@
-            <div class="form-group">
-                <label asp-for="Departure_time" class="control-label"></label>
-                <input asp-for="Departure_time" class="form-control" />
-                <span asp-validation-for="Departure_time" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="available_seats" class="control-label"></label>
-                <input asp-for="available_seats" class="form-control" />
-                <span asp-validation-for="available_seats" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="notes" class="control-label"></label>
-                <input asp-for="notes" class="form-control" />
-                <span asp-validation-for="notes" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input type="submit" value="Create" class="btn btn-primary" />
-            </div>
-        </form>
+<form asp-action="Create" method="post">
+    <div class="form-group">
+        <label asp-for="id"></label>
+        <input asp-for="id" class="form-control" />
+        <span asp-validation-for="id" class="text-danger"></span>
     </div>
-</div>
 
-<div>
-    <a asp-action="Index">Back to List</a>
-</div>
+    <div class="form-group">
+        <label for="startAddress">Start Address</label>
+        <input id="startAddress" name="StartAddress" class="form-control" readonly />
+    </div>
+    <div class="form-group">
+        <label for="endAddress">End Address</label>
+        <input id="endAddress" name="EndAddress" class="form-control" readonly />
+    </div>
+
+    <div id="map" style="height: 400px; width: 100%; margin-bottom: 20px;"></div>
+
+    <input type="hidden" id="startLat" name="StartLat" />
+    <input type="hidden" id="startLng" name="StartLng" />
+    <input type="hidden" id="endLat" name="EndLat" />
+    <input type="hidden" id="endLng" name="EndLng" />
+
+    <div class="form-group">
+        <label asp-for="departure_time"></label>
+        <input asp-for="departure_time" class="form-control" type="datetime-local" />
+        <span asp-validation-for="departure_time" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="available_seats"></label>
+        <input asp-for="available_seats" class="form-control" />
+        <span asp-validation-for="available_seats" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="notes"></label>
+        <textarea asp-for="notes" class="form-control"></textarea>
+        <span asp-validation-for="notes" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Create Ride</button>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script src="https://maps.googleapis.com/maps/api/js?key=@ViewBag.GoogleMapsApiKey&libraries=places"></script>
+    <script>
+        let map;
+        let startMarker = null;
+        let endMarker = null;
+        let polyline = null;
+        let isSettingStart = true;
+
+        function initMap() {
+            const defaultLocation = { lat: 52.3676, lng: 4.9041 }; // Amsterdam
+
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: defaultLocation,
+                zoom: 12
+            });
+
+            map.addListener('click', function (event) {
+                const latLng = event.latLng;
+
+                if (isSettingStart) {
+                    if (startMarker) {
+                        startMarker.setPosition(latLng);
+                    } else {
+                        startMarker = new google.maps.Marker({
+                            position: latLng,
+                            map: map,
+                            label: 'A'
+                        });
+                    }
+                    document.getElementById('startLat').value = latLng.lat();
+                    document.getElementById('startLng').value = latLng.lng();
+                    geocodeLatLng(latLng, 'startAddress');
+                } else {
+                    if (endMarker) {
+                        endMarker.setPosition(latLng);
+                    } else {
+                        endMarker = new google.maps.Marker({
+                            position: latLng,
+                            map: map,
+                            label: 'B'
+                        });
+                    }
+                    document.getElementById('endLat').value = latLng.lat();
+                    document.getElementById('endLng').value = latLng.lng();
+                    geocodeLatLng(latLng, 'endAddress');
+                }
+
+                isSettingStart = !isSettingStart;
+                drawRoute();
+            });
+        }
+
+        function drawRoute() {
+            if (startMarker && endMarker) {
+                const path = [startMarker.getPosition(), endMarker.getPosition()];
+
+                if (polyline) {
+                    polyline.setPath(path);
+                } else {
+                    polyline = new google.maps.Polyline({
+                        path: path,
+                        geodesic: true,
+                        strokeColor: "#FF0000",
+                        strokeOpacity: 1.0,
+                        strokeWeight: 2,
+                        map: map
+                    });
+                }
+            }
+        }
+
+        function geocodeLatLng(latlng, addressElementId) {
+            const geocoder = new google.maps.Geocoder();
+            geocoder.geocode({ location: latlng }, (results, status) => {
+                if (status === "OK") {
+                    if (results[0]) {
+                        document.getElementById(addressElementId).value = results[0].formatted_address;
+                    } else {
+                        document.getElementById(addressElementId).value = "No address found";
+                    }
+                } else {
+                    document.getElementById(addressElementId).value = "Geocoder failed: " + status;
+                }
+            });
+        }
+
+        window.onload = initMap;
+    </script>
 }

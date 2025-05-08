@@ -39,8 +39,6 @@ namespace RideAlong.Data.Repositories
                         {
                             FestivalId = reader.GetInt32(0),
                             FestivalName = reader.GetString(1),
-                            Latitude = reader.GetInt32(2),
-                            Longitude = reader.GetInt32(3),
                             Address = reader.GetString(4),
                             MusicType = reader.GetString(5),
                             Description = reader.GetString(6),
@@ -85,8 +83,6 @@ namespace RideAlong.Data.Repositories
                         {
                             FestivalId = reader.GetInt32(0),
                             FestivalName = reader.GetString(1),
-                            Latitude = reader.GetInt32(2),
-                            Longitude = reader.GetInt32(3),
                             Address = reader.GetString(4),
                             MusicType = reader.GetString(5),
                             Description = reader.GetString(6),
@@ -115,8 +111,6 @@ namespace RideAlong.Data.Repositories
                 SqlCommand cmd = new SqlCommand(query, con);
 
                 cmd.Parameters.AddWithValue("@name", entity.FestivalName);
-                cmd.Parameters.AddWithValue("@latitude", entity.Latitude);
-                cmd.Parameters.AddWithValue("@longitude", entity.Longitude);
                 cmd.Parameters.AddWithValue("@address", entity.Address);
                 cmd.Parameters.AddWithValue("@musicType", entity.MusicType);
                 cmd.Parameters.AddWithValue("@description", entity.Description);
@@ -155,8 +149,6 @@ namespace RideAlong.Data.Repositories
 
                 cmd.Parameters.AddWithValue("@id", entity.FestivalId);
                 cmd.Parameters.AddWithValue("@name", entity.FestivalName);
-                cmd.Parameters.AddWithValue("@latitude", entity.Latitude);
-                cmd.Parameters.AddWithValue("@longitude", entity.Longitude);
                 cmd.Parameters.AddWithValue("@address", entity.Address);
                 cmd.Parameters.AddWithValue("@musicType", entity.MusicType);
                 cmd.Parameters.AddWithValue("@description", entity.Description);
