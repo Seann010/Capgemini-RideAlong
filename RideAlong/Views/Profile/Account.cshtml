@@ -2,27 +2,112 @@
 @{
     ViewData["Title"] = "Account";
 }
+<link rel="stylesheet" href="~/css/Account.css" asp-append-version="true">
 
-<div class="profile-container">
-    <h1>@Model.Username's Profile</h1>
-    <form asp-action="UpdateProfile" method="post">
-        <div class="form-group">
-            <label for="Username">Username</label>
-            <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" readonly />
+<div class="side-bar">
+    <div class="sidebar-menu">
+        <div class="sidebar-item active" data-target="profile-content">
+            <span>Profile</span>
         </div>
-        <div class="form-group">
-            <label for="Email">Email</label>
-            <input type="email" id="Email" name="Email" class="form-control" value="@Model.Email" />
+        <div class="sidebar-item" data-target="rider-content">
+            <span>Rider</span>
         </div>
-        <div class="form-group">
-            <label for="Password">New Password</label>
-            <input type="password" id="Password" name="PasswordHash" class="form-control" />
+        <div class="sidebar-item" data-target="myCommunity-content">
+            <span>My Community</span>
         </div>
-        <div class="form-group">
-            <label for="ProfilePicture">Profile Picture URL</label>
-            <input type="text" id="ProfilePicture" name="ProfilePicture" class="form-control" value="@Model.ProfilePicture" />
-        </div>
-        <button type="submit" class="btn btn-primary">Update Profile</button>
-    </form>
+    </div>
 </div>
 
+<div class="profile-container">
+    <div class="main-content">
+        <div class="content-section" id="profile-content">
+            <div class="profile-picture">
+                <img src="@Model.ProfilePicture" alt="Profile Picture" onerror="this.src='/images/default-profile.png'">
+                <div class="profile-picture-actions">
+                    <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
+                    <button type="button" class="btn-delete" id="deletePhotoBtn">Delete</button>
+                </div>
+            </div>
+
+            <form asp-action="UpdateProfile" method="post" class="profile-form">
+                <div class="form-group">
+                    <label for="Username">User Name</label>
+                    <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" placeholder="eg. alaa.mohamed" />
+                </div>
+
+                <div class="contact-fields">
+                    <div class="form-group">
+                        <label for="Email">Email Address</label>
+                        <input type="email" id="Email" name="Email" class="form-control" value="@Model.Email" />
+                    </div>
+                    <div class="form-group">
+                        <label for="Password">New Password</label>
+                        <input type="password" id="Password" name="PasswordHash" class="form-control" />
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button class="btn btn-primary"><a asp-area="" asp-controller="Auth" asp-action="logout">Logout</a></button>
+                </div>
+            </form>
+        </div>
+
+        <div class="content-section" id="rider-content" style="display:none;">
+            <h2>Rider Information</h2>
+            <p>Rider-specific content will be displayed here.</p>
+        </div>
+        <div class="content-section" id="myCommunity-content" style="display:none;">
+            <h2>My Community</h2>
+            <p>Community-specific content will be displayed here.</p>
+    </div>
+</div>
+@section Scripts {
+    <script>
+        document.querySelectorAll('.sidebar-item').forEach(item => {
+            item.addEventListener('click', function() {
+                document.querySelectorAll('.sidebar-item').forEach(i => {
+                    i.classList.remove('active');
+                });
+
+                this.classList.add('active');
+
+                document.querySelectorAll('.content-section').forEach(section => {
+                    section.style.display = 'none';
+                });
+
+                const targetId = this.getAttribute('data-target');
+                document.getElementById(targetId).style.display = 'block';
+            });
+        });
+
+        document.getElementById('profile-content').style.display = 'block';
+        document.getElementById('rider-content').style.display = 'block';
+        document.getElementById('myCommunity-content').style.display = 'block';
+
+        document.getElementById('uploadPhotoBtn').addEventListener('click', function(){
+            const fileInput = document.createElement('input');
+            fileInput.type = 'file';
+            fileInput.accept = 'image/*';
+            fileInput.style.display = 'none';
+
+            document.body.appendChild(fileInput);
+            fileInput.click();
+            fileInput.addEventListener('change', function() {
+                if (fileInput.files && fileInput.files[0]){
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.querySelector('.profile-picture img').src = e.target.result;
+                    };
+                    reader.readAsDataURL(fileInput.files[0]);
+                }
+                document.body.removeChild(fileInput);
+            });
+        });
+
+        document.getElementById('deletePhotoBtn').addEventListener('click', function(){
+            if (confirm('Are you sure you want to remove your profile picture?')) {
+                document.querySelector('.profile-picture img').src = '/images/default-profile.png';
+            }
+        });
+    </script>
+}

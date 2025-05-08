@@ -9,7 +9,6 @@ using Microsoft.Extensions.Configuration;
 using RideAlong.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
-
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
@@ -44,6 +43,15 @@ builder.Services.AddScoped<RideService>();
 builder.Services.AddScoped<JWTService>();
 builder.Services.AddScoped<PostService>();
 
+//builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+//    .AddCookie(options =>
+//    {
+//        options.LoginPath = "/Auth/Login";
+//        options.LogoutPath = "/Auth/Logout";
+//        options.Cookie.HttpOnly = true;
+//        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+//        options.SlidingExpiration = true;
+//    });
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
