@@ -1,34 +1,30 @@
 ﻿using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace RideAlong.Logic.Models
 {
     public class Ride
     {
-        [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        [Column("id")]
+        [Key]
         public int id { get; set; }
-        [Column("user_id")]
+
         public int? user_id { get; set; }
-        [Column("start_location_id")]
+
         public int? start_location_id { get; set; }
-        [Column("end_location_id")]
+
         public int? end_location_id { get; set; }
-   
-        // Note: Changed from Departure_time to departure_time to match view
-        [Column("departure_time")]
+
+        [Required]
         public DateTime departure_time { get; set; }
 
-        [Column("available_seats")]
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Available seats must be at least 1")]
         public int available_seats { get; set; }
-        [Column("notes")]
-        public string? notes { get; set; }
+
+        public string notes { get; set; }
+
         [Column("festival_id")]
-        public int? festivalId { get; set; }
+        public int? FestivalId { get; set; }
     }
 }

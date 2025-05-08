@@ -14,8 +14,8 @@ namespace RideAlong.Data
         public DbSet<Contact> Contacts { get; set; }
         public DbSet<Ride> Rides { get; set; }
         public DbSet<Post> Posts { get; set; }
-        //public DbSet<Post> Festivals { get; set; }
         public DbSet<FestivalModel> Festivals { get; set; }
+        public DbSet<Address> Addresses { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -28,7 +28,7 @@ namespace RideAlong.Data
 
             modelBuilder.Entity<Post>().ToTable("post");
             modelBuilder.Entity<FestivalModel>().ToTable("festivals");
+            modelBuilder.Entity<Address>().ToTable("addresses");
         }
-
     }
 }
