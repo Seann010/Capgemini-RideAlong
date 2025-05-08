@@ -44,7 +44,7 @@ namespace RideAlong.Controllers
                 Ride = new Ride
                 {
                     FestivalId = festivalId,
-                    Departure_time = DateTime.Now // Set a default date
+                    departure_time = DateTime.Now // Set a default date
                 },
                 StartAddress = new Address(),
                 EndAddress = new Address()
@@ -62,7 +62,7 @@ namespace RideAlong.Controllers
                 // Debug information
                 Console.WriteLine("Ride object:");
                 Console.WriteLine($"- FestivalId: {model.Ride?.FestivalId}");
-                Console.WriteLine($"- Departure_time: {model.Ride?.Departure_time}");
+                Console.WriteLine($"- departure_time: {model.Ride?.departure_time}");
                 Console.WriteLine($"- available_seats: {model.Ride?.available_seats}");
                 Console.WriteLine($"- user_id: {model.Ride?.user_id}");
 
@@ -99,9 +99,9 @@ namespace RideAlong.Controllers
                 }
 
                 // Validate departure time
-                if (model.Ride.Departure_time == default(DateTime))
+                if (model.Ride.departure_time == default(DateTime))
                 {
-                    model.Ride.Departure_time = DateTime.Now;
+                    model.Ride.departure_time = DateTime.Now;
                 }
 
                 // Set user_id if it's not set
@@ -112,7 +112,7 @@ namespace RideAlong.Controllers
                 }
 
                 Console.WriteLine($"Adding ride with FestivalId: {model.Ride.FestivalId}");
-                Console.WriteLine($"Departure time: {model.Ride.Departure_time}");
+                Console.WriteLine($"Departure time: {model.Ride.departure_time}");
                 Console.WriteLine($"User ID: {model.Ride.user_id}");
 
                 await _rideRepository.AddAsync(model.Ride, model.StartAddress, model.EndAddress);
