@@ -24,7 +24,7 @@ namespace RideAlong.Controllers
             {
                 FestivalId = f.FestivalId,
                 FestivalName = f.FestivalName,
-                AddressId = f.AddressId,
+                Address = f.Address,
                 MusicType = f.MusicType,
                 Description = f.Description,
                 Picture = f.Picture
@@ -58,7 +58,7 @@ namespace RideAlong.Controllers
             {
                 FestivalId = festival.FestivalId,
                 FestivalName = festival.FestivalName,
-                AddressId = festival.AddressId,
+                Address = festival.Address,
                 MusicType = festival.MusicType,
                 Description = festival.Description,
                 Picture = festival.Picture

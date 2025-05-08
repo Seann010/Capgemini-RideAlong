@@ -1,44 +1,35 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
+﻿using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
-using RideAlong.Data;
 using RideAlong.Logic.Models;
+using RideAlong.Logic.Services;
 
 namespace RideAlong.Controllers
 {
     public class RidesController : Controller
     {
-        private readonly ApplicationDbContext _context;
+        private readonly RideService _rideService;
 
-        public RidesController(ApplicationDbContext context)
+        public RidesController(RideService rideService)
         {
-            _context = context;
+            _rideService = rideService;
         }
 
         // GET: Rides
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Rides.ToListAsync());
+            var rides = await _rideService.GetAllRidesAsync();
+            return View(rides);
         }
 
         // GET: Rides/Details/5
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var ride = await _context.Rides
-                .FirstOrDefaultAsync(m => m.id == id);
+            var ride = await _rideService.GetRideByIdAsync(id.Value);
             if (ride == null)
-            {
                 return NotFound();
-            }
 
             return View(ride);
         }
@@ -46,22 +37,22 @@ namespace RideAlong.Controllers
         // GET: Rides/Create
         public IActionResult Create()
         {
+            ViewBag.GoogleMapsApiKey = "AIzaSyBR40UDa6qLvHo8rf0vMBHCX5JiB06_5wk"; // Move this to appsettings.json for better practice
             return View();
         }
 
         // POST: Rides/Create
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(Ride ride)
+        public async Task<IActionResult> Create([Bind("Name,Latitude,Longitude,Address")] Ride ride)
         {
             if (ModelState.IsValid)
             {
-                _context.Add(ride);
-                await _context.SaveChangesAsync();
+                await _rideService.AddRideAsync(ride);
                 return RedirectToAction(nameof(Index));
             }
+
+            ViewBag.GoogleMapsApiKey = "AIzaSyBR40UDa6qLvHo8rf0vMBHCX5JiB06_5wk";
             return View(ride);
         }
 
@@ -69,50 +60,39 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var ride = await _context.Rides.FindAsync(id);
+            var ride = await _rideService.GetRideByIdAsync(id.Value);
             if (ride == null)
-            {
                 return NotFound();
-            }
+
             return View(ride);
         }
 
         // POST: Rides/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, Ride ride)
         {
             if (id != ride.id)
-            {
                 return NotFound();
-            }
 
             if (ModelState.IsValid)
             {
                 try
                 {
-                    _context.Update(ride);
-                    await _context.SaveChangesAsync();
+                    await _rideService.UpdateRideAsync(ride);
                 }
-                catch (DbUpdateConcurrencyException)
+                catch
                 {
-                    if (!RideExists(ride.id))
-                    {
+                    if (!await _rideService.ExistsAsync(ride.id))
                         return NotFound();
-                    }
                     else
-                    {
                         throw;
-                    }
                 }
                 return RedirectToAction(nameof(Index));
             }
+
             return View(ride);
         }
 
@@ -120,16 +100,11 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
-            {
                 return NotFound();
-            }
 
-            var ride = await _context.Rides
-                .FirstOrDefaultAsync(m => m.id == id);
+            var ride = await _rideService.GetRideByIdAsync(id.Value);
             if (ride == null)
-            {
                 return NotFound();
-            }
 
             return View(ride);
         }
@@ -139,19 +114,8 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
-            var ride = await _context.Rides.FindAsync(id);
-            if (ride != null)
-            {
-                _context.Rides.Remove(ride);
-            }
-
-            await _context.SaveChangesAsync();
+            await _rideService.DeleteRideAsync(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        private bool RideExists(int id)
-        {
-            return _context.Rides.Any(e => e.id == id);
         }
     }
 }
