@@ -195,6 +195,42 @@ body {
 .ui-menu-item:last-child .suggestion-item {
     border-bottom: none;
 }
+.festival-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    padding: 10px;
+    border-radius: 25px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+    .festival-search span {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .festival-search input, .festival-search select {
+        border: none;
+        outline: none;
+        padding: 5px;
+        font-size: 14px;
+    }
+
+    .festival-search button {
+        background: #00A1A1;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        cursor: pointer;
+    }
+
+    .festival-search .search-icon::before {
+        content: "\1F50D";
+        color: #fff;
+        font-size: 18px;
+    }
 
 @media (max-width: 768px) {
     .hero-section {
