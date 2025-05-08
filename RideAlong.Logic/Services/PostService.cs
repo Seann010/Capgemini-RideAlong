@@ -62,6 +62,32 @@ namespace RideAlong.Logic.Services
             await _postRepository.AddAsync(post);
             _logger.LogInformation("Post added successfully");
         }
+        public async Task<Post> GetPostLikeAsync(int postId, int userId)
+        {
+            if (postId <= 0) throw new ArgumentException("Invalid PostId", nameof(postId));
+            if (userId <= 0) throw new ArgumentException("Invalid UserId", nameof(userId));
+            return await _postRepository.GetByPostAndUserAsync(postId, userId);
+        }
+
+        public async Task AddPostLikeAsync(int postId, int userId)
+        {
+            if (postId <= 0) throw new ArgumentException("Invalid PostId", nameof(postId));
+            if (userId <= 0) throw new ArgumentException("Invalid UserId", nameof(userId));
+            await _postRepository.AddAsync(new Post { Id = postId, UserId = userId });
+        }
+
+        public async Task RemovePostLikeAsync(int postId, int userId)
+        {
+            if (postId <= 0) throw new ArgumentException("Invalid PostId", nameof(postId));
+            if (userId <= 0) throw new ArgumentException("Invalid UserId", nameof(userId));
+            var like = await _postRepository.GetByPostAndUserAsync(postId, userId);
+            if (like != null)
+            {
+                await _postRepository.RemoveAsync(like);
+            }
+        }
+
+
 
         public async Task UpdateAsync(Post post)
         {
@@ -83,5 +109,27 @@ namespace RideAlong.Logic.Services
         {
             return await _postRepository.ExistsAsync(id);
         }
+        public async Task AddCommentAsync(int postId, int userId, int festivalId, string description)
+        {
+            if (postId <= 0) throw new ArgumentException("Invalid PostId", nameof(postId));
+            if (userId <= 0) throw new ArgumentException("Invalid UserId", nameof(userId));
+            if (festivalId <= 0) throw new ArgumentException("Invalid FestivalId", nameof(festivalId));
+            if (string.IsNullOrWhiteSpace(description)) throw new ArgumentException("Description cannot be empty", nameof(description));
+            var parentPost = await GetByIdAsync(postId);
+            if (parentPost == null) throw new KeyNotFoundException("Parent post not found");
+
+            var comment = new Post
+            {
+                UserId = userId,
+                FestivalId = festivalId,
+                Description = description,
+                CommentId = postId, 
+                CreatedAt = DateTime.UtcNow,
+                Likes = 0
+            };
+
+            await _postRepository.AddAsync(comment);
+        }
+
     }
 }

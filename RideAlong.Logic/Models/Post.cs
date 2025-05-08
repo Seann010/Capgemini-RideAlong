@@ -8,26 +8,26 @@ namespace RideAlong.Logic.Models
     [Table("post")]
     public class Post
     {
-        public Post()
-        {
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
-            );
-            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-        }
+        //public Post()
+        //{
+        //    //var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        //    //    OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
+        //    //);
+        //    //CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        //}
 
-        public Post(int userId, int festivalId, string description, int? likes = null, int? commentId = null)
-        {
-            UserId = userId;
-            FestivalId = festivalId;
-            Description = description;
-            Likes = likes;
-            CommentId = commentId;
-            var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
-                OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
-            );
-            CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
-        }
+        //public Post(int userId, int festivalId, string description, int? likes = null, int? commentId = null)
+        //{
+        //    UserId = userId;
+        //    FestivalId = festivalId;
+        //    Description = description;
+        //    Likes = likes;
+        //    CommentId = commentId;
+        //    var timeZone = TimeZoneInfo.FindSystemTimeZoneById(
+        //        OperatingSystem.IsWindows() ? "Central European Standard Time" : "Europe/Paris"
+        //    );
+        //    CreatedAt = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZone);
+        //}
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -58,5 +58,7 @@ namespace RideAlong.Logic.Models
 
         [ForeignKey("FestivalId")]
         public virtual FestivalModel Festival { get; set; }
+        [ForeignKey("UserId")]
+        public virtual User User { get; set; }
     }
 }

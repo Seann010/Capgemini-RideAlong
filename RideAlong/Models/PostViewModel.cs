@@ -5,6 +5,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 namespace RideAlong.Models {
     public class PostViewModel
     {
+        public PostViewModel() 
+        {
+            CreatedAt = DateTime.Now;   
+        }  
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int? Id { get; set; }

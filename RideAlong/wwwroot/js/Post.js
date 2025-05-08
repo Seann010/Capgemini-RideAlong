@@ -78,4 +78,78 @@
             }
         }
     }
+
+    window.toggleCommentInput = function (postId) {
+        const commentInputArea = document.getElementById(`comment-input-${postId}`);
+        if (commentInputArea.style.display === 'none') {
+            commentInputArea.style.display = 'block';
+        } else {
+            commentInputArea.style.display = 'none';
+        }
+    };
+
+    window.submitComment = async function (event, postId) {
+        event.preventDefault();
+        console.log("[DEBUG] Comment submission started");
+
+        const form = event.target;
+        const formData = new FormData(form);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        try {
+            const response = await fetch('/Post/AddComment', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'RequestVerificationToken': token
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to submit comment');
+            }
+
+            window.location.reload();
+        } catch (error) {
+            console.error("[ERROR] Comment submission failed:", error);
+            alert(`Comment failed: ${error.message}`);
+        }
+    };
+
+
+    window.toggleLike = async function (postId) {
+        const likeButton = document.querySelector(`.post[data-post-id="${postId}"] .like-btn`) ||
+            document.querySelector(`.comment[data-comment-id="${postId}"] .like-btn`);
+        const likeCountSpan = likeButton.querySelector('.like-count');
+        const svg = likeButton.querySelector('svg path');
+        const isLiked = likeButton.classList.contains('active');
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+
+        try {
+            const response = await fetch(`/Post/${isLiked ? 'Unlike' : 'Like'}?postId=${postId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                }
+            });
+
+            if (!response.ok) {
+                throw new Error('Failed to toggle like');
+            }
+
+            const data = await response.json();
+            likeCountSpan.textContent = data.likes;
+            if (isLiked) {
+                likeButton.classList.remove('active');
+                svg.setAttribute('fill', 'none');
+            } else {
+                likeButton.classList.add('active');
+                svg.setAttribute('fill', 'currentColor');
+            }
+        } catch (error) {
+            console.error("[ERROR] Like toggle failed:", error);
+            alert(`Like toggle failed: ${error.message}`);
+        }
+    };
 });
