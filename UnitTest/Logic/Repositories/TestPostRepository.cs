@@ -74,5 +74,32 @@ namespace UnitTest.Logic.Repositories
         {
             return await Task.FromResult(_posts.Where(p => p.UserId == userId).ToList());
         }
+        public async Task<List<Post>> GetPostsByFestivalIdAsync(int festivalId)
+        {
+            return await Task.FromResult(_posts.Where(p => p.FestivalId == festivalId).ToList());
+        }
+        public async Task PostLike(int postId, int userId)
+        {
+            var post = _posts.FirstOrDefault(p => p.Id == postId);
+            if (post != null)
+            {
+                post.Likes++;
+            }
+            await Task.CompletedTask;
+        }
+        public async Task<Post> GetByPostAndUserAsync(int postId, int userId)
+        {
+            return await Task.FromResult(_posts.FirstOrDefault(p => p.Id == postId && p.UserId == userId));
+        }
+        public async Task RemoveAsync(Post entity)
+        {
+            var post = _posts.FirstOrDefault(p => p.Id == entity.Id);
+            if (post != null)
+            {
+                _posts.Remove(post);
+            }
+            await Task.CompletedTask;
+
+        }
     }
 }
