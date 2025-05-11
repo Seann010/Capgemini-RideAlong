@@ -6,6 +6,7 @@ using RideAlong.Models;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace RideAlong.Controllers
 {
@@ -37,15 +38,15 @@ namespace RideAlong.Controllers
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
                 LikedByMe = false,
-                UserName = "User " + p.UserId,
-                UserHandle = "user" + p.UserId,
-                UserAvatar = "/api/placeholder/48/48"
+                UserName = p.User?.Username ?? $"User {p.UserId}",
+                UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
+                UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             }).ToList();
 
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            // Use a hardcoded userId for development until authentication is implemented
+            // Simulate a logged-in user
             var userId = 1;
             ViewBag.CurrentUser = new
             {
@@ -86,6 +87,7 @@ namespace RideAlong.Controllers
                     UserId = userId,
                     FestivalId = model.FestivalId.Value,
                     Description = model.Description.Trim(),
+                    CommentId = model.CommentId,
                     Likes = 0,
                     CreatedAt = DateTime.UtcNow
                 };
@@ -94,6 +96,7 @@ namespace RideAlong.Controllers
                 TempData["Success"] = "Post created successfully!";
                 return RedirectToAction(nameof(Index));
             }
+
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Post creation failed");
@@ -122,7 +125,7 @@ namespace RideAlong.Controllers
                 LikedByMe = false,
                 UserName = $"User {p.UserId}",
                 UserHandle = $"user{p.UserId}",
-                UserAvatar = "/api/placeholder/48/48"
+                UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             }).ToList();
 
             var festivals = await _festivalService.GetAllAsync();
@@ -153,22 +156,81 @@ namespace RideAlong.Controllers
                 CreatedAt = post.CreatedAt,
                 FestivalName = post.Festival?.FestivalName ?? "Unknown Festival",
                 LikedByMe = false,
-                UserName = $"User {post.UserId}",
-                UserHandle = $"user{post.UserId}",
-                UserAvatar = "/api/placeholder/48/48"
+                UserName = post.User?.Username ?? $"User {post.UserId}",
+                UserHandle = post.User?.Username != null ? $"@{post.User.Username}" : $"user{post.UserId}",
+                UserAvatar = post.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             };
             return View(viewModel);
         }
 
         [HttpPost]
-        public async Task<IActionResult> Like(int id, [FromBody] PostViewModel model)
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Like(int postId)
         {
-            var post = await _postService.GetByIdAsync(id);
+            var post = await _postService.GetByIdAsync(postId);
             if (post == null) return NotFound();
 
-            post.Likes = model.LikedByMe ? (post.Likes ?? 0) + 1 : (post.Likes ?? 0) - 1;
-            await _postService.UpdateAsync(post);
-            return Ok(new { likes = post.Likes, likedByMe = model.LikedByMe });
+            var userId = 1;
+            var existingLike = await _postService.GetPostLikeAsync(postId, userId);
+
+            if (existingLike == null)
+            {
+                await _postService.AddPostLikeAsync(postId, userId);
+                post.Likes = (post.Likes ?? 0) + 1;
+                await _postService.UpdateAsync(post);
+            }
+
+            return Json(new { likes = post.Likes });
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Unlike(int postId)
+        {
+            var post = await _postService.GetByIdAsync(postId);
+            if (post == null) return NotFound();
+
+            var userId = 1;
+            var existingLike = await _postService.GetPostLikeAsync(postId, userId);
+
+            if (existingLike != null)
+            {
+                await _postService.RemovePostLikeAsync(postId, userId);
+                post.Likes = Math.Max((post.Likes ?? 0) - 1, 0);
+                await _postService.UpdateAsync(post);
+            }
+
+            return Json(new { likes = post.Likes });
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddComment(int postId, int userId, int festivalId, string description)
+        {
+            try
+            {
+                var post = await _postService.GetByIdAsync(postId);
+                var userIdDefault = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
+                if (post == null) return NotFound();
+                //var userIdDefault = 1;
+                var newComment = new Post
+                {
+                    UserId = userIdDefault,
+                    FestivalId = festivalId,
+                    Description = description,
+                    CommentId = postId,
+                    CreatedAt = DateTime.UtcNow,
+                    Likes = 0
+                };
+                await _postService.AddCommentAsync(postId, userIdDefault, festivalId, description);
+                TempData["Success"] = "Comment created successfully!";
+                return RedirectToAction(nameof(Index));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Comment creation failed");
+                return await ReloadIndexViewWithError("Failed to create comment. Please try again.");
+            }
+        }
+
     }
 }

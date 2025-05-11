@@ -4,6 +4,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RideAlong.Logic.Models
 {
+    [Table("users")]
+
     public class User
     {
         public User() { }

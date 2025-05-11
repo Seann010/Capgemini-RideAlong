@@ -36,7 +36,6 @@ builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 builder.Services.AddSingleton<string>("Server=mssqlstud.fhict.local;User Id=dbi548224_capgemdb;Password=CapgemDB1;TrustServerCertificate=True;");
 builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleMapsApi"));
 // Register services 
-
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MessagingService>();
 builder.Services.AddScoped<FestivalService>();
