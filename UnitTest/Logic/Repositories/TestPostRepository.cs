@@ -91,12 +91,12 @@ namespace UnitTest.Logic.Repositories
         {
             return await Task.FromResult(_posts.FirstOrDefault(p => p.Id == postId && p.UserId == userId));
         }
-        public async Task RemoveAsync(Post post)
+        public async Task RemoveAsync(Post entity)
         {
-            var existingPost = _posts.FirstOrDefault(p => p.Id == post.Id);
-            if (existingPost != null)
+            var post = _posts.FirstOrDefault(p => p.Id == entity.Id);
+            if (post != null)
             {
-                _posts.Remove(existingPost);
+                _posts.Remove(post);
             }
             await Task.CompletedTask;
 
