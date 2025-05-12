@@ -16,7 +16,7 @@
             <div asp-validation-summary="All" class="text-danger"></div>
 
             <h4>Ride Details</h4>
-            <div class="form-group">
+@*             <div class="form-group">
                 <label asp-for="Ride.departure_time">Departure Time</label>
                 <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" required />
                 <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
@@ -60,7 +60,7 @@
             </div>
             <input asp-for="StartAddress.longitude" type="hidden" value="0" />
             <input asp-for="StartAddress.latitude" type="hidden" value="0" />
-
+ *@
       @*        <h4>End Address</h4>
             <div class="form-group">
                 <label asp-for="EndAddress.street">Street</label>
