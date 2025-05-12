@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Cryptography.KeyDerivation;
+﻿using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RideAlong.Logic.Models;
@@ -14,11 +16,13 @@ namespace RideAlong.Controllers
     {
         private readonly UserService _userService;
         private readonly JWTService _jwtService;
+        private readonly ILogger<AuthController> _logger;
 
-        public AuthController(UserService userService, JWTService jwtService)
+        public AuthController(UserService userService, JWTService jwtService, ILogger<AuthController> logger)
         {
             _userService = userService;
             _jwtService = jwtService;
+            _logger = logger;
         }
 
         [HttpPost("register")]
@@ -77,7 +81,8 @@ namespace RideAlong.Controllers
             var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Role);
             return Ok(new { token, username = existingUser.Username });
         }
-
+        //[HttpPost("logout")]
+        //public async Task<IActionResult> Logout() => Ok("Logged out successfully.");
 
     }
 }

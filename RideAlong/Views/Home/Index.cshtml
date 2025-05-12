@@ -30,6 +30,20 @@
         </div>
     </div>
 </section>
+<div class="festival-search">
+    <span>WHERE</span>
+    <input type="text" id="locationSearch" placeholder="Search destination...">
+    <span>WHEN</span>
+    <input type="text" id="dateSearch" placeholder="Select dates...">
+    <span>FESTIVAL TYPE</span>
+    <select id="festivalType">
+        <option value="all">All</option>
+        <option value="music">Music</option>
+        <option value="art">Art</option>
+        <option value="food">Food</option>
+    </select>
+    <button onclick="searchFestivals()"><span class="search-icon"></span></button>
+</div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>

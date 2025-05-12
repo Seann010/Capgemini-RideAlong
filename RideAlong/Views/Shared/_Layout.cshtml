@@ -52,7 +52,7 @@
                     </ul>
                 </div>
                 <div class="button-group">
-                    <button class="btn-contact">Contact us</button>
+                  
                     <div id="auth-buttons">
                      
                     </div>
@@ -130,6 +130,18 @@
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/Post.js" asp-append-version="true"></script>
     <script>
+
+
+        function logout() {
+              try{
+                  localStorage.removeItem('authToken');
+                  localStorage.removeItem('username');
+                  window.location.href = '/';
+              }catch(e){
+                  console.error('Error during logout:', e);  
+                  }
+          }
+
         document.addEventListener('DOMContentLoaded', function() {
         const authButtons = document.getElementById('auth-buttons');
         const token = localStorage.getItem('authToken');
@@ -138,24 +150,27 @@
         if (token) {
         authButtons.innerHTML = `
         <a class="nav-link" href="/Profile/Account">
-        <button class="btn-login">Hi! ${username}
-            </button>
-                    </a>
-                    
+              <button class="btn-login">Hi! ${username}</button>
+        </a>
+        <a class="nav-link" href="/Home/Index">
+              <button class="btn-logout" onclick="logout()">Logout</button>
+        </a>
+
                 `;
             } else {
                 authButtons.innerHTML = `
+                        <button class="btn-contact">Contact us</button>
                     <a class="nav-link" href="/Home/Login">
                         <button class="btn-login">Log in/ Register</button>
                     </a>
                 `;
             }
         });
-
-       
-
+        
 
     </script>
+
+
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

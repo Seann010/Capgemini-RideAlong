@@ -12,7 +12,6 @@ namespace RideAlong.Logic.Models
         [Column("id")]
         public int FestivalId { get; set; }
 
-        //[Required]
         [Column("festival_name")]
         public string FestivalName { get; set; }
 

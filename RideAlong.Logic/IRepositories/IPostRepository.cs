@@ -16,6 +16,11 @@ namespace RideAlong.Logic.IRepositories
         Task<List<Post>> GetAllAsync();
         Task<Post> GetByIdAsync(int id);
         Task<List<Post>> GetPostsByUserIdAsync(int userId);
+        Task PostLike(int postId, int userId);
+        Task<Post> GetByPostAndUserAsync(int postId, int userId);
+
+        Task<List<Post>> GetPostsByFestivalIdAsync(int festivalId);
+        Task RemoveAsync(Post post);
         Task UpdateAsync(Post updatedPost);
     }
 }
