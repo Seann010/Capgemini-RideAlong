@@ -13,8 +13,8 @@
             <p><span class="info-label">Picture:</span> @Model.Picture</p>
         </div>
         <div class="button-group">
-            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@Model.FestivalId" class="cta-button">Make A Ride</a>
-            <button class="list-btn">List of Riders</button>
+            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@Model.Id" class="cta-button">Make A Ride</a>
+            <button class="list-btn" onclick="location.href='@Url.Action("Index", "Rides", new { festivalId = Model.Id })'">List of Riders</button>
         </div>
     </div>
 </section>
