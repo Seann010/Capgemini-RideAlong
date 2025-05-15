@@ -28,7 +28,14 @@ namespace RideAlong.Logic.Services
         {
             return await _festivalRepository.GetFestivalsByNameAsync(name);
         }
-
+        public async Task<List<FestivalModel>> GetFestivalsBySearchingAsync(string searchTerm)
+        {
+            return await _festivalRepository.GetFestivalsBySearchingAsync(searchTerm);
+        }
+        public async Task<List<FestivalModel>> GetFestivalsByLocationAsync(string location)
+        {
+            return await _festivalRepository.GetFestivalsByLocationAsync(location);
+        }   
         public async Task AddAsync(FestivalModel festival)
         {
             await _festivalRepository.AddAsync(festival);
