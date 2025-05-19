@@ -16,6 +16,5 @@ namespace RideAlong.Logic.IRepositories
         Task AddAsync(FestivalModel entity);
         Task UpdateAsync(FestivalModel entity);
         Task DeleteAsync(int id);
-        Task<bool> ExistsAsync(int id);
-    }
+        Task<bool> ExistsAsync(int id);    }
 }

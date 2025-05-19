@@ -14,5 +14,6 @@ namespace RideAlong.Logic.IRepositories
         Task UpdateAsync(Ride entity);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
+        Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId);
     }
 }

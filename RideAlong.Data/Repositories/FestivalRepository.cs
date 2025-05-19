@@ -65,5 +65,12 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Festivals.AnyAsync(f => f.FestivalId == id);
         }
+
+        public async Task<List<FestivalModel>> GetRidesByFestivalIdAsync(int festivalId)
+        {
+            return await _context.Festivals
+                .FromSqlRaw("EXEC GetRidesByFestivalId @FestivalId", new SqlParameter("@FestivalId", festivalId))
+                .ToListAsync();
+        }
     }
 }

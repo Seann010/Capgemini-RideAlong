@@ -121,5 +121,12 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Rides.AnyAsync(r => r.id == id);
         }
+
+        public async Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId)
+        {
+            return await _context.Rides
+                .Where(r => r.FestivalId == festivalId)
+                .ToListAsync();
+        }
     }
 }

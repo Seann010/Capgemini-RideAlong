@@ -54,5 +54,10 @@ namespace RideAlong.Logic.Services
         {
             return await _rideRepository.ExistsAsync(id);
         }
+
+        public async Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId)
+        {
+            return await _rideRepository.GetRidesByFestivalIdAsync(festivalId);
+        }
     }
 }
