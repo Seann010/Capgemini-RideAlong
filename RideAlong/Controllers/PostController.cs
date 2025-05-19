@@ -14,19 +14,40 @@ namespace RideAlong.Controllers
     {
         private readonly PostService _postService;
         private readonly FestivalService _festivalService;
+        private readonly UserService _userService;  
         private readonly ILogger<PostController> _logger;
 
-        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger)
+        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger, UserService userService)
         {
             _postService = postService;
             _festivalService = festivalService;
+            _userService = userService;
             _logger = logger;
+        }
+        private async Task<(int Id, string Username, string Handle, string Avatar)> GetCurrentUserAsync()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);
+            if (userIdClaim != null && int.TryParse(userIdClaim.Value, out int userId))
+            {
+                var user = await _userService.GetUserByIdAsync(userId);
+                if (user != null)
+                {
+                    return (
+                        userId,
+                        user.Username ?? $"User {userId}",
+                        user.Username != null ? $"@{user.Username}" : $"user{userId}",
+                        user.ProfilePicture ?? "/image/profiledraft.jpg"
+                    );
+                }
+            }
+            return (0, "Guest", "@guest", "/image/profiledraft.jpg");
         }
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             var posts = await _postService.GetAllAsync();
+            var (currentUserId, currentUserName, currentUserHandle, currentUserAvatar) = await GetCurrentUserAsync();   
             var viewModels = posts.Select(p => new PostViewModel
             {
                 Id = p.Id,
@@ -46,14 +67,18 @@ namespace RideAlong.Controllers
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            // Simulate a logged-in user
-            var userId = 1;
+            //var userId = 1;
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier);    
+
             ViewBag.CurrentUser = new
             {
-                id = userId,
-                name = "John Doe",
-                handle = "johndoe",
-                avatar = "/api/placeholder/48/48"
+                id = currentUserId,
+                name = currentUserName,
+                handle = currentUserHandle,
+                avatar = currentUserAvatar
+                //name = "John Doe",
+                //handle = "johndoe",
+                //avatar = "/api/placeholder/48/48"
             };
 
             var model = new PostIndexViewModel
