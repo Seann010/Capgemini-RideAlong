@@ -11,10 +11,12 @@ namespace RideAlong.Controllers
     public class FestivalController : Controller
     {
         private readonly FestivalService _festivalService;
+        private readonly RideService _rideService;
 
-        public FestivalController(FestivalService festivalService)
+        public FestivalController(FestivalService festivalService, RideService rideService)
         {
             _festivalService = festivalService;
+            _rideService = rideService;
         }
 
         public async Task<IActionResult> FestivalsList()
@@ -64,6 +66,17 @@ namespace RideAlong.Controllers
                 Picture = festival.Picture
             };
             return View(festivalViewModel);
+        }
+
+        [HttpGet]
+        [ActionName("GetRidesByFestivalId")]
+        public async Task<IActionResult> GetRidesByFestivalId(int festivalId)
+        {
+            var rides = await _rideService.GetRidesByFestivalIdAsync(festivalId);
+            if (rides == null || !rides.Any())
+                return View("~/Views/Rides/List.cshtml", new List<RideAlong.Logic.Models.Ride>());
+
+            return View("~/Views/Rides/List.cshtml", rides);
         }
     }
 }

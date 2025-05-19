@@ -13,8 +13,26 @@
             <p><span class="info-label">Picture:</span> @Model.Picture</p>
         </div>
         <div class="button-group">
-            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@Model.Id" class="cta-button">Make A Ride</a>
-            <button class="list-btn" onclick="location.href='@Url.Action("Index", "Rides", new { festivalId = Model.Id })'">List of Riders</button>
+            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@Model.FestivalId" class="cta-button">Make A Ride</a>
+            <a asp-controller="Festival" asp-action="GetRidesByFestivalId" asp-route-festivalId="@Model.FestivalId" class="list-btn">List of Riders</a>
         </div>
     </div>
 </section>
+
+<link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
+
+<style>
+    .rides-container {
+        margin: 20px 0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .rides-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+</style>

@@ -202,5 +202,16 @@ namespace RideAlong.Controllers
             await _rideRepository.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        [ActionName("GetRidesByFestivalId")]
+        public async Task<IActionResult> GetRidesByFestivalId(int festivalId)
+        {
+            var rides = await _rideRepository.GetRidesByFestivalIdAsync(festivalId);
+            if (rides == null || !rides.Any())
+                return NotFound();
+
+            return PartialView("_RideList", rides);
+        }
     }
 }
