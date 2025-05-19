@@ -12,10 +12,13 @@ namespace RideAlong.Data.Repositories
     public class RideRepository : IRideRepository
     {
         private readonly ApplicationDbContext _context;
+        private readonly IAddressRepository _addressRepository;
 
-        public RideRepository(ApplicationDbContext context)
+
+        public RideRepository(ApplicationDbContext context, IAddressRepository addressRepository)
         {
             _context = context;
+            _addressRepository = addressRepository;
         }
 
         public async Task<List<Ride>> GetAllAsync()
@@ -41,15 +44,18 @@ namespace RideAlong.Data.Repositories
                 .AnyAsync(r => r.user_id == userId && r.id == rideId);
         }
 
-        public async Task AddAsync(Ride entity, Address startAddress, Address endAddress)
+        public async Task AddAsync(Ride entity, Address startAddress, FestivalModel festival)
         {
             try
             {
                 // Debug information
                 Console.WriteLine("Adding addresses and ride:");
                 Console.WriteLine($"Start Address: {startAddress.street}, {startAddress.city}, {startAddress.state}");
-                Console.WriteLine($"End Address: {endAddress.street}, {endAddress.city}, {endAddress.state}");
-                Console.WriteLine($"Ride: Departure={entity.Departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId}");
+          
+                Console.WriteLine($"Ride: Departure={entity.departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId}");
+
+                var endAddress = GetAddressDetailsAsync(festival.AddressId).Result;
+
 
                 // Set default values for longitude and latitude if they're null
                 if (string.IsNullOrEmpty(startAddress.longitude))
@@ -63,7 +69,6 @@ namespace RideAlong.Data.Repositories
 
                 // Add addresses to context
                 await _context.Addresses.AddAsync(startAddress);
-                await _context.Addresses.AddAsync(endAddress);
 
                 // Save changes to get the address IDs
                 Console.WriteLine("Saving addresses...");
@@ -121,12 +126,17 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Rides.AnyAsync(r => r.id == id);
         }
-
-        public async Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId)
+        public async Task<Address> GetAddressDetailsAsync(int addressId)
         {
-            return await _context.Rides
-                .Where(r => r.FestivalId == festivalId)
-                .ToListAsync();
+            // Meghívjuk az AddressService-en keresztül a GetByIdAsync metódust
+            var address = await _addressRepository.GetByIdAsync(addressId);
+
+            if (address == null)
+            {
+                Console.WriteLine($"Address with ID {addressId} not found.");
+            }
+
+            return address;
         }
     }
 }

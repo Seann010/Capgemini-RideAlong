@@ -16,7 +16,7 @@ namespace RideAlong.Logic.Models
         public int? end_location_id { get; set; }
 
         [Required]
-        public DateTime Departure_time { get; set; }
+        public DateTime departure_time { get; set; }
 
         [Required]
         [Range(1, int.MaxValue, ErrorMessage = "Available seats must be at least 1")]

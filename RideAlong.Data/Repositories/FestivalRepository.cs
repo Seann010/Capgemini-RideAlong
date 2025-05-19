@@ -24,10 +24,10 @@ namespace RideAlong.Data.Repositories
             }
             catch (Exception ex)
             {
-               throw new Exception("An error occurred while retrieving festivals.", ex);    
+                throw new Exception("An error occurred while retrieving festivals.", ex);
             }
         }
-        
+
         public Task<FestivalModel> GetByIdAsync(int id)
         {
             return _context.Festivals.FirstOrDefaultAsync(f => f.FestivalId == id);
