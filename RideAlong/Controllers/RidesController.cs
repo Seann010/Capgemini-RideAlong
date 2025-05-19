@@ -15,9 +15,10 @@ namespace RideAlong.Controllers
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
 
-        public RidesController(IRideRepository rideRepository)
+        public RidesController(IRideRepository rideRepository, IFestivalRepository festivalRepository)
         {
             _rideRepository = rideRepository;
+            _festivalRepository = festivalRepository;
         }
 
         // GET: Rides
