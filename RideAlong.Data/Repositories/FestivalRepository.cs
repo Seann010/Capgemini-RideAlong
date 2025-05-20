@@ -28,7 +28,7 @@ namespace RideAlong.Data.Repositories
             }
         }
 
-        public Task<FestivalModel> GetByIdAsync(int id)
+        public Task<FestivalModel> GetByIdAsync(int? id)
         {
             return _context.Festivals.FirstOrDefaultAsync(f => f.FestivalId == id);
         }
