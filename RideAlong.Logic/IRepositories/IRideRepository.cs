@@ -15,5 +15,11 @@ namespace RideAlong.Logic.IRepositories
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
         Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId);
+        Task<int> GetBookedSeatsForRideAsync(int rideId);
+        Task BookRideForUserAsync(int rideId, int userId);
+        Task<bool> IsUserBookedOnRideAsync(int rideId, int userId);
+        Task<List<RideBooking>> GetBookingsForRideAsync(int rideId);
+        Task<RideBooking> GetBookingByIdAsync(int bookingId);
+        Task UpdateBookingStatusAsync(int bookingId, string status);
     }
 }

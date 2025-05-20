@@ -145,5 +145,54 @@ namespace RideAlong.Data.Repositories
                 .Where(r => r.FestivalId == festivalId)
                 .ToListAsync();
         }
+
+        public async Task<int> GetBookedSeatsForRideAsync(int rideId)
+        {
+            return await _context.RideBookings
+                .Where(rb => rb.RideId == rideId && rb.status == "Confirmed")
+                .CountAsync();
+        }
+
+        public async Task BookRideForUserAsync(int rideId, int userId)
+        {
+            var booking = new RideBooking
+            {
+                RideId = rideId,
+                UserId = userId,
+                status = "Confirmed",
+                BookingDate = DateTime.Now
+            };
+            
+            _context.RideBookings.Add(booking);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task<bool> IsUserBookedOnRideAsync(int rideId, int userId)
+        {
+            return await _context.RideBookings
+                .AnyAsync(rb => rb.RideId == rideId && rb.UserId == userId && rb.status == "Confirmed");
+        }
+
+        public async Task<List<RideBooking>> GetBookingsForRideAsync(int rideId)
+        {
+            return await _context.RideBookings
+                .Where(rb => rb.RideId == rideId)
+                .ToListAsync();
+        }
+
+        public async Task<RideBooking> GetBookingByIdAsync(int bookingId)
+        {
+            return await _context.RideBookings.FindAsync(bookingId);
+        }
+
+        public async Task UpdateBookingStatusAsync(int bookingId, string status)
+        {
+            var booking = await _context.RideBookings.FindAsync(bookingId);
+            if (booking != null)
+            {
+                booking.status = status;
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 }
