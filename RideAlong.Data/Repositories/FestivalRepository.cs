@@ -42,6 +42,33 @@ namespace RideAlong.Data.Repositories
                 .Where(f => f.FestivalName.Contains(name))
                 .ToListAsync();
         }
+        public async Task<List<FestivalModel>> GetFestivalsBySearchingAsync(string searchTerm)
+        {
+            var query = _context.Festivals
+                .Include(f => f.Address) 
+                .AsQueryable();
+
+            if (!string.IsNullOrEmpty(searchTerm))
+            {
+                query = query.Where(f => f.FestivalName.Contains(searchTerm));
+            }
+            return await query.ToListAsync();
+            //return await query.ToListAsync();
+        }
+        public async Task<List<FestivalModel>> GetFestivalsByLocationAsync(string location)
+        {
+            var query = _context.Festivals
+            .Include(f => f.Address)
+            .AsQueryable();
+
+            if (string.IsNullOrEmpty(location))
+            {
+                return await GetAllAsync();
+            }
+            return await _context.Festivals
+                .Where(f => f.Address.city.Contains(location) || f.Address.state.Contains(location) || f.Address.country.Contains(location))
+                .ToListAsync();
+        }   
         public async Task AddAsync(FestivalModel entity)
         {
             await _context.Festivals.AddAsync(entity);
