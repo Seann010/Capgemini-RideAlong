@@ -66,7 +66,7 @@ namespace RideAlong.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> UpdateProfile(User user)
+        public async Task<IActionResult> UpdateProfile(User user , IFormFile pfp)
         {
             if (!ModelState.IsValid)
             {
@@ -78,6 +78,9 @@ namespace RideAlong.Controllers
             {
                 return NotFound();
             }
+
+           
+
 
             existingUser.Email = user.Email;
             if (!string.IsNullOrEmpty(user.PasswordHash))

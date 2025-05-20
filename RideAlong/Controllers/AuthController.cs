@@ -17,16 +17,18 @@ namespace RideAlong.Controllers
         private readonly UserService _userService;
         private readonly JWTService _jwtService;
         private readonly ILogger<AuthController> _logger;
+        private readonly FileService _fileService;
 
-        public AuthController(UserService userService, JWTService jwtService, ILogger<AuthController> logger)
+        public AuthController(UserService userService, JWTService jwtService, ILogger<AuthController> logger, FileService fileService)
         {
             _userService = userService;
             _jwtService = jwtService;
             _logger = logger;
+            _fileService = fileService; 
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] User user)
+        public async Task<IActionResult> Register([FromBody] User user, IFormFile profilePicture)
         {
             if (user == null)
             {
@@ -41,6 +43,8 @@ namespace RideAlong.Controllers
                 numBytesRequested: 32));
 
             user.CreatedAt = DateTime.UtcNow;
+
+            _fileService.SaveImageAsync(profilePicture, "wwwroot/image");
 
             if (await _userService.UsernameExistsAsync(user.Username))
             {
