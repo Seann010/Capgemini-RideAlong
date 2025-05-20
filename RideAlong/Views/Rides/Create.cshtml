@@ -8,7 +8,7 @@
 
 <h4>Ride</h4>
 <hr />
-<div class="row">
+@* <div class="row">
     <div class="col-md-4">
         <form asp-action="Create" method="post">
             @Html.AntiForgeryToken()
@@ -61,7 +61,7 @@
             <input asp-for="StartAddress.longitude" type="hidden" value="0" />
             <input asp-for="StartAddress.latitude" type="hidden" value="0" />
 
-      @*        <h4>End Address</h4>
+        <h4>End Address</h4>
             <div class="form-group">
                 <label asp-for="EndAddress.street">Street</label>
                 <input asp-for="EndAddress.street" class="form-control" required />
@@ -88,8 +88,8 @@
                 <span asp-validation-for="EndAddress.postal_code" class="text-danger"></span>
             </div>
             <input asp-for="EndAddress.longitude" type="hidden" value="0" />
-            <input asp-for="EndAddress.latitude" type="hidden" value="0" /> 
- *@
+            <input asp-for="EndAddress.latitude" type="hidden" value="0" />
+
 
             <div class="form-group mt-4">
                 <input asp-for="Ride.FestivalId" type="hidden" />
@@ -100,8 +100,9 @@
                 <a asp-action="Index">Back to List</a>
             </div>
         </form>
-    </div>
+    </div> *@
 
+<form asp-action="Create" method="post">
     <div class="form-group">
         <label for="startAddress">Start Address</label>
         <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter start address" />
@@ -119,15 +120,17 @@
         <div id="duration"></div>
     </div>
 
-    <input type="hidden" id="startLat" name="StartLat" />
-    <input type="hidden" id="startLng" name="StartLng" />
-    <input type="hidden" id="endLat" name="EndLat" />
-    <input type="hidden" id="endLng" name="EndLng" />
+    <input type="hidden" id="startLat" name="StartAddress.latitude" />
+    <input type="hidden" id="startLng" name="StartAddress.longitude" />
+    <input type="hidden" id="endLat" name="EndAddress.latitude" />
+    <input type="hidden" id="endLng" name="EndAddress.longitude" />
+
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
 
     <div class="form-group">
         <label asp-for="Ride.departure_time"></label>
-        <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" />
-        <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
+            <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" />
+            <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
     </div>
 
     <div class="form-group">
@@ -141,8 +144,18 @@
         <textarea asp-for="Ride.notes" class="form-control"></textarea>
         <span asp-validation-for="Ride.notes" class="text-danger"></span>
     </div>
+    
+    <!-- Add this to pass the festival ID -->
+    <input type="hidden" asp-for="Ride.FestivalId" />
 
-    <button type="submit" class="btn btn-primary">Create Ride</button>
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Create Ride</button>
+        <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ? 
+           Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) : 
+           Context.Request.Query["returnUrl"])" 
+           class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
 
 @section Scripts {
     <script>

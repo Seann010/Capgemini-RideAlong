@@ -7,6 +7,7 @@ using RideAlong.Models;
 using System;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Collections.Generic; // Add this for List<>
 
 namespace RideAlong.Controllers
 {
@@ -14,11 +15,19 @@ namespace RideAlong.Controllers
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IAddressRepository _addressRepository;
 
-        public RidesController(IRideRepository rideRepository, IFestivalRepository festivalRepository)
+        public RidesController(
+            IRideRepository rideRepository, 
+            IFestivalRepository festivalRepository,
+            IUserRepository userRepository,
+            IAddressRepository addressRepository)
         {
             _rideRepository = rideRepository;
             _festivalRepository = festivalRepository;
+            _userRepository = userRepository;
+            _addressRepository = addressRepository;
         }
 
         // GET: Rides
@@ -35,6 +44,49 @@ namespace RideAlong.Controllers
             if (ride == null)
                 return NotFound();
 
+            // Get current user ID
+            int currentUserId = 1; // Replace with actual user ID from your authentication system
+            
+            // Get booking information
+            ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
+            ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, currentUserId);
+            
+            // Check if the current user is the ride creator
+            ViewBag.IsRideCreator = ride.user_id == currentUserId;
+            
+            // Get all bookings for this ride
+            var bookings = await _rideRepository.GetBookingsForRideAsync(id);
+            
+            // Transform bookings into view models (do user lookup here)
+            var bookingViewModels = new List<BookingViewModel>();
+            foreach (var booking in bookings)
+            {
+                var user = await _userRepository.GetByIdAsync(booking.UserId ?? 0);
+                bookingViewModels.Add(new BookingViewModel
+                {
+                    Id = booking.id,
+                    UserId = booking.UserId ?? 0,
+                    UserName = user?.Username ?? "Unknown User",
+                    Status = booking.status,
+                    BookingDate = booking.BookingDate
+                });
+            }
+            
+            ViewBag.RideBookings = bookingViewModels;
+            
+            // Get location information
+            var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
+            var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
+
+            // Create formatted address strings
+            ViewBag.StartLocationName = startLocation != null ? 
+                $"{startLocation.city}, {startLocation.state}" : 
+                $"Location {ride.start_location_id}";
+
+            ViewBag.EndLocationName = endLocation != null ? 
+                $"{endLocation.city}, {endLocation.state}" : 
+                $"Location {ride.end_location_id}";
+
             return View(ride);
         }
 
@@ -49,7 +101,7 @@ namespace RideAlong.Controllers
                     departure_time = DateTime.Now
                 },
                 StartAddress = new Address(),
-                festival = new FestivalModel(),
+                festival =  _festivalRepository.GetByIdAsync(festivalId).Result
             };
 
             if (festivalId.HasValue)
@@ -68,8 +120,13 @@ namespace RideAlong.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(RideCreateViewModel model)
+        public async Task<IActionResult> Create(RideCreateViewModel model, string returnUrl = null)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
             try
             {
                 // Debug information
@@ -78,19 +135,6 @@ namespace RideAlong.Controllers
                 Console.WriteLine($"- departure_time: {model.Ride?.departure_time}");
                 Console.WriteLine($"- available_seats: {model.Ride?.available_seats}");
                 Console.WriteLine($"- user_id: {model.Ride?.user_id}");
-
-                if (!ModelState.IsValid)
-                {
-                    Console.WriteLine("Form invalid. ModelState errors:");
-                    foreach (var state in ModelState)
-                    {
-                        if (state.Value.Errors.Count > 0)
-                        {
-                            Console.WriteLine($"- {state.Key}: {string.Join(", ", state.Value.Errors.Select(e => e.ErrorMessage))}");
-                        }
-                    }
-                    return View(model);
-                }
 
                 // Check for null objects
                 if (model.Ride == null)
@@ -128,17 +172,14 @@ namespace RideAlong.Controllers
                 Console.WriteLine($"Departure time: {model.Ride.departure_time}");
                 Console.WriteLine($"User ID: {model.Ride.user_id}");
 
+                // Save the ride
                 await _rideRepository.AddAsync(model.Ride, model.StartAddress, model.festival);
-                Console.WriteLine("Ride added successfully");
 
-                if (model.Ride.FestivalId.HasValue)
-                {
-                    return RedirectToAction("FestivalDetail", "Festival", new { id = model.Ride.FestivalId });
-                }
+                // Redirect back to returnUrl or to the festival detail page
+                if (!string.IsNullOrEmpty(returnUrl))
+                    return Redirect(returnUrl);
                 else
-                {
-                    return RedirectToAction(nameof(Index));
-                }
+                    return RedirectToAction("FestivalDetail", "Festival", new { id = model.Ride.FestivalId });
             }
             catch (DbUpdateException dbEx)
             {
@@ -225,6 +266,48 @@ namespace RideAlong.Controllers
                 return NotFound();
 
             return PartialView("_RideList", rides);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BookRide(int rideId, string returnUrl = null)
+        {
+            // Get the current user ID (for now use a default value of 1)
+            int userId = 1; // Replace with actual user authentication in production
+            
+            try
+            {
+                // Check if the ride exists
+                var ride = await _rideRepository.GetByIdAsync(rideId);
+                if (ride == null)
+                {
+                    return NotFound("Ride not found");
+                }
+                
+                // Check if seats are available
+                var bookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(rideId);
+                if (bookedSeats >= ride.available_seats)
+                {
+                    TempData["ErrorMessage"] = "This ride is already full.";
+                    return RedirectToAction("Details", new { id = rideId });
+                }
+                
+                // Add booking
+                await _rideRepository.BookRideForUserAsync(rideId, userId);
+                
+                TempData["SuccessMessage"] = "You have successfully booked a seat for this ride!";
+                
+                // Redirect back
+                if (!string.IsNullOrEmpty(returnUrl))
+                    return Redirect(returnUrl);
+                else
+                    return RedirectToAction("Details", new { id = rideId });
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error booking ride: {ex.Message}";
+                return RedirectToAction("Details", new { id = rideId });
+            }
         }
     }
 }

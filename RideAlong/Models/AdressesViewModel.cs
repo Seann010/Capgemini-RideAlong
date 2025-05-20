@@ -9,8 +9,8 @@
         public string Country { get; set; }
         public string postal_code { get; set; }
         public int FestivalId { get; set; }
-        public int Latitude { get; set; }
-        public int Longitude { get; set; }
+        public double Latitude { get; set; }
+        public double Longitude { get; set; }
 
     }
 }

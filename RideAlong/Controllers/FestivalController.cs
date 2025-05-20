@@ -72,7 +72,19 @@ namespace RideAlong.Controllers
         [ActionName("GetRidesByFestivalId")]
         public async Task<IActionResult> GetRidesByFestivalId(int festivalId)
         {
+            var festival = await _festivalService.GetByIdAsync(festivalId);
+            
+            ViewBag.FestivalId = festivalId;
+            ViewBag.FestivalName = festival?.FestivalName ?? "This Festival";
+            
+            // Add debug code to see what's happening
+            Console.WriteLine($"Controller: Getting rides for festival {festivalId}"); 
+            
             var rides = await _rideService.GetRidesByFestivalIdAsync(festivalId);
+            
+            // More debug to see if we get here and how many rides
+            Console.WriteLine($"Controller: Got {rides?.Count ?? 0} rides for display"); 
+            
             if (rides == null || !rides.Any())
                 return View("~/Views/Rides/List.cshtml", new List<RideAlong.Logic.Models.Ride>());
 

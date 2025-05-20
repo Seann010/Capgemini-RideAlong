@@ -1,8 +1,7 @@
 @model IEnumerable<RideAlong.Logic.Models.Ride>
 @{
-    ViewData["Title"] = "Festival Rides";
-    var festivalName = ViewBag.FestivalName ?? "This Festival";
     var festivalId = ViewBag.FestivalId ?? 0;
+    var festivalName = ViewBag.FestivalName ?? "Festival";
 }
 
 <link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
@@ -49,8 +48,17 @@
         }
         
         <div class="button-group">
-            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@festivalId" class="cta-button">Offer a Ride</a>
-            <a asp-controller="Festival" asp-action="Details" asp-route-id="@festivalId" class="list-btn">Back to Festival</a>
+            <a asp-controller="Rides" asp-action="Create" 
+               asp-route-festivalId="@festivalId" 
+               asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+               class="cta-button">Offer a Ride</a>
+            <a asp-controller="Festival" asp-action="FestivalDetail" asp-route-id="@festivalId" class="list-btn">Back to Festival</a>
         </div>
     </div>
 </section>
+
+<style>
+    td, th {
+        color: white;
+    }
+</style>

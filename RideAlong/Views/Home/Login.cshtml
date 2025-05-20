@@ -77,6 +77,15 @@
                 const result = await response.json();
                 localStorage.setItem('authToken', result.token);
                 localStorage.setItem('username', result.username);
+
+               await fetch('/Profile/SaveLocalStorageData', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+            },
+                body: JSON.stringify({ data: result.username })
+            });
+
                 window.location.href = '/';
             } else {
                 alert('Login failed. Please check your credentials and try again.');

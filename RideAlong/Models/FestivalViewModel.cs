@@ -1,4 +1,6 @@
-﻿namespace RideAlong.Models
+﻿using RideAlong.Logic.Models;
+
+namespace RideAlong.Models
 {
     public class FestivalViewModel
     {
@@ -11,5 +13,6 @@
         public string MusicType { get; set; }
         public string Description { get; set; }
         public string Picture { get; set; }
+        public AdressesViewModel Address { get; set; }   
     }
 }
