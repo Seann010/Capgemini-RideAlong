@@ -120,11 +120,6 @@
         <div id="duration"></div>
     </div>
 
-    <input type="hidden" id="startLat" name="StartAddress.latitude" />
-    <input type="hidden" id="startLng" name="StartAddress.longitude" />
-    <input type="hidden" id="endLat" name="EndAddress.latitude" />
-    <input type="hidden" id="endLng" name="EndAddress.longitude" />
-
     <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
 
     <div class="form-group">
@@ -145,8 +140,7 @@
         <span asp-validation-for="Ride.notes" class="text-danger"></span>
     </div>
     
-    <!-- Add this to pass the festival ID -->
-    <input type="hidden" asp-for="Ride.FestivalId" />
+    <input type="hidden" name="Ride.FestivalId" value="@Model.Ride.FestivalId" />
 
     <div class="form-group mt-3">
         <button type="submit" class="btn btn-primary">Create Ride</button>
@@ -155,10 +149,30 @@
            Context.Request.Query["returnUrl"])" 
            class="btn btn-secondary">Cancel</a>
     </div>
+
+    <!-- For StartAddress -->
+    <input type="hidden" name="StartAddress.street" id="startStreet" />
+    <input type="hidden" name="StartAddress.city" id="startCity" />
+    <input type="hidden" name="StartAddress.state" id="startState" />
+    <input type="hidden" name="StartAddress.country" id="startCountry" />
+    <input type="hidden" name="StartAddress.postal_code" id="startPostal" />
+    <input type="hidden" name="StartAddress.latitude" id="startLat" />
+    <input type="hidden" name="StartAddress.longitude" id="startLng" />
+
+    <!-- For EndAddress - if needed -->
+    <input type="hidden" name="EndAddress.street" id="endStreet" />
+    <input type="hidden" name="EndAddress.city" id="endCity" />
+    <input type="hidden" name="EndAddress.state" id="endState" />
+    <input type="hidden" name="EndAddress.country" id="endCountry" />
+    <input type="hidden" name="EndAddress.postal_code" id="endPostal" />
+    <input type="hidden" name="EndAddress.latitude" id="endLat" />
+    <input type="hidden" name="EndAddress.longitude" id="endLng" />
 </form>
 
 @section Scripts {
     <script>
+        console.log("Script loaded");
+
         // Global variables
         let map;
         let startMarker = null;
@@ -169,6 +183,8 @@
         let autocompleteStart, autocompleteEnd;
 
         function initMap() {
+            console.log("initMap function called");
+
             // Initialize map centered on the Netherlands
             const netherlands = { lat: 52.1326, lng: 5.2913 };
             map = new google.maps.Map(document.getElementById('map'), {
@@ -214,6 +230,13 @@
                     alert("No details available for this address");
                     return;
                 }
+                
+                console.log("Start address selected:", place);
+
+                // Important: Use 'start' as the prefix to match your parseAddressComponents logic
+                parseAddressComponents(place, 'start');
+                
+                // Your existing code
                 setStartLocation(place.geometry.location, place.formatted_address);
                 if (endMarker) calculateRoute();
             });
@@ -224,6 +247,11 @@
                     alert("No details available for this address");
                     return;
                 }
+                
+                // Parse and set end address components
+                parseAddressComponents(place, "end");
+                
+                // Your existing code
                 setEndLocation(place.geometry.location, place.formatted_address);
                 if (startMarker) calculateRoute();
             });
@@ -304,7 +332,94 @@
             }, (results, status) => {
                 if (status === "OK" && results[0]) {
                     document.getElementById(inputId).value = results[0].formatted_address;
+                    
+                    // Parse address components to fill hidden fields - match the input ID to the prefix
+                    const prefix = inputId === 'startAddress' ? 'start' : 'end';
+                    parseAddressComponents(results[0], prefix);
                 }
+            });
+        }
+
+        // Update this function to use the correct element IDs that match your hidden fields
+        function parseAddressComponents(placeOrComponents, addressPrefix) {
+            console.log("parseAddressComponents called with:", placeOrComponents, addressPrefix);
+
+            let addressComponents;
+            let location = null;
+            let formattedAddress = '';
+            
+            // Check if we're getting a full Place object or just address components
+            if (placeOrComponents.address_components) {
+                // It's a full Place object
+                addressComponents = placeOrComponents.address_components;
+                location = placeOrComponents.geometry?.location;
+                formattedAddress = placeOrComponents.formatted_address;
+            } else {
+                // It's just the address components array
+                addressComponents = placeOrComponents;
+            }
+            
+            let street = '';
+            let city = '';
+            let state = '';
+            let country = '';
+            let postalCode = '';
+            
+            // Extract address components
+            for (const component of addressComponents) {
+                const types = component.types;
+                
+                if (types.includes('street_number')) {
+                    street = component.long_name + ' ';
+                }
+                
+                if (types.includes('route')) {
+                    street += component.long_name;
+                }
+                
+                if (types.includes('locality') || types.includes('postal_town')) {
+                    city = component.long_name;
+                }
+                
+                if (types.includes('administrative_area_level_1')) {
+                    state = component.long_name;
+                }
+                
+                if (types.includes('country')) {
+                    country = component.long_name;
+                }
+                
+                if (types.includes('postal_code')) {
+                    postalCode = component.long_name;
+                }
+            }
+            
+            // If street is empty, use formatted_address as fallback
+            if (!street && formattedAddress) {
+                street = formattedAddress.split(',')[0];
+            }
+            
+            // Standardize prefix format - convert to proper casing
+            const fieldPrefix = addressPrefix.toLowerCase() === 'start' ? 'StartAddress' : 
+                                addressPrefix.toLowerCase() === 'end' ? 'EndAddress' : addressPrefix;
+            
+            // Set values in form fields - using the getElementById approach for more reliability
+            document.getElementById(`${addressPrefix.toLowerCase()}Street`).value = street || 'Unknown Street';
+            document.getElementById(`${addressPrefix.toLowerCase()}City`).value = city || 'Unknown City';
+            document.getElementById(`${addressPrefix.toLowerCase()}State`).value = state || 'Unknown State';
+            document.getElementById(`${addressPrefix.toLowerCase()}Country`).value = country || 'Netherlands';
+            document.getElementById(`${addressPrefix.toLowerCase()}Postal`).value = postalCode || '0000';
+            
+            // Also set the lat/lng values - make sure they're updated
+            if (location) {
+                document.getElementById(`${addressPrefix.toLowerCase()}Lat`).value = location.lat();
+                document.getElementById(`${addressPrefix.toLowerCase()}Lng`).value = location.lng();
+            }
+            
+            console.log(`${fieldPrefix} components extracted:`, {
+                street, city, state, country, postalCode,
+                lat: location ? location.lat() : 'N/A',
+                lng: location ? location.lng() : 'N/A'
             });
         }
 

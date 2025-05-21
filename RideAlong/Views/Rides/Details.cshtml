@@ -39,6 +39,11 @@
                             </div>
                         }
 
+                        <div class="mb-3">
+                            <small class="text-muted">Created by</small>
+                            <h6>@ViewBag.CreatorName</h6>
+                        </div>
+
                         <div class="d-flex justify-content-between mt-3">
                             @if (ViewBag.IsRideCreator == true)
                             {
@@ -46,9 +51,18 @@
                                     <i class="bi bi-pencil me-1"></i> Edit
                                 </a>
                             }
-                            <a asp-action="Index" class="btn btn-outline-secondary">
-                                <i class="bi bi-arrow-left me-1"></i> Back to List
-                            </a>
+                            @if (ViewBag.FestivalId != null && ViewBag.FestivalId > 0)
+                            {
+                                <a asp-controller="Festival" asp-action="GetRidesByFestivalId" asp-route-festivalId="@ViewBag.FestivalId" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i> Back to Festival Rides
+                                </a>
+                            }
+                            else
+                            {
+                                <a asp-action="Index" class="btn btn-outline-secondary">
+                                    <i class="bi bi-arrow-left me-1"></i> Back to Rides
+                                </a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -65,7 +79,16 @@
                                 <i class="bi bi-check-circle me-2"></i> You are booked on this ride.
                             </div>
                         }
-                        else if (ViewBag.IsRideCreator != true && (ViewBag.BookedSeats ?? 0) < Model.available_seats)
+                        else if (ViewBag.IsRideCreator == true)
+                        {
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle me-2"></i> This is your ride.
+                                <a asp-action="Edit" asp-route-id="@Model.id" class="btn btn-outline-primary mt-2">
+                                    <i class="bi bi-pencil me-1"></i> Edit Ride
+                                </a>
+                            </div>
+                        }
+                        else if ((ViewBag.BookedSeats ?? 0) < Model.available_seats)
                         {
                             <form asp-action="BookRide" method="post">
                                 <input type="hidden" name="rideId" value="@Model.id" />
@@ -75,24 +98,24 @@
                                 </button>
                             </form>
                         }
-                        else if ((ViewBag.BookedSeats ?? 0) >= Model.available_seats)
+                        else
                         {
                             <div class="alert alert-warning">
-                                <i class="bi bi-exclamation-triangle me-2"></i> This ride is full.
+                                <i class="bi bi-exclamation-triangle me-2"></i> This ride is fully booked.
                             </div>
                         }
                         
-                        @if (TempData["SuccessMessage"] != null)
-                        {
-                            <div class="alert alert-success mt-3">
-                                <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
-                            </div>
-                        }
-
                         @if (TempData["ErrorMessage"] != null)
                         {
                             <div class="alert alert-danger mt-3">
                                 <i class="bi bi-x-circle me-2"></i> @TempData["ErrorMessage"]
+                            </div>
+                        }
+
+                        @if (TempData["SuccessMessage"] != null)
+                        {
+                            <div class="alert alert-success mt-3">
+                                <i class="bi bi-check-circle me-2"></i> @TempData["SuccessMessage"]
                             </div>
                         }
                     </div>
@@ -124,6 +147,7 @@
                                                 <form asp-action="UpdateBookingStatus" method="post" class="d-inline">
                                                     <input type="hidden" name="bookingId" value="@booking.Id" />
                                                     <input type="hidden" name="status" value="Confirmed" />
+                                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
                                                     <button type="submit" class="btn btn-success me-1">
                                                         <i class="bi bi-check"></i>
                                                     </button>
@@ -131,6 +155,7 @@
                                                 <form asp-action="UpdateBookingStatus" method="post" class="d-inline">
                                                     <input type="hidden" name="bookingId" value="@booking.Id" />
                                                     <input type="hidden" name="status" value="Declined" />
+                                                    <input type="hidden" name="returnUrl" value="@Context.Request.Path" />
                                                     <button type="submit" class="btn btn-danger">
                                                         <i class="bi bi-x"></i>
                                                     </button>

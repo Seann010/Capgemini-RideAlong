@@ -10,7 +10,7 @@ namespace RideAlong.Logic.IRepositories
         Task<Ride> GetByIdAsync(int id);
         Task<List<Ride>> GetRidesByUserIdAsync(int userId);
         Task<bool> RideExistsAsync(int userId, int rideId);
-        Task AddAsync(Ride entity, Address startAddress, FestivalModel festival);
+        Task<int> AddAsync(Ride entity, Address startAddress, FestivalModel festival);
         Task UpdateAsync(Ride entity);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
@@ -21,5 +21,6 @@ namespace RideAlong.Logic.IRepositories
         Task<List<RideBooking>> GetBookingsForRideAsync(int rideId);
         Task<RideBooking> GetBookingByIdAsync(int bookingId);
         Task UpdateBookingStatusAsync(int bookingId, string status);
+        Task<int?> GetFestivalIdForRideAsync(int rideId);
     }
 }

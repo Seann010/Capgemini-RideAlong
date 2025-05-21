@@ -44,20 +44,43 @@ namespace RideAlong.Data.Repositories
                 .AnyAsync(r => r.user_id == userId && r.id == rideId);
         }
 
-        public async Task AddAsync(Ride entity, Address startAddress, FestivalModel festival)
+        private void LogSQL(string sql)
+        {
+            Console.WriteLine($"EXECUTING SQL: {sql}");
+        }
+
+        public async Task<int> AddAsync(Ride entity, Address startAddress, FestivalModel festival)
         {
             try
             {
                 // Debug information
                 Console.WriteLine("Adding addresses and ride:");
                 Console.WriteLine($"Start Address: {startAddress.street}, {startAddress.city}, {startAddress.state}");
-          
-                Console.WriteLine($"Ride: Departure={entity.departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId}");
+                Console.WriteLine($"Ride: Departure={entity.departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId ?? festival?.FestivalId}");
 
-                var endAddress = GetAddressDetailsAsync(festival.AddressId).Result;
+                // Ensure FestivalId is set
+                if (entity.FestivalId == null && festival != null)
+                {
+                    entity.FestivalId = festival.FestivalId;
+                }
 
+                // Get the end address from the festival
+                var endAddress = await _addressRepository.GetByIdAsync(festival?.AddressId ?? 0);
+                if (endAddress == null)
+                {
+                    endAddress = new Address
+                    {
+                        street = "Unknown Street",
+                        city = "Unknown City",
+                        state = "Unknown State",
+                        country = "Netherlands",
+                        postal_code = "0000",
+                        longitude = "0",
+                        latitude = "0"
+                    };
+                }
 
-                // Set default values for longitude and latitude if they're null
+                // Set default values for longitude and latitude if needed
                 if (string.IsNullOrEmpty(startAddress.longitude))
                     startAddress.longitude = "0";
                 if (string.IsNullOrEmpty(startAddress.latitude))
@@ -67,42 +90,40 @@ namespace RideAlong.Data.Repositories
                 if (string.IsNullOrEmpty(endAddress.latitude))
                     endAddress.latitude = "0";
 
-                // Add addresses to context
+                // Add the addresses to the database
                 await _context.Addresses.AddAsync(startAddress);
+                await _context.SaveChangesAsync(); // Save to get the ID
 
-                // Save changes to get the address IDs
-                Console.WriteLine("Saving addresses...");
-                await _context.SaveChangesAsync();
-                Console.WriteLine($"Addresses saved. Start ID: {startAddress.id}, End ID: {endAddress.id}");
-
-                // Set the location IDs on the ride
+                // Set the start and end location IDs in the ride
                 entity.start_location_id = startAddress.id;
                 entity.end_location_id = endAddress.id;
+                
+                // Double-check FestivalId is set correctly
+                if (entity.FestivalId == null && festival != null)
+                {
+                    entity.FestivalId = festival.FestivalId;
+                }
 
-                // Add ride to context
+                // Add the ride to the database
                 await _context.Rides.AddAsync(entity);
-
-                // Save changes again to save the ride
-                Console.WriteLine("Saving ride...");
                 await _context.SaveChangesAsync();
-                Console.WriteLine($"Ride saved. ID: {entity.id}");
+
+                Console.WriteLine($"Ride successfully added with ID: {entity.id}");
+                return entity.id; // Return the ID of the newly created ride
             }
             catch (DbUpdateException ex)
             {
-                var innerException = ex.InnerException;
                 Console.WriteLine($"Database error: {ex.Message}");
-                if (innerException != null)
-                {
-                    Console.WriteLine($"Inner exception: {innerException.Message}");
-                    Console.WriteLine($"Stack trace: {innerException.StackTrace}");
-                }
-                throw;
+                if (ex.InnerException != null)
+                    Console.WriteLine($"Inner error: {ex.InnerException.Message}");
+                return -1;
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Error in AddAsync: {ex.Message}");
-                Console.WriteLine($"Stack trace: {ex.StackTrace}");
-                throw;
+                Console.WriteLine($"Error: {ex.Message}");
+                if (ex.InnerException != null)
+                    Console.WriteLine($"Inner error: {ex.InnerException.Message}");
+                return -1;
             }
         }
 
@@ -193,6 +214,12 @@ namespace RideAlong.Data.Repositories
                 booking.status = status;
                 await _context.SaveChangesAsync();
             }
+        }
+
+        public async Task<int?> GetFestivalIdForRideAsync(int rideId)
+        {
+            var ride = await _context.Rides.FindAsync(rideId);
+            return ride?.FestivalId;
         }
     }
 }
