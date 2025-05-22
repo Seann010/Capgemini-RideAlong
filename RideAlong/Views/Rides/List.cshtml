@@ -1,0 +1,64 @@
+@model IEnumerable<RideAlong.Logic.Models.Ride>
+@{
+    var festivalId = ViewBag.FestivalId ?? 0;
+    var festivalName = ViewBag.FestivalName ?? "Festival";
+}
+
+<link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
+
+<section class="festival-detail-section">
+    <div class="festival-detail-content">
+        <h1 class="festival-title">Rides for @festivalName</h1>
+        
+        @if (Model == null || !Model.Any())
+        {
+            <p class="no-rides-message">No rides found for this festival.</p>
+        }
+        else
+        {
+            <div class="rides-container">
+                <table class="table rides-table">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Departure</th>
+                            <th>Available Seats</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var ride in Model)
+                    {
+                        <tr>
+                            <td>@ride.start_location_id</td>
+                            <td>@ride.end_location_id</td>
+                            <td>@ride.departure_time.ToString("MMM dd, yyyy - h:mm tt")</td>
+                            <td>@ride.available_seats</td>
+                            <td>@(string.IsNullOrEmpty(ride.notes) ? "No notes" : ride.notes)</td>
+                            <td>
+                                <a asp-controller="Rides" asp-action="Details" asp-route-id="@ride.id" class="btn-details">Details</a>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        
+        <div class="button-group">
+            <a asp-controller="Rides" asp-action="Create" 
+               asp-route-festivalId="@festivalId" 
+               asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+               class="cta-button">Offer a Ride</a>
+            <a asp-controller="Festival" asp-action="FestivalDetail" asp-route-id="@festivalId" class="list-btn">Back to Festival</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    td, th {
+        color: white;
+    }
+</style>
