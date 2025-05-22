@@ -117,27 +117,30 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RideCreateViewModel model)
         {
-            // Log the incoming form data for debugging
+            // Log form data for debugging
             foreach (var key in Request.Form.Keys)
             {
                 Console.WriteLine($"Form field: {key} = {Request.Form[key]}");
             }
 
-            try {
-                // Get the festival ID from the model
+            try
+            {
                 int? festivalId = model.Ride.FestivalId;
                 
-                // Don't validate festival model - remove all related validation errors
+                // Remove validation for EndAddress since we'll handle it server-side
+                ModelState.Remove("EndAddress");
+                ModelState.Remove("EndAddress.street");
+                ModelState.Remove("EndAddress.city");
+                ModelState.Remove("EndAddress.state");
+                ModelState.Remove("EndAddress.country");
+                ModelState.Remove("EndAddress.postal_code");
+                ModelState.Remove("EndAddress.latitude");
+                ModelState.Remove("EndAddress.longitude");
                 ModelState.Remove("festival");
-                ModelState.Remove("festival.Posts");
-                ModelState.Remove("festival.Address");
-                ModelState.Remove("festival.Picture");
-                ModelState.Remove("festival.MusicType");
-                ModelState.Remove("festival.Description");
-                ModelState.Remove("festival.FestivalName");
                 
                 if (!ModelState.IsValid)
                 {
+                    // Log validation errors
                     foreach (var key in ModelState.Keys)
                     {
                         var state = ModelState[key];
@@ -146,10 +149,13 @@ namespace RideAlong.Controllers
                             Console.WriteLine($"Validation error for {key}: {string.Join(", ", state.Errors.Select(e => e.ErrorMessage))}");
                         }
                     }
+                    
+                    // If invalid, reload the festival data for the view
+                    model.festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
                     return View(model);
                 }
                 
-                // Load the festival from the database
+                // Get the festival and its address
                 var festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
                 if (festival == null)
                 {
@@ -157,26 +163,33 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
                 
-                // Make sure the user ID is set 
-                model.Ride.user_id = 1; // Replace with actual user ID in production
+                // Get festival address to use as end address
+                var festivalAddress = await _addressRepository.GetByIdAsync(festival.AddressId);
                 
-                // Add the ride
+                // Set the user ID (replace with actual authentication in production)
+                model.Ride.user_id = 1;
+                
+                // Add the ride - pass festival directly instead of EndAddress
                 var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
                 
                 if (rideId > 0)
                 {
-                    // Success! Redirect to the details page for the newly created ride
+                    // Success! Redirect to details page
                     return RedirectToAction("Details", new { id = rideId });
                 }
                 else
                 {
                     ModelState.AddModelError("", "Failed to create ride. Please try again.");
+                    model.festival = festival;
                     return View(model);
                 }
             }
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"An error occurred: {ex.Message}");
+                
+                // Reload festival data
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
                 return View(model);
             }
         }
