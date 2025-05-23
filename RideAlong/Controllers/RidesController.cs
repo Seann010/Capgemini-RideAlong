@@ -88,6 +88,18 @@ namespace RideAlong.Controllers
 
         public async Task<IActionResult> Create(int? festivalId)
         {
+            if (!festivalId.HasValue)
+                return BadRequest("Festival ID is required.");
+
+            var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
+            if (festival == null)
+            {
+                return NotFound("Festival not found.");
+            }
+
+            // Fetch the festival address from your address repository
+            var festivalAddress = await _addressRepository.GetByIdAsync(festival.AddressId);
+
             var model = new RideCreateViewModel
             {
                 Ride = new Ride
@@ -95,23 +107,14 @@ namespace RideAlong.Controllers
                     FestivalId = festivalId,
                     departure_time = DateTime.Now
                 },
-                StartAddress = new Address(),
-                festival =  _festivalRepository.GetByIdAsync(festivalId).Result
+                StartAddress = new Address(),  // empty start address
+                EndAddress = festivalAddress,  // set festival address as end address
+                festival = festival
             };
-
-            if (festivalId.HasValue)
-            {
-                var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
-                if (festival == null)
-                {
-                    return NotFound("Festival not found.");
-                }
-
-                model.festival = festival;
-            }
 
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]

@@ -11,9 +11,9 @@
 <form asp-action="Create" method="post">
     <div class="form-group">
         <label for="startAddress">Your Starting Location</label>
-        <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" />
+        <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
     </div>
-    
+
     <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
 
     <div id="routeInfo" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
@@ -41,18 +41,18 @@
         <textarea asp-for="Ride.notes" class="form-control" placeholder="Any additional information for passengers"></textarea>
         <span asp-validation-for="Ride.notes" class="text-danger"></span>
     </div>
-    
+
     <input type="hidden" name="Ride.FestivalId" value="@Model.Ride.FestivalId" />
 
     <div class="form-group mt-3">
         <button type="submit" class="btn btn-primary">Create Ride</button>
-        <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ? 
-           Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) : 
-           Context.Request.Query["returnUrl"])" 
+        <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ?
+           Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) :
+           Context.Request.Query["returnUrl"])"
            class="btn btn-secondary">Cancel</a>
     </div>
 
-    <!-- Only include StartAddress hidden fields -->
+    <!-- Hidden fields for StartAddress -->
     <input type="hidden" name="StartAddress.street" id="startStreet" />
     <input type="hidden" name="StartAddress.city" id="startCity" />
     <input type="hidden" name="StartAddress.state" id="startState" />
@@ -60,15 +60,19 @@
     <input type="hidden" name="StartAddress.postal_code" id="startPostal" />
     <input type="hidden" name="StartAddress.latitude" id="startLat" />
     <input type="hidden" name="StartAddress.longitude" id="startLng" />
-    
-    <!-- Removed all EndAddress hidden fields -->
+
+    <!-- Hidden fields for EndAddress, pre-filled from model (festival address) -->
+    <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
+    <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
+    <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
+    <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
+    <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
+    <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
+    <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
 </form>
 
 @section Scripts {
     <script>
-        console.log("Script loaded");
-
-        // Global variables
         let map;
         let startMarker = null;
         let endMarker = null;
@@ -77,275 +81,230 @@
         let geocoder;
         let autocompleteStart;
 
-        function initMap() {
-            console.log("initMap function called");
+        async function initMap() {
+            try {
+                const { Map } = await google.maps.importLibrary('maps');
+                const { Autocomplete } = await google.maps.importLibrary('places');
 
-            // Initialize map centered on the Netherlands
-            const netherlands = { lat: 52.1326, lng: 5.2913 };
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: netherlands,
-                zoom: 8,
-                mapTypeId: 'roadmap'
-            });
+                directionsService = new google.maps.DirectionsService();
+                directionsRenderer = new google.maps.DirectionsRenderer({
+                    suppressMarkers: true,
+                    polylineOptions: {
+                        strokeColor: '#4285F4',
+                        strokeOpacity: 0.8,
+                        strokeWeight: 6
+                    }
+                });
 
-            // Initialize services
-            directionsService = new google.maps.DirectionsService();
-            directionsRenderer = new google.maps.DirectionsRenderer({
-                map: map,
-                suppressMarkers: true,
-                polylineOptions: {
-                    strokeColor: '#4285F4',
-                    strokeOpacity: 0.8,
-                    strokeWeight: 6
-                }
-            });
-            geocoder = new google.maps.Geocoder();
+                geocoder = new google.maps.Geocoder();
 
-            // Initialize autocomplete for start address only
-            autocompleteStart = new google.maps.places.Autocomplete(
-                document.getElementById('startAddress'),
-                {
-                    types: ['geocode'],
-                    componentRestrictions: { country: 'nl' } // Restrict to Netherlands
-                }
-            );
+                // Festival location from model
+                const festivalLat = parseFloat("@Model.EndAddress?.latitude") || 52.1326; // fallback Netherlands lat
+                const festivalLng = parseFloat("@Model.EndAddress?.longitude") || 5.2913;  // fallback Netherlands lng
+                const festivalPosition = { lat: festivalLat, lng: festivalLng };
 
-            // Set festival location as the hidden end destination
-            const festivalLat = '@(Model.festival?.Address?.latitude ?? "0")';
-            const festivalLng = '@(Model.festival?.Address?.longitude ?? "0")';
-            
-            // Check if festival coordinates are available
-            if (festivalLat && festivalLng && festivalLat !== '0') {
-                const festivalLocation = new google.maps.LatLng(
-                    parseFloat(festivalLat),
-                    parseFloat(festivalLng)
+                map = new Map(document.getElementById('map'), {
+                    center: festivalPosition,
+                    zoom: 10,
+                    mapTypeId: 'roadmap'
+                });
+
+                directionsRenderer.setMap(map);
+
+                // Place fixed endMarker at festival location (non-draggable)
+                endMarker = new google.maps.Marker({
+                    position: festivalPosition,
+                    map: map,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                    draggable: false
+                });
+
+                // Autocomplete for start address only
+                autocompleteStart = new Autocomplete(
+                    document.getElementById('startAddress'),
+                    {
+                        types: ['geocode'],
+                        componentRestrictions: { country: 'nl' }
+                    }
                 );
-                
-                // Set end location (marker shown on map but no UI controls)
-                setEndLocation(festivalLocation);
-                
-                // Set hidden fields for EndAddress
-                document.getElementById('endStreet').value = '@(Model.festival?.Address?.street ?? "")';
-                document.getElementById('endCity').value = '@(Model.festival?.Address?.city ?? "")';
-                document.getElementById('endState').value = '@(Model.festival?.Address?.state ?? "")';
-                document.getElementById('endCountry').value = '@(Model.festival?.Address?.country ?? "")';
-                document.getElementById('endPostal').value = '@(Model.festival?.Address?.postal_code ?? "")';
-                document.getElementById('endLat').value = festivalLat;
-                document.getElementById('endLng').value = festivalLng;
-            }
 
-            // Event listener for start address autocomplete
-            autocompleteStart.addListener('place_changed', function() {
-                const place = autocompleteStart.getPlace();
-                if (!place.geometry) {
-                    alert("No details available for input address");
-                    return;
-                }
-                
-                // Parse address components
-                parseAddressComponents(place, 'start');
-                
-                // Set start marker
-                setStartLocation(place.geometry.location, place.formatted_address);
-                
-                // Calculate route if end marker exists
-                if (endMarker) calculateRoute();
-            });
-            
-            // Map click only sets start location 
-            map.addListener('click', function(event) {
-                setStartLocation(event.latLng);
-                reverseGeocode(event.latLng, 'startAddress');
-                if (endMarker) calculateRoute();
-            });
+                autocompleteStart.addListener('place_changed', function () {
+                    const place = autocompleteStart.getPlace();
+                    if (!place.geometry || !place.geometry.location) {
+                        alert("No valid location found for start address");
+                        console.error("Invalid start place:", place);
+                        return;
+                    }
+                    setStartLocation(place.geometry.location, place);
+                    calculateRoute();
+                });
+
+                // No map click listener to move markers anymore (disable marker changes on map click)
+                // Remove any map click handlers to prevent marker changes by click
+
+                console.log("Map initialized successfully");
+            } catch (error) {
+                console.error("Error initializing map:", error);
+                alert("Failed to initialize the map. Please check console for details.");
+            }
         }
 
-        function setStartLocation(location, address = null) {
+        function setStartLocation(location, place) {
             if (startMarker) startMarker.setMap(null);
 
             startMarker = new google.maps.Marker({
                 position: location,
                 map: map,
-                label: 'A',
                 draggable: true,
-                icon: {
-                    url: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
-                }
+                icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
             });
 
             document.getElementById('startLat').value = location.lat();
             document.getElementById('startLng').value = location.lng();
-            if (address) document.getElementById('startAddress').value = address;
 
-            startMarker.addListener('dragend', function(event) {
-                updateMarkerPosition(startMarker, event.latLng, 'startLat', 'startLng', 'startAddress');
-                if (endMarker) calculateRoute();
+            // Fill hidden inputs from place.address_components if available
+            if (place && place.address_components) {
+                fillAddressFields(place.address_components, 'start');
+            }
+
+            // Optional: center map to fit both points
+            fitMapBounds();
+
+            startMarker.addListener('dragend', function (event) {
+                const pos = event.latLng;
+                updateMarkerPosition(startMarker, pos, 'startLat', 'startLng', 'startAddress');
+                fitMapBounds();
+                calculateRoute();
             });
         }
 
-        function setEndLocation(location) {
-            if (endMarker) endMarker.setMap(null);
-
-            endMarker = new google.maps.Marker({
-                position: location,
-                map: map,
-                label: 'F',  // F for Festival
-                draggable: false,
-                icon: {
-                    url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
-                }
-            });
-
-            document.getElementById('endLat').value = location.lat();
-            document.getElementById('endLng').value = location.lng();
-            
-            // Add a simple info window to show this is the festival location
-            const infowindow = new google.maps.InfoWindow({
-                content: '<div><strong>@Model.festival?.FestivalName</strong></div>'
-            });
-            
-            endMarker.addListener('click', function() {
-                infowindow.open(map, endMarker);
-            });
-        }
-
-        // Keep your existing functions
         function updateMarkerPosition(marker, position, latId, lngId, addressId) {
             marker.setPosition(position);
             document.getElementById(latId).value = position.lat();
             document.getElementById(lngId).value = position.lng();
-            reverseGeocode(position, addressId);
+            reverseGeocode(position, addressId, 'start');  // only start address can be updated this way
         }
 
-        function reverseGeocode(latLng, inputId) {
-            geocoder.geocode({
-                location: latLng,
-                region: 'nl' // Bias results to Netherlands
-            }, (results, status) => {
+        function reverseGeocode(latLng, inputId, prefix) {
+            geocoder.geocode({ location: latLng }, (results, status) => {
                 if (status === "OK" && results[0]) {
                     document.getElementById(inputId).value = results[0].formatted_address;
-                    
-                    // Only parse for start address
-                    if (inputId === 'startAddress') {
-                        parseAddressComponents(results[0], 'start');
-                    }
+                    fillAddressFields(results[0].address_components, prefix);
+                } else {
+                    console.error("Reverse geocoding failed:", status, results);
                 }
             });
         }
 
-        function parseAddressComponents(placeOrComponents, addressPrefix) {
-            console.log("parseAddressComponents called with:", placeOrComponents, addressPrefix);
+        function fillAddressFields(components, prefix) {
+            // Reset fields first
+            const fields = ['street', 'city', 'state', 'country', 'postal'];
+            fields.forEach(f => document.getElementById(`${prefix}${capitalize(f)}`).value = '');
 
-            let addressComponents;
-            let location = null;
-            let formattedAddress = '';
-            
-            // Check if we're getting a full Place object or just address components
-            if (placeOrComponents.address_components) {
-                // It's a full Place object
-                addressComponents = placeOrComponents.address_components;
-                location = placeOrComponents.geometry?.location;
-                formattedAddress = placeOrComponents.formatted_address;
-            } else {
-                // It's just the address components array
-                addressComponents = placeOrComponents;
-            }
-            
-            let street = '';
-            let city = '';
-            let state = '';
-            let country = '';
-            let postalCode = '';
-            
-            // Extract address components
-            for (const component of addressComponents) {
-                const types = component.types;
-                
-                if (types.includes('street_number')) {
-                    street = component.long_name + ' ';
+            for (const comp of components) {
+                if (comp.types.includes('street_number')) {
+                    // append street number later with route
+                    let street = document.getElementById(`${prefix}Street`).value || '';
+                    street = comp.long_name + ' ' + street;
+                    document.getElementById(`${prefix}Street`).value = street.trim();
                 }
-                
-                if (types.includes('route')) {
-                    street += component.long_name;
+                if (comp.types.includes('route')) {
+                    // add route (street name)
+                    let street = document.getElementById(`${prefix}Street`).value || '';
+                    if (street) {
+                        street = street + ' ' + comp.long_name;
+                    } else {
+                        street = comp.long_name;
+                    }
+                    document.getElementById(`${prefix}Street`).value = street.trim();
                 }
-                
-                if (types.includes('locality') || types.includes('postal_town')) {
-                    city = component.long_name;
+                if (comp.types.includes('locality')) {
+                    document.getElementById(`${prefix}City`).value = comp.long_name;
                 }
-                
-                if (types.includes('administrative_area_level_1')) {
-                    state = component.long_name;
+                if (comp.types.includes('administrative_area_level_1')) {
+                    document.getElementById(`${prefix}State`).value = comp.short_name;
                 }
-                
-                if (types.includes('country')) {
-                    country = component.long_name;
+                if (comp.types.includes('country')) {
+                    document.getElementById(`${prefix}Country`).value = comp.long_name;
                 }
-                
-                if (types.includes('postal_code')) {
-                    postalCode = component.long_name;
+                if (comp.types.includes('postal_code')) {
+                    document.getElementById(`${prefix}Postal`).value = comp.long_name;
                 }
-            }
-            
-            // If street is empty, use formatted_address as fallback
-            if (!street && formattedAddress) {
-                street = formattedAddress.split(',')[0];
-            }
-            
-            // Set values in form fields - only for start address
-            document.getElementById(`${addressPrefix.toLowerCase()}Street`).value = street || 'Unknown Street';
-            document.getElementById(`${addressPrefix.toLowerCase()}City`).value = city || 'Unknown City';
-            document.getElementById(`${addressPrefix.toLowerCase()}State`).value = state || 'Unknown State';
-            document.getElementById(`${addressPrefix.toLowerCase()}Country`).value = country || 'Netherlands';
-            document.getElementById(`${addressPrefix.toLowerCase()}Postal`).value = postalCode || '0000';
-            
-            // Also set the lat/lng values
-            if (location) {
-                document.getElementById(`${addressPrefix.toLowerCase()}Lat`).value = location.lat();
-                document.getElementById(`${addressPrefix.toLowerCase()}Lng`).value = location.lng();
             }
         }
 
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
         function calculateRoute() {
-            if (!startMarker || !endMarker) return;
+            if (!startMarker || !endMarker) {
+                // Wait until both markers are present
+                return;
+            }
+
+            const startPos = startMarker.getPosition();
+            const endPos = endMarker.getPosition();
 
             directionsService.route({
-                origin: startMarker.getPosition(),
-                destination: endMarker.getPosition(),
+                origin: startPos,
+                destination: endPos,
                 travelMode: google.maps.TravelMode.DRIVING,
                 region: 'nl',
                 unitSystem: google.maps.UnitSystem.METRIC
             }, (response, status) => {
                 const routeInfo = document.getElementById('routeInfo');
-
                 if (status === "OK") {
                     directionsRenderer.setDirections(response);
                     routeInfo.style.display = 'block';
 
-                    // Display route information
                     const route = response.routes[0].legs[0];
                     document.getElementById('distance').innerHTML =
                         `<strong>Distance:</strong> ${route.distance.text}`;
                     document.getElementById('duration').innerHTML =
                         `<strong>Duration:</strong> ${route.duration.text}`;
 
-                    // Adjust viewport to show the entire route
-                    const bounds = new google.maps.LatLngBounds();
-                    bounds.extend(startMarker.getPosition());
-                    bounds.extend(endMarker.getPosition());
-                    map.fitBounds(bounds);
+                    fitMapBounds();
                 } else {
                     routeInfo.style.display = 'none';
-                    console.error("Directions request failed: " + status);
-                    alert("Could not calculate route. Please check your starting location.");
+                    console.error("Directions request failed:", status, response);
+                    alert("Could not calculate route. Error: " + status);
                 }
             });
         }
+
+        function fitMapBounds() {
+            if (!startMarker || !endMarker) return;
+
+            const bounds = new google.maps.LatLngBounds();
+            bounds.extend(startMarker.getPosition());
+            bounds.extend(endMarker.getPosition());
+            map.fitBounds(bounds);
+        }
+
+        // Validate form before submit
+        document.querySelector('form').addEventListener('submit', function (e) {
+            const startLat = document.getElementById('startLat').value;
+            const startLng = document.getElementById('startLng').value;
+            const endLat = document.getElementById('endLat').value;
+            const endLng = document.getElementById('endLng').value;
+
+            if (!startLat || !startLng) {
+                e.preventDefault();
+                alert("Please enter a valid start location before submitting.");
+                return false;
+            }
+            // endLat and endLng are fixed from festival data, assume always present
+            return true;
+        });
+
+        window.initMap = initMap;
     </script>
 
-    <!-- Load Google Maps API with callback -->
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=initMap" async defer></script>
 
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
+
