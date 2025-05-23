@@ -140,7 +140,6 @@ namespace RideAlong.Controllers
                 
                 if (!ModelState.IsValid)
                 {
-                    // Log validation errors
                     foreach (var key in ModelState.Keys)
                     {
                         var state = ModelState[key];
