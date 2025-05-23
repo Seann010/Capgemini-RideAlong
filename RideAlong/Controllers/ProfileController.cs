@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Cryptography.KeyDerivation;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.AspNetCore.Mvc;
 using RideAlong.Logic.Models;
 using RideAlong.Logic.Services;
@@ -8,12 +9,13 @@ using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
+    [Authorize]
     [Route("Profile")]
     public class ProfileController : Controller
     {
         private readonly UserService _userService;
         private readonly ILogger<ProfileController> _logger;
-        private  User currentUser;
+        private User currentUser;
 
         public ProfileController(ILogger<ProfileController> logger, UserService userService)
         {
@@ -23,33 +25,14 @@ namespace RideAlong.Controllers
         }
 
 
-        //public IActionResult Account()
-        //{
-        //    return View();
-        //}
-
-
-        [HttpPost("SaveLocalStorageData")]
-        public async Task<IActionResult> SaveLocalStorageData([FromBody] LocalStorageDataModel model)
-        {
-            if (model != null && !string.IsNullOrEmpty(model.Data))
-            {
-                currentUser = await _userService.GetUserByUsernameAsync(model.Data);
-                _logger.LogInformation($"Received data from localStorage: {model.Data}");
-
-                HttpContext.Response.Cookies.Append("username", model.Data);
-                return Ok();
-            }
-            return BadRequest("Invalid data");
-        }
 
         [HttpGet("Account")]
         public async Task<IActionResult> Account()
         {
             if (currentUser == null)
             {
-                
-                var username = HttpContext.Request.Cookies["username"]; 
+
+                var username = User.Identity?.Name;
                 if (!string.IsNullOrEmpty(username))
                 {
                     currentUser = await _userService.GetUserByUsernameAsync(username);
@@ -96,3 +79,4 @@ namespace RideAlong.Controllers
         }
     }
 }
+
