@@ -1,76 +1,81 @@
 ﻿@model RideAlong.Models.RideCreateViewModel
 
+<link rel="stylesheet" href="~/css/RideCreate.css" asp-append-version="true">
 @{
     ViewData["Title"] = "Create Ride";
 }
 
-<h1>Create Ride for @Model.festival?.FestivalName</h1>
+<section class="create-ride-section">
+    <div class="create-ride-content">
+        <h1 class="page-title">Create Ride for @Model.festival?.FestivalName</h1>
+        <form asp-action="Create" method="post" id="rideForm">
+            <div class="form-container">
+                <div class="form-group">
+                    <label for="startAddress" class="form-label">Your Starting Location</label>
+                    <input id="startAddress" class="form-control" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
+                </div>
+                <div class="map-display">
+                    <div id="map"></div>
+                </div>
+                <div id="routeInfo" class="route-info">
+                    <h5>Route to @Model.festival?.FestivalName</h5>
+                    <div id="distance" class="route-detail"></div>
+                    <div id="duration" class="route-detail"></div>
+                </div>
+                <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label"asp-for="Ride.departure_time">Departure Time</label>
+                        <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" />
+                        <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" asp-for="Ride.available_seats">Available Seats</label>
+                        <input asp-for="Ride.available_seats" class="form-control" />
+                        <span asp-validation-for="Ride.available_seats" class="text-danger"></span>
+                    </div>
+
+                </div>
+                <div class="form-group">
+                    <label class="form-label" asp-for="Ride.notes">Notes to Passengers</label>
+                    <textarea asp-for="Ride.notes" class="form-control form-textarea" placeholder="Any additional information for passengers"></textarea>
+                    <span asp-validation-for="Ride.notes" class="text-danger"></span>
+                </div>
+
+                <input type="hidden" name="Ride.FestivalId" value="@Model.Ride.FestivalId" />
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Create Ride</button>
+                    <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ?
+                            Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) :
+                            Context.Request.Query["returnUrl"])"
+                        class="btn btn-secondary">Cancel</a>
+                </div>
+            </div>
+
+            <!-- Hidden fields for StartAddress -->
+            <input type="hidden" name="StartAddress.street" id="startStreet" />
+            <input type="hidden" name="StartAddress.city" id="startCity" />
+            <input type="hidden" name="StartAddress.state" id="startState" />
+            <input type="hidden" name="StartAddress.country" id="startCountry" />
+            <input type="hidden" name="StartAddress.postal_code" id="startPostal" />
+            <input type="hidden" name="StartAddress.latitude" id="startLat" />
+            <input type="hidden" name="StartAddress.longitude" id="startLng" />
+
+            <!-- Hidden fields for EndAddress, pre-filled from model (festival address) -->
+            <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
+            <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
+            <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
+            <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
+            <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
+            <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
+            <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
+        </form>
+
+    </div>
+</section>
 
 <hr />
-
-<form asp-action="Create" method="post">
-    <div class="form-group">
-        <label for="startAddress">Your Starting Location</label>
-        <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
-    </div>
-
-    <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
-
-    <div id="routeInfo" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-        <h5>Route to @Model.festival?.FestivalName</h5>
-        <div id="distance"></div>
-        <div id="duration"></div>
-    </div>
-
-    <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
-
-    <div class="form-group">
-        <label asp-for="Ride.departure_time">Departure Time</label>
-        <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" />
-        <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Ride.available_seats">Available Seats</label>
-        <input asp-for="Ride.available_seats" class="form-control" />
-        <span asp-validation-for="Ride.available_seats" class="text-danger"></span>
-    </div>
-
-    <div class="form-group">
-        <label asp-for="Ride.notes">Notes to Passengers</label>
-        <textarea asp-for="Ride.notes" class="form-control" placeholder="Any additional information for passengers"></textarea>
-        <span asp-validation-for="Ride.notes" class="text-danger"></span>
-    </div>
-
-    <input type="hidden" name="Ride.FestivalId" value="@Model.Ride.FestivalId" />
-
-    <div class="form-group mt-3">
-        <button type="submit" class="btn btn-primary">Create Ride</button>
-        <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ?
-           Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) :
-           Context.Request.Query["returnUrl"])"
-           class="btn btn-secondary">Cancel</a>
-    </div>
-
-    <!-- Hidden fields for StartAddress -->
-    <input type="hidden" name="StartAddress.street" id="startStreet" />
-    <input type="hidden" name="StartAddress.city" id="startCity" />
-    <input type="hidden" name="StartAddress.state" id="startState" />
-    <input type="hidden" name="StartAddress.country" id="startCountry" />
-    <input type="hidden" name="StartAddress.postal_code" id="startPostal" />
-    <input type="hidden" name="StartAddress.latitude" id="startLat" />
-    <input type="hidden" name="StartAddress.longitude" id="startLng" />
-
-    <!-- Hidden fields for EndAddress, pre-filled from model (festival address) -->
-    <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
-    <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
-    <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
-    <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
-    <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
-    <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
-    <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
-</form>
-
 @section Scripts {
     <script>
         let map;

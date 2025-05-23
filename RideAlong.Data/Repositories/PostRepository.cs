@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Data;
-using RideAlong.Logic.DTO;
 using System;
 using RideAlong.Logic.Models;
 using System.Collections.Generic;

@@ -1,154 +1,439 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 
-.festival-detail-section {
-    background-color: #262626;
+/* Festival Detail Page Styles */
+.festival-detail-page {
+    background-color: #1a1a1a;
     min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 40px 20px;
-    position: relative;
-    margin-top: 50px;
-
-}
-.festival-detail-content {
-    max-width: 800px;
-    width: 100%;
-    text-align: center;
     color: #ffffff;
-    background-color: rgba(0, 0, 0, 0.7);
-    border-radius: 15px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-    display: flex;
-    flex-direction: column;
-    padding: 10px 50px;
+    padding-top: 70px;
+    font-family: 'Urbanist', sans-serif;
+}
+
+/* Header Section */
+.festival-header {
+    text-align: center;
+    padding: 1rem 1rem;
+    background-color: #262626;
+}
+
+.festival-count {
+    color: #888888;
+    font-size: 1rem;
+    margin-bottom: 1rem;
 }
 
 .festival-title {
-    font-family: 'Urbanist', sans-serif;
-    font-size: 3rem;
-    font-weight: 900;
+    font-size: 4rem;
+    font-weight: 700;
     color: #ffffff;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-    line-height: 1.2;
+    margin: 0;
+    letter-spacing: -0.02em;
 }
 
 .festival-description {
+    max-width: 800px;
+    margin: 1.5rem auto 2rem auto;
+    color: #cccccc;
     font-size: 1.1rem;
-    font-weight: 400;
-    color: #d3d3d3;
-    margin-bottom: 30px;
     line-height: 1.6;
 }
 
-.festival-info {
-    margin-bottom: 30px;
-    text-align: left;
-    display: inline-block;
-    padding: 0 50px; 
+/* Action Buttons */
+.action-buttons {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-bottom: 2rem;
 }
 
-    .festival-info p {
-        font-size: 1rem;
-        font-weight: 500;
+.btn-primary-custom {
+    background-color: #ffffff;
+    color: #1a1a1a;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .btn-primary-custom:hover {
+        background-color: #f0f0f0;
+        transform: translateY(-1px);
+        color: #D98E48;
+    }
+
+.btn-secondary-custom {
+    background-color:#3A7D92;
+    color: #ffffff;
+    border: none;
+    padding: 0.75rem 2rem;
+    border-radius: 25px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .btn-secondary-custom:hover {
+        background-color: #3A7D92;
+        transform: translateY(-1px);
+        color: #D98E48; 
+    }
+
+/* Main Content Layout */
+.festival-content {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 3rem;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+}
+
+/* Image Gallery Section */
+.image-gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    height: fit-content;
+}
+
+.gallery-item {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    aspect-ratio: 4/3;
+}
+
+    .gallery-item.large {
+        grid-row: span 2;
+        aspect-ratio: 4/5;
+    }
+
+    .gallery-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .gallery-item:hover img {
+        transform: scale(1.05);
+    }
+
+.gallery-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+    padding: 1rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.gallery-item:hover .gallery-overlay {
+    opacity: 1;
+}
+
+/* Ride Sharing Section */
+.ride-sharing-section {
+    background-color: #262626;
+    border-radius: 15px;
+    padding: 2rem;
+    height: fit-content;
+    position: sticky;
+    top: 2rem;
+}
+
+.ride-sharing-title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+}
+
+/* Ride Cards */
+.ride-card {
+    background-color: #f5f5f5;
+    border-radius: 12px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    color: #333333;
+}
+
+.ride-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.rider-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: #cccccc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    color: #666666;
+}
+
+.rider-info h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #333333;
+}
+
+.ride-details {
+    font-size: 0.9rem;
+    color: #666666;
+    margin-bottom: 1rem;
+}
+
+.ride-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.btn-chat {
+    background-color:#3A7D92;
+    color: #ffffff;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+    .btn-chat:hover {
+        background-color: #29b6f6;
+    }
+
+.btn-reservation {
+    background-color: transparent;
+    color: #3A7D92;
+    border: 1px solid #3A7D92;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+    .btn-reservation:hover {
+        background-color:#3A7D92;
         color: #ffffff;
-        margin: 10px 0;
+    }
+
+/* Info Container in Header */
+.info-container {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.info-item {
+    padding: 1rem 1.5rem;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(58, 125, 146, 0.1);
+    border: 1px solid rgba(58, 125, 146, 0.3);
+    max-width: 500px;
+    transition: all 0.3s ease;
+}
+
+    .info-item:hover {
+        background-color: rgba(58, 125, 146, 0.2);
+        border-color: rgba(58, 125, 146, 0.5);
+        transform: translateY(-2px);
     }
 
 .info-label {
-    font-weight: 700;
+    font-weight: 600;
     color: #3A7D92;
-    margin-right: 10px;
+    margin-right: 1rem;
+    margin-bottom: 0;
+    white-space: nowrap;
+    font-size: 1rem;
 }
 
-.button-group {
-    display: flex;
-    flex-direction: row;
-    gap: 10px;
+.info-value {
+    color: #ffffff;
+    font-size: 1rem;
+    text-align: left;
+    flex: 1;
 }
-    .button-group button:nth-child(2) {
-        background-color: white;
-        color: #3A7D92;
-        border: 1px solid #1a1a1a;
-        border-radius: 25px;
-        padding: 0 30px;
-        height: 55px;
+
+/* Festival Information */
+.festival-info {
+    margin-top: 2rem;
+    padding: 2rem;
+    background-color: #262626;
+    border-radius: 15px;
+    grid-column: 1 / -1;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 2rem;
+}
+
+    .info-grid .info-item {
+        padding: 1rem;
+        background-color: #333333;
+        border-radius: 10px;
+        display: block;
+        min-width: auto;
     }
 
-.cta-button, .list-btn {
-    display: inline-block;
-    padding: 12px 40px;
-    background-color: #ffffff;
-    color: #262626;
-    font-family: 'Urbanist', sans-serif;
-    font-size: 1.2rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    text-decoration: none;
-    border-radius: 25px;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    border: 2px solid transparent;
-}
+    .info-grid .info-label {
+        font-weight: 600;
+        color:#3A7D92;
+        display: block;
+        margin-bottom: 0.5rem;
+        margin-right: 0;
+    }
 
-    .cta-button:hover {
-        background-color: #3A7D92;
+    .info-grid .info-value {
         color: #ffffff;
+        font-size: 1rem;
     }
-.cta-button{
-    width: 500px;
+
+.map-link {
+    color:#3A7D92;
+    text-decoration: none;
+    font-weight: 500;
 }
-.list-btn {
-    padding: 12px 40px;
-    height: 40px;
-    border-radius: 25px;
+
+    .map-link:hover {
+        text-decoration: underline;
+    }
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+    .festival-content {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .ride-sharing-section {
+        position: static;
+    }
 }
+
 @media (max-width: 768px) {
-    .festival-detail-section {
-        padding: 30px 15px;
-    }
-
-    .festival-detail-content {
-        padding: 30px;
-    }
-
     .festival-title {
         font-size: 2.5rem;
     }
 
-    .festival-description {
-        font-size: 1rem;
+    .action-buttons {
+        flex-direction: column;
+        align-items: center;
     }
 
-    .festival-info p {
-        font-size: 0.9rem;
+    .btn-primary-custom,
+    .btn-secondary-custom {
+        width: 100%;
+        max-width: 300px;
     }
 
-    .cta-button {
-        padding: 10px 30px;
-        font-size: 1rem;
+    .info-container {
+        margin: 1.5rem 0;
+    }
+
+    .info-item {
+        min-width: 250px;
+        padding: 0.75rem 1rem;
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+
+    .info-label {
+        margin-right: 0;
+        margin-bottom: 0.25rem;
+    }
+
+    .image-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .gallery-item.large {
+        grid-row: span 1;
+        aspect-ratio: 4/3;
+    }
+
+    .festival-content {
+        padding: 1rem;
+    }
+
+    .ride-sharing-section {
+        padding: 1.5rem;
     }
 }
 
 @media (max-width: 576px) {
-    .festival-detail-content {
-        padding: 20px;
-    }
-
     .festival-title {
         font-size: 2rem;
     }
 
     .festival-description {
+        font-size: 1rem;
+    }
+
+    .info-container {
+        margin: 1rem 0;
+    }
+
+    .info-item {
+        min-width: 200px;
+        padding: 0.5rem 0.75rem;
+    }
+
+    .info-label,
+    .info-value {
         font-size: 0.9rem;
     }
 
-    .festival-info p {
-        font-size: 0.85rem;
+    .ride-card {
+        padding: 0.75rem;
     }
 
-    .cta-button {
-        padding: 8px 25px;
-        font-size: 0.9rem;
+    .ride-actions {
+        flex-direction: column;
+    }
+
+    .btn-chat,
+    .btn-reservation {
+        width: 100%;
+        text-align: center;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
     }
 }

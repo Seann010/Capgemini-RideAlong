@@ -39,11 +39,11 @@ namespace RideAlong.Logic.Services
         public async Task<List<FestivalAndAddressModel>> GetFestivalsByNameWithAddressAsync(string name)
         {
             return await _festivalRepository.GetFestivalsByNameWithAddressAsync(name);
-        }   
+        }
         public async Task<FestivalAndAddressModel> GetByIdWithAdressAsync(int id)
         {
             return await _festivalRepository.GetByIdWithAdressAsync(id);
-        }   
+        }
         public async Task AddAsync(FestivalModel festival)
         {
             await _festivalRepository.AddAsync(festival);
@@ -62,6 +62,10 @@ namespace RideAlong.Logic.Services
         public async Task<bool> ExistsAsync(int id)
         {
             return await _festivalRepository.ExistsAsync(id);
+        }
+        public async Task<List<FestivalPictureModel>> GetPictutesByFestivalIdAsync(int id)
+        {
+            return await _festivalRepository.GetPictutesByFestivalIdAsync(id);
         }
     }
 }

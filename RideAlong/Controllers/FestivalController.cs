@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using RideAlong.Models;
 using RideAlong.Logic.Services;
-using RideAlong.Logic.DTO;
 using RideAlong.Logic.Models;
 using System.Threading.Tasks;
 using System.Linq;
@@ -49,15 +48,51 @@ namespace RideAlong.Controllers
             }).ToList();
             return Json(suggestions);
         }
+        //[HttpGet]
+        //public async Task<IActionResult> FestivalDetail(int id)
+        //{
+        //    var festival = await _festivalService.GetByIdWithAdressAsync(id);
+
+        //    if (festival == null)
+        //    {
+        //        return NotFound();
+        //    }
+        //    var festivals = new FestivalAddressViewModel
+        //    {
+        //        Festival = new FestivalViewModel
+        //        {
+        //            FestivalId = festival.Festival.FestivalId,
+        //            FestivalName = festival.Festival.FestivalName,
+        //            AddressId = festival.Festival.AddressId,
+        //            MusicType = festival.Festival.MusicType,
+        //            Description = festival.Festival.Description,
+        //            Picture = festival.Festival.Picture
+        //        },
+        //        Address = new AdressesViewModel
+        //        {
+        //            Street = festival.Address.street,
+        //            City = festival.Address.city,
+        //            State = festival.Address.state,
+        //            Country = festival.Address.country,
+        //            postal_code = festival.Address.postal_code,
+        //            Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
+        //            Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
+        //        }
+        //    };
+        //    return View(festivals);
+        //}
         [HttpGet]
         public async Task<IActionResult> FestivalDetail(int id)
         {
             var festival = await _festivalService.GetByIdWithAdressAsync(id);
-
             if (festival == null)
             {
                 return NotFound();
             }
+
+            // Fetch festival pictures from your new table
+            var festivalPictures = await _festivalService.GetPictutesByFestivalIdAsync(id);
+
             var festivals = new FestivalAddressViewModel
             {
                 Festival = new FestivalViewModel
@@ -78,8 +113,15 @@ namespace RideAlong.Controllers
                     postal_code = festival.Address.postal_code,
                     Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
                     Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
-                }
+                },
+                FestivalPictures = festivalPictures?.Select(p => new FestivalPictureViewModel
+                {
+                    Id = p.id,
+                    FestivalId = p.festival_id,
+                    PictureUrl = p.picture
+                }).ToList() ?? new List<FestivalPictureViewModel>()
             };
+
             return View(festivals);
         }
 

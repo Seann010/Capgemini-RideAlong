@@ -1,61 +1,73 @@
 ﻿@model RideAlong.Models.FestivalAddressViewModel
-
 <link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
 
-<section class="festival-detail-section">
-    <div class="festival-detail-container">
-        @if (!string.IsNullOrEmpty(Model.Festival.Picture))
-        {
-            <div class="festival-image">
-                <img src="@Model.Festival.Picture" alt="@Model.Festival.FestivalName" class="img-fluid">
-            </div>
-        }
-
-        <div class="festival-detail-content">
-            <h1 class="festival-title">@Model.Festival.FestivalName</h1>
-
-            <p class="festival-description">@Model.Festival.Description</p>
-
-            <div class="festival-info">
-                <div class="info-item">
-                    <span class="info-label">Location:</span>
-                    <span class="info-value">
-                        @Model.Address.Street, @Model.Address.City<br>
-                        @Model.Address.Country
-                    </span>
+<div class="festival-detail-page">
+    <div class="festival-header">
+        @* <div class="festival-count">Festival(3)</div> *@
+        <h1 class="festival-title">@Model.Festival.FestivalName</h1>
+        <p class="festival-description">@Model.Festival.Description</p>
+        <div class="info-container">
+            <div class="info-item">
+                <span class="info-label">Location:</span>
+                <div class="info-value">
+                    @Model.Address.Street, @Model.Address.City, @Model.Address.Country
                 </div>
-
-                <div class="info-item">
-                    <span class="info-label">Music Type:</span>
-                    <span class="info-value">@Model.Festival.MusicType</span>
-                </div>
-
-                @if (Model.Address.Latitude != 0 && Model.Address.Longitude != 0)
-                {
-                    <div class="info-item">
-                        <span class="info-label">Map:</span>
-                        <a href="https://maps.google.com?q=@Model.Address.Latitude,@Model.Address.Longitude"
-                           target="_blank" class="map-link">
-                            View on Google Maps
-                        </a>
-                    </div>
-                }
             </div>
-            <div class="button-group">
-                <a asp-controller="Rides"
-                   asp-action="Create"
-                   asp-route-festivalId="@Model.Festival.FestivalId"
-                   class="btn btn-primary">
-                    Create Ride Offer
-                </a>
-
-                <a asp-controller="Rides"
-                   asp-action="Index"
-                   asp-route-festivalId="@Model.Festival.FestivalId"
-                   class="btn btn-secondary">
-                    View Available Rides
-                </a>
+            <div class="info-item">
+                <span class="info-label">Music Type:</span>
+                <div class="info-value">@Model.Festival.MusicType</div>
             </div>
         </div>
+      
+
+        <div class="action-buttons">
+            <a asp-controller="Rides"
+               asp-action="Create"
+               asp-route-festivalId="@Model.Festival.FestivalId"
+               class="btn-primary-custom">
+                Make A Ride
+            </a>
+            <a asp-controller="Festival"
+               asp-action="GetRidesByFestivalId"
+               asp-route-festivalId="@Model.Festival.FestivalId"
+               class="btn-secondary-custom">
+                View Available Rides
+            </a>
+        </div>
     </div>
-</section>
+   
+    <!-- Main Content -->
+    <div class="festival-content">
+        <!-- Image Gallery -->
+        <div class="image-gallery">
+            @if (Model.FestivalPictures != null && Model.FestivalPictures.Any())
+            {
+                @for (int i = 0; i < Math.Min(Model.FestivalPictures.Count, 4); i++)
+                {
+                    <div class="gallery-item @(i == 0 ? "large" : "")">
+                        <img src="@Model.FestivalPictures[i].PictureUrl" alt="@Model.Festival.FestivalName" />
+                        <div class="gallery-overlay">
+                            <p>@Model.Festival.FestivalName</p>
+                        </div>
+                    </div>
+                }
+            }
+            else if (!string.IsNullOrEmpty(Model.Festival.Picture))
+            {
+                <div class="gallery-item large">
+                    <img src="@Model.Festival.Picture" alt="@Model.Festival.FestivalName" />
+                </div>
+            }
+        </div>
+
+        <!-- Ride Sharing Section -->
+        <div class="ride-sharing-section">
+            <h3 class="ride-sharing-title">You want to find people go with?</h3>
+
+    
+        </div>
+    </div>
+
+   
+</div>
+

@@ -135,5 +135,12 @@ namespace RideAlong.Data.Repositories
                 .FromSqlRaw("EXEC GetRidesByFestivalId @FestivalId", new SqlParameter("@FestivalId", festivalId))
                 .ToListAsync();
         }
+
+        public Task<List<FestivalPictureModel>> GetPictutesByFestivalIdAsync(int id)
+        {
+            return _context.FestivalPictures
+                .Where(fp => fp.festival_id == id)
+                .ToListAsync(); 
+        }
     }
 }
