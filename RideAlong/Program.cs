@@ -32,7 +32,7 @@ builder.Services.AddScoped<IAddressRepository, AddressRepository>();
 
 builder.Services.AddSingleton<string>("Server=mssqlstud.fhict.local;User Id=dbi548224_capgemdb;Password=CapgemDB1;TrustServerCertificate=True;");
 builder.Services.AddSingleton(builder.Configuration.GetSection("GoogleMapsApi"));
-// Register services 
+
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<MessagingService>();
 builder.Services.AddScoped<FestivalService>();
@@ -59,10 +59,10 @@ builder.Services.AddAuthentication(options =>
         ValidAudience = jwtSettings["Audience"],
         IssuerSigningKey = new SymmetricSecurityKey(
             Encoding.UTF8.GetBytes(secretKey))
+        
 
-
-
-    };
+        
+    }; 
 });
 
 builder.Services.AddAuthorization();
@@ -74,8 +74,7 @@ var app = builder.Build();
 app.Use(async (context, next) =>
 {
     var token = context.Request.Cookies["jwt"];
-    if (!string.IsNullOrEmpty(token))
-    {
+    if (!string.IsNullOrEmpty(token)) {
         context.Request.Headers["Authorization"] = "Bearer " + token;
     }
 
