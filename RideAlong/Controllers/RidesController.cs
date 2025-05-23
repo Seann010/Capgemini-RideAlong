@@ -41,11 +41,9 @@ namespace RideAlong.Controllers
 
             int currentUserId = 1; // Replace with actual user ID
             
-            // Get ride creator details
             var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
             ViewBag.CreatorName = creator?.Username ?? "Unknown User";
             
-            // Get location information
             var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
 
@@ -167,6 +165,11 @@ namespace RideAlong.Controllers
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
+                
+            if (ride.start_location_id.HasValue)
+            {
+                ViewBag.StartLocation = await _addressRepository.GetByIdAsync(ride.start_location_id.Value);
+            }
 
             return View(ride);
         }
@@ -183,8 +186,23 @@ namespace RideAlong.Controllers
 
             try
             {
-                await _rideRepository.UpdateAsync(ride);
-                return RedirectToAction(nameof(Index));
+                var originalRide = await _rideRepository.GetByIdAsync(id);
+                if (originalRide == null)
+                    return NotFound();
+                    
+                originalRide.departure_time = ride.departure_time;
+                originalRide.available_seats = ride.available_seats;
+                originalRide.notes = ride.notes;
+                
+                await _rideRepository.UpdateAsync(originalRide);
+                
+                var festivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
+                if (festivalId.HasValue)
+                {
+                    return RedirectToAction("GetRidesByFestivalId", "Festival", new { festivalId = festivalId });
+                }
+                
+                return RedirectToAction(nameof(Details), new { id = id });
             }
             catch
             {
