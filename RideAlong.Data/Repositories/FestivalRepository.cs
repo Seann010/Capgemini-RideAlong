@@ -28,7 +28,7 @@ namespace RideAlong.Data.Repositories
             }
         }
 
-        public Task<FestivalModel> GetByIdAsync(int id)
+        public Task<FestivalModel> GetByIdAsync(int? id)
         {
 
             return _context.Festivals.FirstOrDefaultAsync(f => f.FestivalId == id);
@@ -127,6 +127,13 @@ namespace RideAlong.Data.Repositories
         public async Task<bool> ExistsAsync(int id)
         {
             return await _context.Festivals.AnyAsync(f => f.FestivalId == id);
+        }
+
+        public async Task<List<FestivalModel>> GetRidesByFestivalIdAsync(int festivalId)
+        {
+            return await _context.Festivals
+                .FromSqlRaw("EXEC GetRidesByFestivalId @FestivalId", new SqlParameter("@FestivalId", festivalId))
+                .ToListAsync();
         }
     }
 }

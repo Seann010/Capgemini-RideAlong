@@ -16,19 +16,17 @@ namespace RideAlong.Data
         public DbSet<Post> Posts { get; set; }
         public DbSet<FestivalModel> Festivals { get; set; }
         public DbSet<Address> Addresses { get; set; }
+        public DbSet<RideBooking> RideBookings { get; set; }
 
-        //protected override void OnModelCreating(ModelBuilder modelBuilder)
-        //{
-        //    base.OnModelCreating(modelBuilder);
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
 
-        //    modelBuilder.Entity<Post>()
-        //        .HasOne(p => p.Festival)
-        //        .WithMany(f => f.Posts)
-        //        .HasForeignKey(p => p.FestivalId);
+            // Configure table name to match the database
+            modelBuilder.Entity<RideBooking>()
+                .ToTable("ride_bookings");
 
-        //    modelBuilder.Entity<Post>().ToTable("post");
-        //    modelBuilder.Entity<FestivalModel>().ToTable("festivals");
-        //}
-
+            // Add other necessary configurations
+        }
     }
 }
