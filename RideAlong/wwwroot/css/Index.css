@@ -68,7 +68,7 @@ body {
     justify-content: center;
     align-items: center;
     width: 100%;
-    max-width: 500px;
+    max-width: 1000px;
     margin: 20px auto;
 }
 
@@ -110,7 +110,28 @@ body {
     background-size: contain;
     background-repeat: no-repeat;
 }
+.search-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    margin-top: 20px;
+}
 
+.map-btn {
+    display: inline-block;
+    padding: 6px 12px;
+    background: #3A7D92;
+    color: white;
+    border-radius: 4px;
+    border: none;
+    text-decoration: none;
+    cursor: pointer;
+}
+    .map-btn:hover {
+        background: #2a5b6c;
+    }
+/*
 .festival-results {
     background-color: rgba(255, 255, 255, 0.95);
     width: 100%;
@@ -144,7 +165,7 @@ body {
 
         .festival-item h3:hover {
             color: #D98E48;
-        }
+        }*/
 
 .ui-autocomplete {
     max-height: 200px;
@@ -152,7 +173,7 @@ body {
     overflow-x: hidden;
     border-radius: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    background-color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.9);
     border: 1px solid #ddd;
     z-index: 1000;
 }
@@ -167,7 +188,7 @@ body {
 }
 
     .suggestion-item:hover {
-        background-color: black;
+        background-color: #3A7D92;
     }
 
 .suggestion-icon {
@@ -178,6 +199,13 @@ body {
     margin-right: 10px;
     flex-shrink: 0;
 }
+
+.suggestion-map-icon {
+    color: #3A7D92; 
+}
+    .suggestion-map-icon:hover {
+        color: #D98E48;
+    }
 
 .suggestion-name {
     font-weight: 500;

@@ -37,7 +37,6 @@ namespace RideAlong.Controllers
             return View(ride);
         }
 
-        // GET: Rides/Create
         public async Task<IActionResult> Create(int? festivalId)
         {
             var model = new RideCreateViewModel

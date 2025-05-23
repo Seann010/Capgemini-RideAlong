@@ -1,20 +1,61 @@
-﻿@model RideAlong.Models.FestivalViewModel
+﻿@model RideAlong.Models.FestivalAddressViewModel
 
 <link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true">
+
 <section class="festival-detail-section">
-    <div class="festival-detail-content">
-        <h1 class="festival-title">
-            @Model.FestivalName
-        </h1>
-        <p class="festival-description">@Model.Description</p>
-        <div class="festival-info">
-            <p><span class="info-label">Location:</span> @Model.AddressId</p>
-            <p><span class="info-label">Music Type:</span> @Model.MusicType</p>
-            <p><span class="info-label">Picture:</span> @Model.Picture</p>
-        </div>
-        <div class="button-group">
-            <a asp-controller="Rides" asp-action="Create" asp-route-festivalId="@Model.Id" class="cta-button">Make A Ride</a>
-            <button class="list-btn" onclick="location.href='@Url.Action("Index", "Rides", new { festivalId = Model.Id })'">List of Riders</button>
+    <div class="festival-detail-container">
+        @if (!string.IsNullOrEmpty(Model.Festival.Picture))
+        {
+            <div class="festival-image">
+                <img src="@Model.Festival.Picture" alt="@Model.Festival.FestivalName" class="img-fluid">
+            </div>
+        }
+
+        <div class="festival-detail-content">
+            <h1 class="festival-title">@Model.Festival.FestivalName</h1>
+
+            <p class="festival-description">@Model.Festival.Description</p>
+
+            <div class="festival-info">
+                <div class="info-item">
+                    <span class="info-label">Location:</span>
+                    <span class="info-value">
+                        @Model.Address.Street, @Model.Address.City<br>
+                        @Model.Address.Country
+                    </span>
+                </div>
+
+                <div class="info-item">
+                    <span class="info-label">Music Type:</span>
+                    <span class="info-value">@Model.Festival.MusicType</span>
+                </div>
+
+                @if (Model.Address.Latitude != 0 && Model.Address.Longitude != 0)
+                {
+                    <div class="info-item">
+                        <span class="info-label">Map:</span>
+                        <a href="https://maps.google.com?q=@Model.Address.Latitude,@Model.Address.Longitude"
+                           target="_blank" class="map-link">
+                            View on Google Maps
+                        </a>
+                    </div>
+                }
+            </div>
+            <div class="button-group">
+                <a asp-controller="Rides"
+                   asp-action="Create"
+                   asp-route-festivalId="@Model.Festival.FestivalId"
+                   class="btn btn-primary">
+                    Create Ride Offer
+                </a>
+
+                <a asp-controller="Rides"
+                   asp-action="Index"
+                   asp-route-festivalId="@Model.Festival.FestivalId"
+                   class="btn btn-secondary">
+                    View Available Rides
+                </a>
+            </div>
         </div>
     </div>
 </section>

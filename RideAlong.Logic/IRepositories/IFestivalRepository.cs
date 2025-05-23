@@ -13,6 +13,8 @@ namespace RideAlong.Logic.IRepositories
         Task<List<FestivalModel>> GetAllAsync();
         Task<FestivalModel> GetByIdAsync(int id);
         Task<List<FestivalModel>> GetFestivalsByNameAsync(string name);
+        Task<List<FestivalAndAddressModel>> GetFestivalsByNameWithAddressAsync(string name); 
+        Task<FestivalAndAddressModel> GetByIdWithAdressAsync(int id);
         Task<List<FestivalModel>> GetFestivalsBySearchingAsync(string searchTerm);
         Task<List<FestivalModel>> GetFestivalsByLocationAsync(string location);  
         Task AddAsync(FestivalModel entity);

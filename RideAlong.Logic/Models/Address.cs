@@ -39,5 +39,6 @@ namespace RideAlong.Logic.Models
         public string longitude { get; set; }
         [Column("latitude")]    
         public string latitude { get; set; }
+
     }
 }

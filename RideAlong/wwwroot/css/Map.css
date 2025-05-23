@@ -2,6 +2,7 @@
     margin: 0;
     padding: 0;
     font-family: Arial, sans-serif;
+    background-color: #262626;
 }
 
 .map-container {
@@ -11,6 +12,7 @@
     padding: 15px;
     box-sizing: border-box;
     margin-top: 80px;
+    background-color: #262626;
 }
 
 fieldset {
@@ -73,6 +75,7 @@ legend {
     background-color: #337ab7;
     color: white;
     border: 1px solid #2e6da4;
+    font-family: 'Urbanist', sans-serif; 
 }
 
     #searchid:hover {

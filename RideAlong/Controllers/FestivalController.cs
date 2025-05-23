@@ -5,6 +5,8 @@ using RideAlong.Logic.DTO;
 using RideAlong.Logic.Models;
 using System.Threading.Tasks;
 using System.Linq;
+using GoogleMapsApi.StaticMaps.Entities;
+using RideAlong.Logic.IRepositories;
 
 namespace RideAlong.Controllers
 {
@@ -40,30 +42,43 @@ namespace RideAlong.Controllers
             {
                 label = f.FestivalName,
                 value = f.FestivalName,
-                id = f.FestivalId,
-                location = f.AddressId ,
+                id = f.FestivalId
+                //location = f.AddressId ,
             }).ToList();
             return Json(suggestions);
         }
-
         [HttpGet]
         public async Task<IActionResult> FestivalDetail(int id)
         {
-            var festival = await _festivalService.GetByIdAsync(id);
+            var festival = await _festivalService.GetByIdWithAdressAsync(id);
+
             if (festival == null)
             {
                 return NotFound();
             }
-            var festivalViewModel = new FestivalViewModel
+            var festivals = new FestivalAddressViewModel
             {
-                FestivalId = festival.FestivalId,
-                FestivalName = festival.FestivalName,
-                AddressId = festival.AddressId,
-                MusicType = festival.MusicType,
-                Description = festival.Description,
-                Picture = festival.Picture
+                Festival = new FestivalViewModel
+                {
+                    FestivalId = festival.Festival.FestivalId,
+                    FestivalName = festival.Festival.FestivalName,
+                    AddressId = festival.Festival.AddressId,
+                    MusicType = festival.Festival.MusicType,
+                    Description = festival.Festival.Description,
+                    Picture = festival.Festival.Picture
+                },
+                Address = new AdressesViewModel
+                {
+                    Street = festival.Address.street,
+                    City = festival.Address.city,
+                    State = festival.Address.state,
+                    Country = festival.Address.country,
+                    postal_code = festival.Address.postal_code,
+                    Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
+                    Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
+                }
             };
-            return View(festivalViewModel);
+            return View(festivals);
         }
     }
 }
