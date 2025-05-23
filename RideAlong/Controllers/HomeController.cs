@@ -5,6 +5,7 @@ using RideAlong.Logic.Services;
 using AspNetCoreGeneratedDocument;
 using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using static System.Runtime.InteropServices.JavaScript.JSType;
+using Microsoft.VisualStudio.Web.CodeGenerators.Mvc.Templates.BlazorIdentity.Pages.Manage;
 
 namespace RideAlong.Controllers;
 
@@ -17,7 +18,9 @@ public class HomeController : Controller
     {
         _logger = logger;
         _festivalService = festivalService;
+
     }
+
     public async Task<IActionResult> FestivalsList()
     {
         var festivals = await _festivalService.GetFestivalsByNameAsync(null);

@@ -44,18 +44,38 @@
                             <a class="nav-link text-dark" asp-area="" asp-controller="Map" asp-action="Index">Map</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
+                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index">Chat</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
                         </li>
                     </ul>
                 </div>
-                <div class="button-group">
-                  
-                    <div id="auth-buttons">
-                     
-                    </div>
+                <div id="auth-buttons">
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <a class="nav-link" href="/Profile/Account">
+                            <button class="btn-login">Hi! @User.Identity.Name</button>
+                        </a>
+                        <form method="post" asp-controller="Auth" asp-action="Logout" style="display:inline;">
+                            <button class="btn-logout" type="submit">Logout</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <button class="btn-contact">Contact us</button>
+                        <a class="nav-link" href="/Home/Login">
+                            <button class="btn-login">Log in / Register</button>
+                        </a>
+                    }
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        <p>Be vagy jelentkezve mint @User.Identity.Name</p>
+                    }
+                    else
+                    {
+                        <p>Nem vagy bejelentkezve</p>
+                    }
                 </div>
             </div>
         </nav>
@@ -129,46 +149,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/Post.js" asp-append-version="true"></script>
-    <script>
 
-
-        function logout() {
-              try{
-                  localStorage.removeItem('authToken');
-                  localStorage.removeItem('username');
-                  window.location.href = '/';
-              }catch(e){
-                  console.error('Error during logout:', e);  
-                  }
-          }
-
-        document.addEventListener('DOMContentLoaded', function() {
-        const authButtons = document.getElementById('auth-buttons');
-        const token = localStorage.getItem('authToken');
-        const username = localStorage.getItem('username');
-
-        if (token) {
-        authButtons.innerHTML = `
-        <a class="nav-link" href="/Profile/Account">
-              <button class="btn-login">Hi! ${username}</button>
-        </a>
-        <a class="nav-link" href="/Home/Index">
-              <button class="btn-logout" onclick="logout()">Logout</button>
-        </a>
-
-                `;
-            } else {
-                authButtons.innerHTML = `
-                        <button class="btn-contact">Contact us</button>
-                    <a class="nav-link" href="/Home/Login">
-                        <button class="btn-login">Log in/ Register</button>
-                    </a>
-                `;
-            }
-        });
-        
-
-    </script>
 
 
     @await RenderSectionAsync("Scripts", required: false)

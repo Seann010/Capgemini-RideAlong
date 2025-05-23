@@ -1,45 +1,68 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using RideAlong.Logic.Services;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc;
 using RideAlong.Logic.Models;
+using RideAlong.Logic.Services;
 
-namespace Capgemini.Controllers
+[Authorize]
+public class ChatController : Controller, IAsyncActionFilter
 {
-    public class ChatController : Controller
+    private readonly MessagingService _messagingService;
+    private readonly UserService _userService;
+    private User _currentUser;
+
+    public ChatController(MessagingService messagingService, UserService userService)
     {
-        private readonly MessagingService _messagingService;
+        _messagingService = messagingService;
+        _userService = userService;
+    }
 
-        public ChatController(MessagingService messagingService)
+   
+    public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+    {
+        var username = context.HttpContext.User.Identity?.Name;
+        if (!string.IsNullOrEmpty(username))
         {
-            _messagingService = messagingService;
+            _currentUser = await _userService.GetUserByUsernameAsync(username);
         }
 
-        public async Task<IActionResult> Index(int? contactId)
+        await next(); 
+    }
+
+    [Route("Chat")]
+    [Route("Chat/{contactId}")]
+    public async Task<IActionResult> Index(int? contactId)
+    {
+        if (_currentUser == null)
+            return Unauthorized();
+
+        int userId = _currentUser.Id;
+
+        var contacts = await _messagingService.GetContactsAsync(userId);
+        List<Message> messages = new();
+
+        if (contactId.HasValue && contactId.Value != 0)
         {
-            int userId = 1;
-
-            var contacts = await _messagingService.GetContactsAsync(userId);
-            List<Message> messages = new();
-
-            if (contactId.HasValue && contactId.Value != 0)
-            {
-                messages = await _messagingService.GetMessagesBetweenUsersAsync(userId, contactId.Value);
-                ViewBag.ContactId = contactId;
-            }
-
-            ViewBag.UserId = userId;
-            ViewBag.Contacts = contacts;
-
-            return View(messages);
+            messages = await _messagingService.GetMessagesBetweenUsersAsync(userId, contactId.Value);
+            ViewBag.ContactId = contactId;
         }
 
-        [HttpPost]
-        public async Task<IActionResult> Send(int senderId, int receiverId, string content)
-        {
-            if (string.IsNullOrWhiteSpace(content))
-                return RedirectToAction("Index", new { contactId = receiverId });
+        ViewBag.UserId = userId;
+        ViewBag.Contacts = contacts;
 
-            await _messagingService.SendMessageAsync(senderId, receiverId, content);
+        return View(messages);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Send(int senderId, int receiverId, string content)
+    {
+        if (_currentUser == null)
+            return Unauthorized();
+
+        if (string.IsNullOrWhiteSpace(content))
             return RedirectToAction("Index", new { contactId = receiverId });
-        }
+
+        await _messagingService.SendMessageAsync(_currentUser.Id, receiverId, content);
+        return RedirectToAction("Index", new { contactId = receiverId });
     }
 }
