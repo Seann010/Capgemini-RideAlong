@@ -53,6 +53,8 @@ public class HomeController : Controller
         ViewBag.SearchTerm = searchTerm; 
         return View(festivalsModel);
     }
+
+
     public IActionResult Privacy()
     {
         return View();

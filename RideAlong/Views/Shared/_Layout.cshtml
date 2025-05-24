@@ -43,39 +43,38 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Map" asp-action="Index">Map</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index">Chat</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index">Chat</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
+                            </li>
+                        }
                     </ul>
                 </div>
-                <div id="auth-buttons">
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <a class="nav-link" href="/Profile/Account">
-                            <button class="btn-login">Hi! @User.Identity.Name</button>
-                        </a>
-                        <form method="post" asp-controller="Auth" asp-action="Logout" style="display:inline;">
-                            <button class="btn-logout" type="submit">Logout</button>
-                        </form>
-                    }
-                    else
-                    {
-                        <button class="btn-contact">Contact us</button>
-                        <a class="nav-link" href="/Home/Login">
-                            <button class="btn-login">Log in / Register</button>
-                        </a>
-                    }
-                    @if (User.Identity?.IsAuthenticated == true)
-                    {
-                        <p>Be vagy jelentkezve mint @User.Identity.Name</p>
-                    }
-                    else
-                    {
-                        <p>Nem vagy bejelentkezve</p>
-                    }
+
+                <div class="button-group">
+                    <div id="auth-buttons">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="nav-link" href="/Profile/Account">
+                                <button class="btn-login">Hi! @User.Identity.Name</button>
+                            </a>
+                            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                                <button class="btn-logout" type="submit">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn-contact">Contact us</button>
+                            <a class="nav-link" href="/Home/Login">
+                                <button class="btn-login">Log in / Register</button>
+                            </a>
+                        }
+                  
+                    </div>
                 </div>
             </div>
         </nav>
