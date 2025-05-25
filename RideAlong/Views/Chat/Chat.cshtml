@@ -337,3 +337,14 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        window.onload = function () {
+            var chatMessages = document.querySelector('.chat-messages');
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        };
+    </script>
+}
