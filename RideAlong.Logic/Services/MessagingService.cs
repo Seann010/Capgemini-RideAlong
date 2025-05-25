@@ -47,10 +47,16 @@ public class MessagingService
         if (!await _userRepository.ExistsAsync(senderId) || !await _userRepository.ExistsAsync(receiverId))
             throw new ArgumentException("One or both users do not exist.");
 
-        // Add contact if not already exists
+        // Add contact if not already exists (bidirectional)
         if (!await _contactRepository.ContactExistsAsync(senderId, receiverId))
         {
             await _contactRepository.AddAsync(new Contact(senderId, receiverId));
+        }
+
+        // Also add the reverse contact so both users can see each other
+        if (!await _contactRepository.ContactExistsAsync(receiverId, senderId))
+        {
+            await _contactRepository.AddAsync(new Contact(receiverId, senderId));
         }
 
         // Create and save message
@@ -58,8 +64,37 @@ public class MessagingService
         await _messageRepository.AddAsync(message);
     }
 
+    public async Task<bool> CreateContactAsync(int userId, int contactUserId)
+    {
+        if (userId == contactUserId)
+            throw new ArgumentException("You cannot add yourself as a contact.");
+
+        if (!await _userRepository.ExistsAsync(userId) || !await _userRepository.ExistsAsync(contactUserId))
+            throw new ArgumentException("One or both users do not exist.");
+
+        if (await _contactRepository.ContactExistsAsync(userId, contactUserId))
+            return false;
+
+        try
+        {
+            await _contactRepository.AddAsync(new Contact(userId, contactUserId));
+        }
+        catch (Exception ex)
+        {
+            throw new Exception("Failed to add contact: " + ex.InnerException?.Message ?? ex.Message, ex);
+        }
+
+        return true;
+    }
+
+
     public async Task DeleteMessageAsync(int messageId)
     {
         await _messageRepository.DeleteAsync(messageId);
+    }
+
+    public async Task<bool> ContactExistsAsync(int userId, int contactUserId)
+    {
+        return await _contactRepository.ContactExistsAsync(userId, contactUserId);
     }
 }

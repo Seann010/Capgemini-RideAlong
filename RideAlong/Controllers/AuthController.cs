@@ -72,7 +72,7 @@ namespace RideAlong.Controllers
                numBytesRequested: 32)))
             {
                 return Unauthorized("Invalid username or password.");
-            }
+            } 
             if (existingUser.Role == null)
             {
                 return BadRequest("User role is required.");

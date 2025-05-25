@@ -14,23 +14,27 @@ namespace RideAlong.Controllers
     {
         private readonly PostService _postService;
         private readonly FestivalService _festivalService;
+        private readonly UserService _userService;
         private readonly ILogger<PostController> _logger;
 
-        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger)
+        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger, UserService userService)
         {
             _postService = postService;
             _festivalService = festivalService;
             _logger = logger;
+            _userService = userService;
         }
 
         [HttpGet]
         public async Task<IActionResult> Index()
         {
+            var currentUser = await GetCurrentUserAsync();
             var posts = await _postService.GetAllAsync();
+
             var viewModels = posts.Select(p => new PostViewModel
             {
                 Id = p.Id,
-                UserId = p.UserId,
+                UserId = p.Id,
                 FestivalId = p.FestivalId,
                 Description = p.Description,
                 Likes = p.Likes,
@@ -38,23 +42,24 @@ namespace RideAlong.Controllers
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
                 LikedByMe = false,
-                UserName = p.User?.Username ?? $"User {p.UserId}",
-                UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
+                UserName = p.User?.Username ?? $"User {p.Id}",
+                UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.Id}",
                 UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             }).ToList();
 
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            // Simulate a logged-in user
-            var userId = 1;
-            ViewBag.CurrentUser = new
+            if (currentUser != null)
             {
-                id = userId,
-                name = "John Doe",
-                handle = "johndoe",
-                avatar = "/api/placeholder/48/48"
-            };
+                ViewBag.CurrentUser = new
+                {
+                    id = currentUser.Id,
+                    name = currentUser.Username,
+                    handle = currentUser.Username.ToLower(),
+                    avatar = currentUser.ProfilePicture ?? "/image/profiledraft.jpg"
+                };
+            }
 
             var model = new PostIndexViewModel
             {
@@ -80,11 +85,15 @@ namespace RideAlong.Controllers
 
             try
             {
-                int userId = 1;
+                var currentUser = await GetCurrentUserAsync();
+                if (currentUser == null)
+                {
+                    return Unauthorized();
+                }
 
                 var post = new Post
                 {
-                    UserId = userId,
+                    UserId = currentUser.Id,
                     FestivalId = model.FestivalId.Value,
                     Description = model.Description.Trim(),
                     CommentId = model.CommentId,
@@ -96,7 +105,6 @@ namespace RideAlong.Controllers
                 TempData["Success"] = "Post created successfully!";
                 return RedirectToAction(nameof(Index));
             }
-
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Post creation failed");
@@ -115,7 +123,7 @@ namespace RideAlong.Controllers
             var viewModels = posts.Select(p => new PostViewModel
             {
                 Id = p.Id,
-                UserId = p.UserId,
+                UserId = p.Id,
                 FestivalId = p.FestivalId,
                 Description = p.Description,
                 Likes = p.Likes,
@@ -123,8 +131,8 @@ namespace RideAlong.Controllers
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
                 LikedByMe = false,
-                UserName = $"User {p.UserId}",
-                UserHandle = $"user{p.UserId}",
+                UserName = $"User {p.Id}",
+                UserHandle = $"user{p.Id}",
                 UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             }).ToList();
 
@@ -148,7 +156,7 @@ namespace RideAlong.Controllers
             var viewModel = new PostViewModel
             {
                 Id = post.Id,
-                UserId = post.UserId,
+                UserId = post.Id,
                 FestivalId = post.FestivalId,
                 Description = post.Description,
                 Likes = post.Likes,
@@ -156,8 +164,8 @@ namespace RideAlong.Controllers
                 CreatedAt = post.CreatedAt,
                 FestivalName = post.Festival?.FestivalName ?? "Unknown Festival",
                 LikedByMe = false,
-                UserName = post.User?.Username ?? $"User {post.UserId}",
-                UserHandle = post.User?.Username != null ? $"@{post.User.Username}" : $"user{post.UserId}",
+                UserName = post.User?.Username ?? $"User {post.Id}",
+                UserHandle = post.User?.Username != null ? $"@{post.User.Username}" : $"user{post.Id}",
                 UserAvatar = post.User?.ProfilePicture ?? "/image/profiledraft.jpg"
             };
             return View(viewModel);
@@ -167,15 +175,16 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Like(int postId)
         {
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser == null) return Unauthorized();
+
             var post = await _postService.GetByIdAsync(postId);
             if (post == null) return NotFound();
 
-            var userId = 1;
-            var existingLike = await _postService.GetPostLikeAsync(postId, userId);
-
+            var existingLike = await _postService.GetPostLikeAsync(postId, currentUser.Id);
             if (existingLike == null)
             {
-                await _postService.AddPostLikeAsync(postId, userId);
+                await _postService.AddPostLikeAsync(postId, currentUser.Id);
                 post.Likes = (post.Likes ?? 0) + 1;
                 await _postService.UpdateAsync(post);
             }
@@ -187,41 +196,37 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Unlike(int postId)
         {
+            var currentUser = await GetCurrentUserAsync();
+            if (currentUser == null) return Unauthorized();
+
             var post = await _postService.GetByIdAsync(postId);
             if (post == null) return NotFound();
 
-            var userId = 1;
-            var existingLike = await _postService.GetPostLikeAsync(postId, userId);
-
+            var existingLike = await _postService.GetPostLikeAsync(postId, currentUser.Id);
             if (existingLike != null)
             {
-                await _postService.RemovePostLikeAsync(postId, userId);
+                await _postService.RemovePostLikeAsync(postId, currentUser.Id);
                 post.Likes = Math.Max((post.Likes ?? 0) - 1, 0);
                 await _postService.UpdateAsync(post);
             }
 
             return Json(new { likes = post.Likes });
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> AddComment(int postId, int userId, int festivalId, string description)
+        public async Task<IActionResult> AddComment(int postId, int festivalId, string description)
         {
             try
             {
+                var currentUser = await GetCurrentUserAsync();
+                if (currentUser == null) return Unauthorized();
+
                 var post = await _postService.GetByIdAsync(postId);
-                var userIdDefault = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
                 if (post == null) return NotFound();
-                //var userIdDefault = 1;
-                var newComment = new Post
-                {
-                    UserId = userIdDefault,
-                    FestivalId = festivalId,
-                    Description = description,
-                    CommentId = postId,
-                    CreatedAt = DateTime.UtcNow,
-                    Likes = 0
-                };
-                await _postService.AddCommentAsync(postId, userIdDefault, festivalId, description);
+
+                await _postService.AddCommentAsync(postId, currentUser.Id, festivalId, description);
+
                 TempData["Success"] = "Comment created successfully!";
                 return RedirectToAction(nameof(Index));
             }
@@ -232,5 +237,21 @@ namespace RideAlong.Controllers
             }
         }
 
+        private async Task<User> GetCurrentUserAsync()
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int userId))
+            {
+                return await _userService.GetUserByIdAsync(userId);
+            }
+
+            var username = HttpContext.Request.Cookies["username"];
+            if (!string.IsNullOrEmpty(username))
+            {
+                return await _userService.GetUserByUsernameAsync(username);
+            }
+
+            return null;
+        }
     }
 }
