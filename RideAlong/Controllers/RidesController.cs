@@ -8,11 +8,10 @@ using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
-    public class RidesController : Controller
+    public class RidesController : BaseController
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
-        private readonly IUserRepository _userRepository;
         private readonly IAddressRepository _addressRepository;
 
         public RidesController(
@@ -20,10 +19,10 @@ namespace RideAlong.Controllers
             IFestivalRepository festivalRepository,
             IUserRepository userRepository,
             IAddressRepository addressRepository)
+            : base(userRepository)
         {
             _rideRepository = rideRepository;
             _festivalRepository = festivalRepository;
-            _userRepository = userRepository;
             _addressRepository = addressRepository;
         }
 
@@ -39,8 +38,6 @@ namespace RideAlong.Controllers
             if (ride == null)
                 return NotFound();
 
-            int currentUserId = 1; // Replace with actual user ID
-            
             var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
             ViewBag.CreatorName = creator?.Username ?? "Unknown User";
             
@@ -54,7 +51,6 @@ namespace RideAlong.Controllers
                 $"{endLocation.city}, {endLocation.state}" : 
                 "Location unavailable";
 
-            // Get all bookings for this ride
             var bookings = await _rideRepository.GetBookingsForRideAsync(id);
             
             var bookingViewModels = new List<BookingViewModel>();
@@ -73,8 +69,8 @@ namespace RideAlong.Controllers
             
             ViewBag.RideBookings = bookingViewModels;
             ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
-            ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, currentUserId);
-            ViewBag.IsRideCreator = ride.user_id == currentUserId;
+            ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, CurrentUserId);
+            ViewBag.IsRideCreator = ride.user_id == CurrentUserId;
             ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
             
             return View(ride);
@@ -137,7 +133,7 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
                 
-                model.Ride.user_id = 1;
+                model.Ride.user_id = CurrentUserId;
                 
                 var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
                 
@@ -236,9 +232,7 @@ namespace RideAlong.Controllers
         {
             try
             {
-                int currentUserId = 1; // Replace with actual user ID
-                
-                if (await _rideRepository.IsUserBookedOnRideAsync(rideId, currentUserId))
+                if (await _rideRepository.IsUserBookedOnRideAsync(rideId, CurrentUserId))
                 {
                     TempData["ErrorMessage"] = "You have already booked this ride.";
                     return RedirectToAction(nameof(Details), new { id = rideId });
@@ -258,7 +252,7 @@ namespace RideAlong.Controllers
                     return RedirectToAction(nameof(Details), new { id = rideId });
                 }
                 
-                await _rideRepository.BookRideForUserAsync(rideId, currentUserId);
+                await _rideRepository.BookRideForUserAsync(rideId, CurrentUserId);
                 
                 TempData["SuccessMessage"] = "Ride booked successfully!";
                 
