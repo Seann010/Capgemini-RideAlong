@@ -203,22 +203,59 @@ namespace RideAlong.Controllers
             if (ride == null)
                 return NotFound();
 
-            return View(ride);
+            var startAddress = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
+            var endAddress = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
+            var festival = await _festivalRepository.GetByIdAsync(ride.FestivalId ?? 0);
+
+            var model = new RideEditViewModel
+            {
+                Ride = ride,
+                StartAddress = startAddress,
+                EndAddress = endAddress,
+                festival = festival,
+                StartAddressFull = $"{startAddress?.street} {startAddress?.city} {startAddress?.state}".Trim()
+            };
+
+
+            return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Ride ride)
+        public async Task<IActionResult> Edit(int id, RideEditViewModel model)
         {
-            if (id != ride.id)
+            if (id != model.Ride.id)
                 return NotFound();
 
             if (!ModelState.IsValid)
-                return View(ride);
+            {
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
+                return View(model);
+            }
 
             try
             {
-                await _rideRepository.UpdateAsync(ride);
+                // Load the existing ride from DB to preserve user_id and other fields not edited by user
+                var existingRide = await _rideRepository.GetByIdAsync(id);
+                if (existingRide == null)
+                    return NotFound();
+
+                // Save or update addresses first
+                var savedStartAddress = await _addressRepository.SaveAsync(model.StartAddress);
+                var savedEndAddress = await _addressRepository.SaveAsync(model.EndAddress);
+
+                // Update only the editable fields on the existing ride entity
+                existingRide.start_location_id = savedStartAddress.id;
+                existingRide.end_location_id = savedEndAddress.id;
+                existingRide.departure_time = model.Ride.departure_time;
+                existingRide.available_seats = model.Ride.available_seats;
+                existingRide.notes = model.Ride.notes;
+                // **Important: preserve user_id (do not overwrite)**
+
+                // Update the ride in DB
+                await _rideRepository.UpdateAsync(existingRide, savedStartAddress, savedEndAddress);
+
                 return RedirectToAction(nameof(Index));
             }
             catch
@@ -229,6 +266,7 @@ namespace RideAlong.Controllers
                 throw;
             }
         }
+
 
         public async Task<IActionResult> Delete(int id)
         {

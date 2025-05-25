@@ -11,7 +11,7 @@ namespace RideAlong.Logic.IRepositories
         Task<List<Ride>> GetRidesByUserIdAsync(int userId);
         Task<bool> RideExistsAsync(int userId, int rideId);
         Task<int> AddAsync(Ride ride, Address startAddress, FestivalModel festival);
-        Task UpdateAsync(Ride entity);
+        Task UpdateAsync(Ride ride, Address startAddress, Address endAddress);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
         Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId);

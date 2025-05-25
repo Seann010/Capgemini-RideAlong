@@ -39,11 +39,11 @@ namespace RideAlong.Logic.Services
         {
             await _rideRepository.AddAsync(ride, startAddress, festival);
         }
-
-        public async Task UpdateRideAsync(Ride ride)
+        public async Task UpdateRideAsync(Ride ride, Address startAddress, Address endAddress)
         {
-            await _rideRepository.UpdateAsync(ride);
+            await _rideRepository.UpdateAsync(ride, startAddress, endAddress);
         }
+
 
         public async Task DeleteRideAsync(int id)
         {

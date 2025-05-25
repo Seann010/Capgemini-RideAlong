@@ -9,7 +9,10 @@ namespace RideAlong.Models
         public Address StartAddress { get; set; }
         public Address EndAddress { get; set; }
 
+        public string StartAddressFull { get; set; }  // For the visible text input
+
         [ValidateNever]
         public FestivalModel festival { get; set; }
     }
+
 }
