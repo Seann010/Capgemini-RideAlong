@@ -98,11 +98,23 @@ namespace RideAlong.Data.Repositories
             }
         }
 
-        public async Task UpdateAsync(Ride entity)
+        public async Task UpdateAsync(Ride ride, Address startAddress, Address endAddress)
         {
-            _context.Rides.Update(entity);
+            // Update the Ride
+            _context.Rides.Update(ride);
+
+            // Update Start Address
+            if (startAddress != null)
+                _context.Addresses.Update(startAddress);
+
+            // Update End Address
+            if (endAddress != null)
+                _context.Addresses.Update(endAddress);
+
+            // Save changes
             await _context.SaveChangesAsync();
         }
+
 
         public async Task DeleteAsync(int id)
         {
