@@ -15,7 +15,7 @@ namespace Capgemini.Controllers
 
         public async Task<IActionResult> Index(int? contactId)
         {
-            int userId = 1;
+            int userId = 1; // This should be replaced with the actual user ID from the session or authentication context TODO
 
             var contacts = await _messagingService.GetContactsAsync(userId);
             List<Message> messages = new();

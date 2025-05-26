@@ -7,8 +7,10 @@
     <div class="hero-content">
         <h1>FESTIVAL TRAVEL MADE EASY<span>Ride Together, Enjoy the Journey!</span></h1>
         <div class="search-bar">
-            <input type="text" id="festivalSearch" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
-            <button type="submit"><span class="search-icon"></span></button>
+            <form id="searchForm" action="@Url.Action("Index", "Home")" method="get">
+                <input type="text" id="festivalSearch" name="searchTerm" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
+                <button type="submit"><span class="search-icon"></span></button>
+            </form>
         </div>
         <div class="festival-results" id="festivalResultsContainer" style="@(string.IsNullOrEmpty(ViewBag.SearchTerm) ? "display:none;" : "")">
             @if (Model != null && Model.Any())
@@ -75,6 +77,18 @@
                         "</div>")
                 .appendTo(ul);
         };
+
+        $("button[type='submit']").click(function(e) {
+            e.preventDefault();
+            searchFestival();
+        });
+
+        function searchFestival() {
+            var term = $("#festivalSearch").val();
+            if (term) {
+                window.location.href = '@Url.Action("Index", "Home")' + '?searchTerm=' + encodeURIComponent(term);
+            }
+        }
     });
 
     let map;

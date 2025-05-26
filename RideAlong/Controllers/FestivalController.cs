@@ -96,5 +96,25 @@ namespace RideAlong.Controllers
             return View("~/Views/Rides/List.cshtml", rides);
         }
         
+        [HttpGet]
+        public async Task<JsonResult> SearchFestivals(string term)
+        {
+            if (string.IsNullOrEmpty(term))
+            {
+                return Json(new List<object>());
+            }
+
+            var festivals = await _festivalService.GetFestivalsBySearchingAsync(term);
+            
+            var results = festivals.Select(f => new
+            {
+                id = f.FestivalId,
+                label = f.FestivalName,
+                value = f.FestivalName,
+                location = f.Address != null ? $"{f.Address.city}, {f.Address.country}" : "Location unknown"
+            }).ToList();
+            
+            return Json(results);
+        }
     }
 }

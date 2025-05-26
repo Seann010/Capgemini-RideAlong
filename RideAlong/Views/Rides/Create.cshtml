@@ -80,7 +80,6 @@
         function initMap() {
             console.log("initMap function called");
 
-            // Initialize map centered on the Netherlands
             const netherlands = { lat: 52.1326, lng: 5.2913 };
             map = new google.maps.Map(document.getElementById('map'), {
                 center: netherlands,
@@ -88,7 +87,6 @@
                 mapTypeId: 'roadmap'
             });
 
-            // Initialize services
             directionsService = new google.maps.DirectionsService();
             directionsRenderer = new google.maps.DirectionsRenderer({
                 map: map,
@@ -101,7 +99,6 @@
             });
             geocoder = new google.maps.Geocoder();
 
-            // Initialize autocomplete for start address only
             autocompleteStart = new google.maps.places.Autocomplete(
                 document.getElementById('startAddress'),
                 {
@@ -110,21 +107,17 @@
                 }
             );
 
-            // Set festival location as the hidden end destination
             const festivalLat = '@(Model.festival?.Address?.latitude ?? "0")';
             const festivalLng = '@(Model.festival?.Address?.longitude ?? "0")';
             
-            // Check if festival coordinates are available
             if (festivalLat && festivalLng && festivalLat !== '0') {
                 const festivalLocation = new google.maps.LatLng(
                     parseFloat(festivalLat),
                     parseFloat(festivalLng)
                 );
                 
-                // Set end location (marker shown on map but no UI controls)
                 setEndLocation(festivalLocation);
                 
-                // Set hidden fields for EndAddress
                 document.getElementById('endStreet').value = '@(Model.festival?.Address?.street ?? "")';
                 document.getElementById('endCity').value = '@(Model.festival?.Address?.city ?? "")';
                 document.getElementById('endState').value = '@(Model.festival?.Address?.state ?? "")';
@@ -134,7 +127,6 @@
                 document.getElementById('endLng').value = festivalLng;
             }
 
-            // Event listener for start address autocomplete
             autocompleteStart.addListener('place_changed', function() {
                 const place = autocompleteStart.getPlace();
                 if (!place.geometry) {
@@ -142,17 +134,13 @@
                     return;
                 }
                 
-                // Parse address components
                 parseAddressComponents(place, 'start');
                 
-                // Set start marker
                 setStartLocation(place.geometry.location, place.formatted_address);
                 
-                // Calculate route if end marker exists
                 if (endMarker) calculateRoute();
             });
             
-            // Map click only sets start location 
             map.addListener('click', function(event) {
                 setStartLocation(event.latLng);
                 reverseGeocode(event.latLng, 'startAddress');
@@ -189,7 +177,7 @@
             endMarker = new google.maps.Marker({
                 position: location,
                 map: map,
-                label: 'F',  // F for Festival
+                label: 'F',
                 draggable: false,
                 icon: {
                     url: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png'
@@ -199,7 +187,6 @@
             document.getElementById('endLat').value = location.lat();
             document.getElementById('endLng').value = location.lng();
             
-            // Add a simple info window to show this is the festival location
             const infowindow = new google.maps.InfoWindow({
                 content: '<div><strong>@Model.festival?.FestivalName</strong></div>'
             });
@@ -209,7 +196,6 @@
             });
         }
 
-        // Keep your existing functions
         function updateMarkerPosition(marker, position, latId, lngId, addressId) {
             marker.setPosition(position);
             document.getElementById(latId).value = position.lat();
@@ -225,7 +211,6 @@
                 if (status === "OK" && results[0]) {
                     document.getElementById(inputId).value = results[0].formatted_address;
                     
-                    // Only parse for start address
                     if (inputId === 'startAddress') {
                         parseAddressComponents(results[0], 'start');
                     }
@@ -240,14 +225,11 @@
             let location = null;
             let formattedAddress = '';
             
-            // Check if we're getting a full Place object or just address components
             if (placeOrComponents.address_components) {
-                // It's a full Place object
                 addressComponents = placeOrComponents.address_components;
                 location = placeOrComponents.geometry?.location;
                 formattedAddress = placeOrComponents.formatted_address;
             } else {
-                // It's just the address components array
                 addressComponents = placeOrComponents;
             }
             
@@ -257,7 +239,6 @@
             let country = '';
             let postalCode = '';
             
-            // Extract address components
             for (const component of addressComponents) {
                 const types = component.types;
                 
@@ -286,19 +267,16 @@
                 }
             }
             
-            // If street is empty, use formatted_address as fallback
             if (!street && formattedAddress) {
                 street = formattedAddress.split(',')[0];
             }
             
-            // Set values in form fields - only for start address
             document.getElementById(`${addressPrefix.toLowerCase()}Street`).value = street || 'Unknown Street';
             document.getElementById(`${addressPrefix.toLowerCase()}City`).value = city || 'Unknown City';
             document.getElementById(`${addressPrefix.toLowerCase()}State`).value = state || 'Unknown State';
             document.getElementById(`${addressPrefix.toLowerCase()}Country`).value = country || 'Netherlands';
             document.getElementById(`${addressPrefix.toLowerCase()}Postal`).value = postalCode || '0000';
             
-            // Also set the lat/lng values
             if (location) {
                 document.getElementById(`${addressPrefix.toLowerCase()}Lat`).value = location.lat();
                 document.getElementById(`${addressPrefix.toLowerCase()}Lng`).value = location.lng();
@@ -321,14 +299,12 @@
                     directionsRenderer.setDirections(response);
                     routeInfo.style.display = 'block';
 
-                    // Display route information
                     const route = response.routes[0].legs[0];
                     document.getElementById('distance').innerHTML =
                         `<strong>Distance:</strong> ${route.distance.text}`;
                     document.getElementById('duration').innerHTML =
                         `<strong>Duration:</strong> ${route.duration.text}`;
 
-                    // Adjust viewport to show the entire route
                     const bounds = new google.maps.LatLngBounds();
                     bounds.extend(startMarker.getPosition());
                     bounds.extend(endMarker.getPosition());
