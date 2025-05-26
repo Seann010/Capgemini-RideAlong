@@ -2,19 +2,16 @@
 @{
     ViewData["Title"] = "Login";
 }
-
 <div class="login-container">
     <div class="login-card">
         <div class="login-content">
             <h3>Welcome back to <a href="#" class="brand-link">RideAlong</a> !!!</h3>
             <h1>Log In</h1>
-
             <form method="post" onsubmit="event.preventDefault(); login();">
                 <div class="form-group">
                     <label for="Email">Email</label>
                     <input id="Email" name="Input.Email" class="form-control" aria-required="true" placeholder="Email" />
                 </div>
-
                 <div class="form-group">
                     <label for="Password">Password</label>
                     <div class="password-container">
@@ -22,36 +19,17 @@
                         <a href="#" class="forgot-password">Forgot Password?</a>
                     </div>
                 </div>
-
                 <div class="form-group">
                     <button id="login-submit" type="submit" class="login-button">
                         LOGIN <span class="arrow-icon">→</span>
                     </button>
                 </div>
-
-                <div class="separator">
-                    <span>or continue with</span>
-                </div>
-
-                <div class="social-login">
-                    <button type="button" class="social-button google">
-                        <div class="social-icon">G</div>
-                    </button>
-                    <button type="button" class="social-button github">
-                        <div class="social-icon">G</div>
-                    </button>
-                    <button type="button" class="social-button facebook">
-                        <div class="social-icon">f</div>
-                    </button>
-                </div>
-
                 <div class="signup-prompt">
-                    Don't have an account yet? <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Signup">Sign up now</a>
+                    Don't have an account yet? <a class="signup-link" asp-area="" asp-controller="Home" asp-action="Signup">Sign up</a>
                 </div>
             </form>
         </div>
     </div>
-
     <div class="background-image"></div>
 </div>
 @section Scripts {
@@ -59,40 +37,48 @@
         async function login() {
             const email = document.getElementById('Email').value;
             const password = document.getElementById('Password').value;
-
             const LoginView = {
                 Email: email,
                 Password: password
             };
 
-            const response = await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(LoginView)
-            });
-
-            if (response.ok) {
-                const result = await response.json();
-                localStorage.setItem('authToken', result.token);
-                localStorage.setItem('username', result.username);
-
-               await fetch('/Profile/SaveLocalStorageData', {
+            try {
+                const response = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json'
-            },
-                body: JSON.stringify({ data: result.username })
-            });
+                    },
+                    body: JSON.stringify(LoginView)
+                });
 
-                window.location.href = '/';
-            } else {
-                alert('Login failed. Please check your credentials and try again.');
+                if (response.ok) {
+                    const result = await response.json();
+
+                    localStorage.setItem('authToken', result.token);
+                    localStorage.setItem('username', result.username);
+
+                    if (result.profilePicture) {
+                        localStorage.setItem('profilePicture', result.profilePicture);
+                    }
+
+                    await fetch('/Profile/SaveLocalStorageData', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ data: result.username })
+                    });
+
+                    window.location.href = '/';
+                } else {
+                    const errorText = await response.text();
+                    console.error('Login failed:', errorText);
+                    alert('Login failed. Please check your credentials and try again.');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                alert('An error occurred during login. Please try again.');
             }
         }
-
-
-
     </script>
 }

@@ -43,6 +43,7 @@ builder.Services.AddScoped<RideService>();
 builder.Services.AddScoped<JWTService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<AddressService>();
+builder.Services.AddScoped<FileService>();
 
 //builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
 //    .AddCookie(options =>

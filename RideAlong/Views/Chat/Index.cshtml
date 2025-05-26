@@ -218,7 +218,14 @@
                 <div class="user-card" data-username="@user.Username.ToLower()" data-email="@(user.Email?.ToLower() ?? "")">
                     <div class="user-header">
                         <div class="user-avatar">
-                            @user.Username.Substring(0, 1).ToUpper()
+                            @if (!string.IsNullOrEmpty(user.ProfilePicture))
+                            {
+                                <img src="@user.ProfilePicture" alt="Profile picture of @user.Username" style="width:100%; height:100%; border-radius:50%;" />
+                            }
+                            else
+                            {
+                                @user.Username.Substring(0, 1).ToUpper()
+                            }
                         </div>
                         <div class="user-details">
                             <h4>@user.Username</h4>

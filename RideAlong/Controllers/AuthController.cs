@@ -33,27 +33,27 @@ namespace RideAlong.Controllers
                 return BadRequest("User data is required.");
             }
 
-                user.PasswordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
+            user.PasswordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
                 password: user.PasswordHash,
                 salt: Encoding.UTF8.GetBytes("random_salt"),
                 prf: KeyDerivationPrf.HMACSHA256,
                 iterationCount: 10000,
                 numBytesRequested: 32));
-
             user.CreatedAt = DateTime.UtcNow;
 
             if (await _userService.UsernameExistsAsync(user.Username))
             {
                 return Conflict("Username already exists.");
             }
+
             if (await _userService.EmailExistsAsync(user.Email))
             {
                 return Conflict("Email already exists.");
             }
+
             await _userService.CreateUserAsync(user);
             return CreatedAtAction(nameof(Register), new { id = user.Id }, user);
         }
-
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginViewModel credentials)
@@ -62,8 +62,8 @@ namespace RideAlong.Controllers
             {
                 return BadRequest("Wrong Credentials!");
             }
-            var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
 
+            var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
             if (existingUser == null || existingUser.PasswordHash != Convert.ToBase64String(KeyDerivation.Pbkdf2(
                password: credentials.Password,
                salt: Encoding.UTF8.GetBytes("random_salt"),
@@ -72,17 +72,27 @@ namespace RideAlong.Controllers
                numBytesRequested: 32)))
             {
                 return Unauthorized("Invalid username or password.");
-            } 
+            }
+
             if (existingUser.Role == null)
             {
                 return BadRequest("User role is required.");
             }
 
             var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Role);
-            return Ok(new { token, username = existingUser.Username });
+
+            // Include profile picture in the response
+            var profilePicture = existingUser.ProfilePicture ?? "/image/default-profile.png"; // fallback to default image
+
+            return Ok(new
+            {
+                token,
+                username = existingUser.Username,
+                profilePicture = profilePicture
+            });
         }
+
         //[HttpPost("logout")]
         //public async Task<IActionResult> Logout() => Ok("Logged out successfully.");
-
     }
 }

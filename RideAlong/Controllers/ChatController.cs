@@ -44,11 +44,13 @@ namespace RideAlong.Controllers
             if (currentUser == null)
             {
                 TempData["Error"] = "Please log in to access chat.";
-                return RedirectToAction("Login", "Account"); 
+                return RedirectToAction("Login", "Account");
             }
 
             int userId = currentUser.Id;
             var contacts = await _messagingService.GetContactsAsync(userId);
+
+            var allUsers = await _userService.GetAllUsersAsync();
 
             List<Message> messages = new();
             if (contactId.HasValue && contactId.Value != 0)
@@ -59,10 +61,11 @@ namespace RideAlong.Controllers
 
             ViewBag.UserId = userId;
             ViewBag.Contacts = contacts;
-            ViewBag.CurrentUsername = currentUser.Username;
+            ViewBag.AllUsers = allUsers;
 
             return View(messages);
         }
+
 
         [HttpPost]
         public async Task<IActionResult> Send(int receiverId, string content)
