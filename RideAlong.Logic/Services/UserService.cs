@@ -26,7 +26,7 @@ namespace RideAlong.Logic.Services
         {
             return await _userRepository.GetByIdAsync(id);
         }
-
+         
         public async Task<User> GetUserByUsernameAsync(string username)
         {
             return await _userRepository.GetByUsernameAsync(username);

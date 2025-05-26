@@ -11,6 +11,7 @@
     margin: 0;
     padding: 0;
     box-sizing: border-box;
+
 }
 
 .login-container {
@@ -18,6 +19,7 @@
     height: 100vh;
     width: 100%;
     overflow: hidden;
+
     
 }
 
@@ -134,77 +136,6 @@ label {
     margin-left: 0.5rem;
 }
 
-.separator {
-    display: flex;
-    align-items: center;
-    text-align: center;
-    color: #777;
-    font-size: 0.8rem;
-    margin: 1.5rem 0;
-}
-
-    .separator::before,
-    .separator::after {
-        content: '';
-        flex: 1;
-        border-bottom: 1px solid var(--medium-gray);
-    }
-
-    .separator span {
-        padding: 0 10px;
-    }
-
-.social-login {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-}
-
-.social-button {
-    flex: 1;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 3rem;
-    background-color: var(--white);
-    border: 1px solid var(--medium-gray);
-    border-radius: var(--border-radius);
-    cursor: pointer;
-    transition: background-color 0.3s;
-}
-
-    .social-button:hover {
-        background-color: var(--light-gray);
-    }
-
-.social-icon {
-    height: 24px;
-    width: 24px;
-    background-color: #ddd;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: bold;
-    font-size: 14px;
-}
-
-.google .social-icon {
-    background-color: #fff;
-    color: #4285F4;
-}
-
-.github .social-icon {
-    background-color: #333;
-    color: #fff;
-}
-
-.facebook .social-icon {
-    background-color: #1877F2;
-    color: #fff;
-}
-
 .signup-prompt {
     text-align: center;
     color: var(--text-color);
@@ -212,7 +143,7 @@ label {
 }
 
 .signup-link {
-    color: var(--primary-color);
+    color: #3c8ca8;
     text-decoration: none;
     font-weight: 600;
 }

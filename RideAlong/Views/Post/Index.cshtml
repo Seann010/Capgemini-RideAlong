@@ -43,9 +43,19 @@
         {
             <div class="post" data-post-id="@post.Id">
                 <div class="post-header">
-                    <div class="user-avatar">
-                        <img src="@post.UserAvatar" alt="@post.UserName">
-                    </div>
+                        <div class="user-avatar">
+                            @if (!string.IsNullOrEmpty(post.UserAvatar))
+                            {
+                                <img src="@post.UserAvatar" alt="@post.UserName">
+                            }
+                            else
+                            {
+                                <div class="avatar-initial">
+                                    @post.UserName?.Substring(0, 1).ToUpper()
+                                </div>
+                            }
+                        </div>
+
                     <div class="user-info">
                         <div class="user-name">@post.UserName</div>
                             <div class="user-handle">@post.FestivalName | @post.CreatedAt.ToString("g")</div>
@@ -92,9 +102,18 @@
                     {
                         <div class="comment" data-comment-id="@comment.Id">
                             <div class="comment-header">
-                                <div class="user-avatar">
-                                    <img src="@comment.UserAvatar" alt="@comment.UserName">
-                                </div>
+                                    <div class="user-avatar">
+                                        @if (!string.IsNullOrEmpty(post.UserAvatar))
+                                        {
+                                            <img src="@post.UserAvatar" alt="@post.UserName">
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-initial">
+                                                @post.UserName?.Substring(0, 1).ToUpper()
+                                            </div>
+                                        }
+                                    </div>
                                 <div class="user-info">
                                     <div class="user-name">@comment.UserName</div>
                                     <div class="user-handle">@comment.Description</div>

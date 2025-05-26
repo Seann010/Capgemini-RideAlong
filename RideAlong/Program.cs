@@ -40,6 +40,7 @@ builder.Services.AddScoped<RideService>();
 builder.Services.AddScoped<JWTService>();
 builder.Services.AddScoped<PostService>();
 builder.Services.AddScoped<AddressService>();
+builder.Services.AddScoped<FileService>();
 
 var jwtSettings = builder.Configuration.GetSection("JwtSettings");
 var secretKey = jwtSettings["SecretKey"];
@@ -92,7 +93,8 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 
 app.UseRouting();
-app.UseAuthentication();
+
+app.UseAuthentication(); 
 app.UseAuthorization();
 
 app.MapControllerRoute(
