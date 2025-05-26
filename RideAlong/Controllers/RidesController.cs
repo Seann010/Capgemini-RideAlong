@@ -1,13 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RideAlong.Data;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
 using RideAlong.Models;
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
-using System.Collections.Generic; // Add this for List<>
 
 namespace RideAlong.Controllers
 {
@@ -44,25 +41,22 @@ namespace RideAlong.Controllers
 
             int currentUserId = 1; // Replace with actual user ID
             
-            // Get ride creator details
             var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
             ViewBag.CreatorName = creator?.Username ?? "Unknown User";
             
-            // Get location information
             var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
 
             ViewBag.StartLocationName = startLocation != null ? 
                 $"{startLocation.city}, {startLocation.state}" : 
-                $"Location {ride.start_location_id}";
+                "Location unavailable";
             ViewBag.EndLocationName = endLocation != null ? 
                 $"{endLocation.city}, {endLocation.state}" : 
-                $"Location {ride.end_location_id}";
+                "Location unavailable";
 
             // Get all bookings for this ride
             var bookings = await _rideRepository.GetBookingsForRideAsync(id);
             
-            // Transform bookings into view models
             var bookingViewModels = new List<BookingViewModel>();
             foreach (var booking in bookings)
             {
@@ -120,17 +114,10 @@ namespace RideAlong.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RideCreateViewModel model)
         {
-            // Log form data for debugging
-            foreach (var key in Request.Form.Keys)
-            {
-                Console.WriteLine($"Form field: {key} = {Request.Form[key]}");
-            }
-
             try
             {
                 int? festivalId = model.Ride.FestivalId;
                 
-                // Remove validation for EndAddress since we'll handle it server-side
                 ModelState.Remove("EndAddress");
                 ModelState.Remove("EndAddress.street");
                 ModelState.Remove("EndAddress.city");
@@ -143,22 +130,10 @@ namespace RideAlong.Controllers
                 
                 if (!ModelState.IsValid)
                 {
-                    // Log validation errors
-                    foreach (var key in ModelState.Keys)
-                    {
-                        var state = ModelState[key];
-                        if (state.Errors.Count > 0)
-                        {
-                            Console.WriteLine($"Validation error for {key}: {string.Join(", ", state.Errors.Select(e => e.ErrorMessage))}");
-                        }
-                    }
-                    
-                    // If invalid, reload the festival data for the view
                     model.festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
                     return View(model);
                 }
                 
-                // Get the festival and its address
                 var festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
                 if (festival == null)
                 {
@@ -166,18 +141,12 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
                 
-                // Get festival address to use as end address
-                var festivalAddress = await _addressRepository.GetByIdAsync(festival.AddressId);
-                
-                // Set the user ID (replace with actual authentication in production)
                 model.Ride.user_id = 1;
                 
-                // Add the ride - pass festival directly instead of EndAddress
                 var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
                 
                 if (rideId > 0)
                 {
-                    // Success! Redirect to details page
                     return RedirectToAction("Details", new { id = rideId });
                 }
                 else
@@ -190,8 +159,6 @@ namespace RideAlong.Controllers
             catch (Exception ex)
             {
                 ModelState.AddModelError("", $"An error occurred: {ex.Message}");
-                
-                // Reload festival data
                 model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
                 return View(model);
             }
@@ -202,6 +169,11 @@ namespace RideAlong.Controllers
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
+                
+            if (ride.start_location_id.HasValue)
+            {
+                ViewBag.StartLocation = await _addressRepository.GetByIdAsync(ride.start_location_id.Value);
+            }
 
             var startAddress = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endAddress = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
@@ -285,34 +257,20 @@ namespace RideAlong.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        [HttpGet]
-        [ActionName("GetRidesByFestivalId")]
-        public async Task<IActionResult> GetRidesByFestivalId(int festivalId)
-        {
-            var rides = await _rideRepository.GetRidesByFestivalIdAsync(festivalId);
-            if (rides == null || !rides.Any())
-                return NotFound();
-
-            return PartialView("_RideList", rides);
-        }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookRide(int rideId, string returnUrl)
         {
             try
             {
-                // Get current user ID
-                int currentUserId = 1; // Replace with actual user ID from your authentication system
+                int currentUserId = 1; // Replace with actual user ID
                 
-                // Check if the user has already booked this ride
                 if (await _rideRepository.IsUserBookedOnRideAsync(rideId, currentUserId))
                 {
                     TempData["ErrorMessage"] = "You have already booked this ride.";
                     return RedirectToAction(nameof(Details), new { id = rideId });
                 }
                 
-                // Check if ride has available seats
                 var ride = await _rideRepository.GetByIdAsync(rideId);
                 int bookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(rideId);
                 
@@ -327,7 +285,6 @@ namespace RideAlong.Controllers
                     return RedirectToAction(nameof(Details), new { id = rideId });
                 }
                 
-                // Add booking
                 await _rideRepository.BookRideForUserAsync(rideId, currentUserId);
                 
                 TempData["SuccessMessage"] = "Ride booked successfully!";
@@ -349,20 +306,20 @@ namespace RideAlong.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateBookingStatus(int bookingId, string status, string returnUrl)
-        {            
+        {
+            await _rideRepository.UpdateBookingStatusAsync(bookingId, status);
+            
             if (!string.IsNullOrEmpty(returnUrl))
             {
                 return Redirect(returnUrl);
             }
             
-            // Get the ride ID from the booking to redirect back to the details page
             var booking = await _rideRepository.GetBookingByIdAsync(bookingId);
             if (booking?.RideId != null)
             {
                 return RedirectToAction(nameof(Details), new { id = booking.RideId });
             }
             
-            // Fallback to the rides list
             return RedirectToAction(nameof(Index));
         }
     }

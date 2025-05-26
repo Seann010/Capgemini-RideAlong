@@ -1,7 +1,6 @@
 ﻿using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using RideAlong.Data;
 using System;
 using System.Collections.Generic;
@@ -14,7 +13,6 @@ namespace RideAlong.Data.Repositories
     {
         private readonly ApplicationDbContext _context;
         private readonly IAddressRepository _addressRepository;
-
 
         public RideRepository(ApplicationDbContext context, 
                              IAddressRepository addressRepository)
@@ -46,21 +44,42 @@ namespace RideAlong.Data.Repositories
                 .AnyAsync(r => r.user_id == userId && r.id == rideId);
         }
 
-        private void LogSQL(string sql)
-        {
-            Console.WriteLine($"EXECUTING SQL: {sql}");
-        }
-
         public async Task<int> AddAsync(Ride ride, Address startAddress, FestivalModel festival)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
             
             try
             {
-                // Add or get the start address
-                var existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a => 
-                    a.latitude == startAddress.latitude && 
-                    a.longitude == startAddress.longitude);
+                if (string.IsNullOrEmpty(startAddress.street) ||
+                    string.IsNullOrEmpty(startAddress.city) ||
+                    string.IsNullOrEmpty(startAddress.state) ||
+                    string.IsNullOrEmpty(startAddress.country) ||
+                    string.IsNullOrEmpty(startAddress.postal_code))
+                {
+                    return 0;
+                }
+                
+                bool hasCoordinates = !string.IsNullOrEmpty(startAddress.latitude) && 
+                                      !string.IsNullOrEmpty(startAddress.longitude);
+                
+                Address existingStartAddress = null;
+                
+                if (hasCoordinates)
+                {
+                    existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a => 
+                        a.latitude == startAddress.latitude && 
+                        a.longitude == startAddress.longitude);
+                }
+                
+                if (existingStartAddress == null)
+                {
+                    existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a =>
+                        a.street == startAddress.street &&
+                        a.city == startAddress.city &&
+                        a.state == startAddress.state &&
+                        a.country == startAddress.country &&
+                        a.postal_code == startAddress.postal_code);
+                }
                     
                 if (existingStartAddress == null)
                 {
@@ -73,27 +92,23 @@ namespace RideAlong.Data.Repositories
                     ride.start_location_id = existingStartAddress.id;
                 }
                 
-                // Get the festival address and use it as end address
                 var festivalAddress = await _context.Addresses.FindAsync(festival.AddressId);
                 if (festivalAddress != null)
                 {
                     ride.end_location_id = festivalAddress.id;
                 }
                 
-                // Set the festival ID
                 ride.FestivalId = festival.FestivalId;
                 
-                // Add the ride
                 _context.Rides.Add(ride);
                 await _context.SaveChangesAsync();
                 
                 await transaction.CommitAsync();
                 return ride.id;
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 await transaction.RollbackAsync();
-                Console.WriteLine($"Error adding ride: {ex.Message}");
                 return 0;
             }
         }
@@ -130,17 +145,10 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Rides.AnyAsync(r => r.id == id);
         }
+        
         public async Task<Address> GetAddressDetailsAsync(int addressId)
         {
-            // Meghívjuk az AddressService-en keresztül a GetByIdAsync metódust
-            var address = await _addressRepository.GetByIdAsync(addressId);
-
-            if (address == null)
-            {
-                Console.WriteLine($"Address with ID {addressId} not found.");
-            }
-
-            return address;
+            return await _addressRepository.GetByIdAsync(addressId);
         }
 
         public async Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId)

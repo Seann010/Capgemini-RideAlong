@@ -2,6 +2,8 @@
 @{
     var festivalId = ViewBag.FestivalId ?? 0;
     var festivalName = ViewBag.FestivalName ?? "Festival";
+    var startLocations = ViewBag.StartLocations as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var rideCreators = ViewBag.RideCreators as Dictionary<int, string> ?? new Dictionary<int, string>();
 }
 
 <link rel="stylesheet" href="~/css/RideList.css" asp-append-version="true">
@@ -21,7 +23,7 @@
                     <thead>
                         <tr>
                             <th>From</th>
-                            <th>To</th>
+                            <th>Driver</th>
                             <th>Departure</th>
                             <th>Available Seats</th>
                             <th>Notes</th>
@@ -32,8 +34,40 @@
                     @foreach (var ride in Model)
                     {
                         <tr>
-                            <td>@ride.start_location_id</td>
-                            <td>@ride.end_location_id</td>
+                            <td>
+                                @if (ride.start_location_id.HasValue)
+                                {
+                                    if (startLocations.TryGetValue(ride.id, out var locationName))
+                                    {
+                                        <span>@locationName</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Location unavailable</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No location set</span>
+                                }
+                            </td>
+                            <td>
+                                @if (ride.user_id.HasValue)
+                                {
+                                    if (rideCreators.TryGetValue(ride.user_id.Value, out var username))
+                                    {
+                                        <span>@username</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Unknown driver</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No driver set</span>
+                                }
+                            </td>
                             <td>@ride.departure_time.ToString("MMM dd, yyyy - h:mm tt")</td>
                             <td>@ride.available_seats</td>
                             <td>@(string.IsNullOrEmpty(ride.notes) ? "No notes" : ride.notes)</td>

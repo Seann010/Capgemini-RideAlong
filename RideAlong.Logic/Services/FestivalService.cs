@@ -8,10 +8,14 @@ namespace RideAlong.Logic.Services
     public class FestivalService
     {
         private readonly IFestivalRepository _festivalRepository;
+        private readonly IAddressRepository _addressRepository;
+        private readonly IUserRepository _userRepository;
 
-        public FestivalService(IFestivalRepository festivalRepository)
+        public FestivalService(IFestivalRepository festivalRepository, IAddressRepository addressRepository, IUserRepository userRepository)
         {
             _festivalRepository = festivalRepository;
+            _addressRepository = addressRepository;
+            _userRepository = userRepository;
         }
 
         public async Task<List<FestivalModel>> GetAllAsync()
