@@ -38,7 +38,7 @@ namespace RideAlong.Controllers
             if (currentUser == null)
             {
 
-                var username = User.Identity?.Name;
+                var username = User.Identity?.Name; 
                 if (!string.IsNullOrEmpty(username))
                 {
                     currentUser = await _userService.GetUserByUsernameAsync(username);

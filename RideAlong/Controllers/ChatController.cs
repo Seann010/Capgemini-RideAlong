@@ -6,7 +6,11 @@ using System.Security.Claims;
 
 namespace RideAlong.Controllers
 {
-    public class ChatController : Controller
+    private readonly MessagingService _messagingService;
+    private readonly UserService _userService;
+    private User _currentUser;
+
+    public ChatController(MessagingService messagingService, UserService userService)
     {
         private readonly MessagingService _messagingService;
         private readonly UserService _userService;

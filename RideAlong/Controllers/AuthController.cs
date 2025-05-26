@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -64,6 +63,8 @@ namespace RideAlong.Controllers
                 return BadRequest("Wrong Credentials!");
             }
 
+            var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
+
 
             var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
             if (existingUser == null || existingUser.PasswordHash != Convert.ToBase64String(KeyDerivation.Pbkdf2(
@@ -81,7 +82,7 @@ namespace RideAlong.Controllers
                 return BadRequest("User role is required.");
             }
 
-            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email, existingUser.Role);
+            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email,existingUser.Role);
 
             Response.Cookies.Append("jwt", token, new CookieOptions
             {
@@ -99,12 +100,12 @@ namespace RideAlong.Controllers
 
             return Ok(new { username = existingUser.Username });
         }
-
+        
         [HttpPost]
-        public IActionResult Logout()
+        public async Task<IActionResult> Logout()
         {
             Response.Cookies.Delete("jwt");
-            return RedirectToAction("Login");
+            return RedirectToAction("Index", "Home");
         }
 
     }

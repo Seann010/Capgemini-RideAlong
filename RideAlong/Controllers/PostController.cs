@@ -55,7 +55,7 @@ namespace RideAlong.Controllers
 
             var viewModels = posts.Select(p => new PostViewModel
             {
-
+                
 
                 Id = p.Id,
                 UserId = p.Id,
@@ -247,7 +247,7 @@ namespace RideAlong.Controllers
 
                 int userIdDefault = _currentUser.Id;
                 if (post == null) return NotFound();
-
+               
                 var newComment = new Post
                 {
                     UserId = userIdDefault,
