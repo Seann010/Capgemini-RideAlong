@@ -1,9 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-<<<<<<< HEAD
-using RideAlong.Models;
-using RideAlong.Logic.Services;
-=======
->>>>>>> Dimitar
 using RideAlong.Logic.Models;
 using RideAlong.Logic.Services;
 using RideAlong.Models;
@@ -73,14 +68,9 @@ namespace RideAlong.Controllers
                 return NotFound();
             }
 
-<<<<<<< HEAD
-            // Fetch festival pictures from your new table
             var festivalPictures = await _festivalService.GetPictutesByFestivalIdAsync(id);
 
-            var festivals = new FestivalAddressViewModel
-=======
-            var festivalViewModel = new FestivalViewModel
->>>>>>> Dimitar
+            var festivals = new FestivalAddressViewModel()
             {
                 Festival = new FestivalViewModel
                 {
@@ -108,12 +98,8 @@ namespace RideAlong.Controllers
                     PictureUrl = p.picture
                 }).ToList() ?? new List<FestivalPictureViewModel>()
             };
-
-<<<<<<< HEAD
             return View(festivals);
-=======
-            return View(festivalViewModel);
->>>>>>> Dimitar
+
         }
 
         [HttpGet]
@@ -123,28 +109,28 @@ namespace RideAlong.Controllers
             var festival = await _festivalService.GetByIdAsync(festivalId);
             if (festival == null)
                 return NotFound("Festival not found");
-            
+
             ViewBag.FestivalId = festivalId;
             ViewBag.FestivalName = festival.FestivalName;
-            
+
             var rides = await _rideService.GetRidesByFestivalIdAsync(festivalId);
-            
+
             Dictionary<int, string> startLocations = new Dictionary<int, string>();
             Dictionary<int, string> creatorNames = new Dictionary<int, string>();
-            
+
             foreach (var ride in rides)
             {
                 if (ride.start_location_id.HasValue)
                 {
                     var address = await _festivalService.GetAddressByIdAsync(ride.start_location_id.Value);
-                    startLocations[ride.id] = address != null ? 
+                    startLocations[ride.id] = address != null ?
                         $"{address.city}, {address.state}" : "Location unavailable";
                 }
                 else
                 {
                     startLocations[ride.id] = "No location set";
                 }
-                
+
                 if (ride.user_id.HasValue)
                 {
                     var user = await _festivalService.GetUserByIdAsync(ride.user_id.Value);
@@ -155,15 +141,16 @@ namespace RideAlong.Controllers
                     creatorNames[0] = "No driver";
                 }
             }
-            
+
             ViewBag.StartLocations = startLocations;
             ViewBag.RideCreators = creatorNames;
-            
+
             if (rides == null || !rides.Any())
                 return View("~/Views/Rides/List.cshtml", new List<RideAlong.Logic.Models.Ride>());
 
             return View("~/Views/Rides/List.cshtml", rides);
         }
-        
+
+
     }
 }

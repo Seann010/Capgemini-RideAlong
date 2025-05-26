@@ -14,5 +14,6 @@ namespace RideAlong.Models
         public string Description { get; set; }
         public string Picture { get; set; }
         public AdressesViewModel Address { get; set; }   
+        //public FestivalPictureViewModel FestivalPicture { get; set; }
     }
 }
