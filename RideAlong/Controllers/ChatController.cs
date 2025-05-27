@@ -99,7 +99,7 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> StartChat(int userId)
         {
             if (_currentUser == null)
-                return Unauthorized();
+                { return Unauthorized(); }
 
             var targetUser = await _userService.GetUserByIdAsync(userId);
             if (targetUser == null)

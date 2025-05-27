@@ -8,32 +8,19 @@
 }
 
 <div class="chat-parent-container">
-    <div style="display: flex; justify-content: left; align-items: center; margin-bottom: 20px; gap: 20px">
-        <h2 class="text-dark mb-0">Chat</h2>
-        <a href="@Url.Action("Index")" class="btn btn-primary">
-            ← Find new contacts
-        </a>
-    </div>
-
-    <!-- Display error messages -->
-    @if (TempData["Error"] != null)
-    {
-        <div class="alert alert-danger">
-            @TempData["Error"]
-        </div>
-    }
-
-    @if (TempData["Success"] != null)
-    {
-        <div class="alert alert-success">
-            @TempData["Success"]
-        </div>
-    }
-
     <div class="chat-container">
         <!-- Contacts Sidebar -->
         <div class="contacts-sidebar">
             <h5>Contacts</h5>
+            @if (User.IsInRole("admin"))
+            {
+                <div style="display: flex; justify-content: left; align-items: center; margin-bottom: 20px; gap: 20px">
+                    <h2 class="text-dark mb-0">Chat</h2>
+                    <a href="@Url.Action("Index")" class="btn btn-primary">
+                        ← Find new contacts
+                    </a>
+                </div>
+            }
             <ul class="list-unstyled">
                 @if (contacts != null && contacts.Any())
                 {
@@ -89,10 +76,6 @@
                         {
                             <div class="@(msg.SenderId == userId ? "message-sent" : "message-received")">
                                 <div class="message-bubble">
-                                    @if (msg.SenderId != userId)
-                                    {
-                                        <div class="message-sender">User @msg.SenderId</div>
-                                    }
                                     <div class="message-content">@msg.Content</div>
                                     <div class="message-time">@(msg.SentAt?.ToString("MMM dd, HH:mm") ?? "Unknown time")</div>
                                 </div>

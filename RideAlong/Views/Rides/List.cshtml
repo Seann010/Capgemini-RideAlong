@@ -4,6 +4,8 @@
     var festivalName = ViewBag.FestivalName ?? "Festival";
     var startLocations = ViewBag.StartLocations as Dictionary<int, string> ?? new Dictionary<int, string>();
     var rideCreators = ViewBag.RideCreators as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var existingContactIds = ViewBag.ExistingContactIds as List<int> ?? new List<int>();
+
 }
 
 <link rel="stylesheet" href="~/css/RideList.css" asp-append-version="true">
@@ -72,8 +74,27 @@
                             <td>@ride.available_seats</td>
                             <td>@(string.IsNullOrEmpty(ride.notes) ? "No notes" : ride.notes)</td>
                             <td>
-                                <a asp-controller="Rides" asp-action="Details" asp-route-id="@ride.id" class="btn-details">Details</a>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <a asp-controller="Rides" asp-action="Details" asp-route-id="@ride.id" class="btn-details">Details</a>
+
+                                    @if (ride.user_id.HasValue)
+                                    {
+                                        if (existingContactIds.Contains(ride.user_id.Value))
+                                        {
+                                            <a href="@Url.Action("Chat", "Chat", new { contactId = ride.user_id })" class="btn-details">Chat</a>
+                                        }
+                                        else
+                                        {
+                                            <form method="post" asp-controller="Chat" asp-action="StartChat" style="margin: 0;">
+                                                <input type="hidden" name="userId" value="@ride.user_id" />
+                                                <button type="submit" class="btn-details">Chat</button>
+                                            </form>
+                                        }
+                                    }
+                                </div>
                             </td>
+
+
                         </tr>
                     }
                     </tbody>
