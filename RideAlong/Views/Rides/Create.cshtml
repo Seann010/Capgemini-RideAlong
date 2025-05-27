@@ -12,6 +12,7 @@
     <div class="form-group">
         <label for="startAddress">Your Starting Location</label>
         <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
+        <span id="startAddressValidation" class="text-danger"></span>
     </div>
 
     <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
@@ -131,21 +132,20 @@
                 autocompleteStart.addListener('place_changed', function () {
                     const place = autocompleteStart.getPlace();
                     if (!place.geometry || !place.geometry.location) {
-                        alert("No valid location found for start address");
+                        document.getElementById('startAddressValidation').innerText = "No valid location found for start address.";
                         console.error("Invalid start place:", place);
                         return;
                     }
                     setStartLocation(place.geometry.location, place);
                     calculateRoute();
+                    // Clear error on place selection
+                    document.getElementById('startAddressValidation').innerText = '';
                 });
-
-                // No map click listener to move markers anymore (disable marker changes on map click)
-                // Remove any map click handlers to prevent marker changes by click
 
                 console.log("Map initialized successfully");
             } catch (error) {
                 console.error("Error initializing map:", error);
-                alert("Failed to initialize the map. Please check console for details.");
+                document.getElementById('startAddressValidation').innerText = "Failed to initialize the map. Please try again.";
             }
         }
 
@@ -192,6 +192,7 @@
                     fillAddressFields(results[0].address_components, prefix);
                 } else {
                     console.error("Reverse geocoding failed:", status, results);
+                    document.getElementById('startAddressValidation').innerText = "Unable to validate address. Please try again.";
                 }
             });
         }
@@ -268,7 +269,7 @@
                 } else {
                     routeInfo.style.display = 'none';
                     console.error("Directions request failed:", status, response);
-                    alert("Could not calculate route. Error: " + status);
+                    document.getElementById('startAddressValidation').innerText = "Could not calculate route. Please check your address.";
                 }
             });
         }
@@ -286,16 +287,44 @@
         document.querySelector('form').addEventListener('submit', function (e) {
             const startLat = document.getElementById('startLat').value;
             const startLng = document.getElementById('startLng').value;
+            const startCity = document.getElementById('startCity').value;
+            const startStreet = document.getElementById('startStreet').value;
             const endLat = document.getElementById('endLat').value;
             const endLng = document.getElementById('endLng').value;
+            const validationSpan = document.getElementById('startAddressValidation');
 
+            // Check if latitude and longitude for start address are present
             if (!startLat || !startLng) {
                 e.preventDefault();
-                alert("Please enter a valid start location before submitting.");
+                validationSpan.innerText = "Please enter a valid start location.";
                 return false;
             }
+
+            // Check if required address components (city, street, house number) are present
+            if (!startCity || !startStreet) {
+                e.preventDefault();
+                validationSpan.innerText = "Please enter a valid start address with at least city, street, and house number.";
+                return false;
+            }
+
+            // Check if street contains a house number (basic check for a number in street field)
+            const hasHouseNumber = /\d/.test(startStreet);
+            if (!hasHouseNumber) {
+                e.preventDefault();
+                validationSpan.innerText = "Please include a house number in the start address.";
+                return false;
+            }
+
+            // Clear validation message if all checks pass
+            validationSpan.innerText = '';
+
             // endLat and endLng are fixed from festival data, assume always present
             return true;
+        });
+
+        // Clear error message when user starts typing in startAddress
+        document.getElementById('startAddress').addEventListener('input', function () {
+            document.getElementById('startAddressValidation').innerText = '';
         });
 
         window.initMap = initMap;
@@ -307,4 +336,3 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-
