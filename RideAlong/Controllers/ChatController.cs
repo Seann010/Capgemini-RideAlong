@@ -1,59 +1,71 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Logging;
 using RideAlong.Logic.Services;
 using RideAlong.Logic.Models;
-using System.Security.Claims;
+using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
-    private readonly MessagingService _messagingService;
-    private readonly UserService _userService;
-    private User _currentUser;
-
-    public ChatController(MessagingService messagingService, UserService userService)
+    [Authorize]
+    public class ChatController : Controller, IAsyncActionFilter
     {
         private readonly MessagingService _messagingService;
         private readonly UserService _userService;
+        private readonly ILogger<ChatController> _logger;
+        private User _currentUser;
 
-        public ChatController(MessagingService messagingService, UserService userService)
+        public ChatController(MessagingService messagingService, UserService userService, ILogger<ChatController> logger)
         {
             _messagingService = messagingService;
             _userService = userService;
+            _logger = logger;
+        }
+
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            var username = context.HttpContext.User.Identity?.Name;
+            if (!string.IsNullOrEmpty(username))
+            {
+                _currentUser = await _userService.GetUserByUsernameAsync(username);
+            }
+
+            await next();
         }
 
         public async Task<IActionResult> Index()
         {
-            var currentUser = await GetCurrentUserAsync();
-            if (currentUser == null)
-            {
-                TempData["Error"] = "Please log in to access chat.";
-                return RedirectToAction("Login", "Account"); 
-            }
-
-            var allUsers = await _userService.GetAllUsersAsync();
-            var availableUsers = allUsers.Where(u => u.Id != currentUser.Id).ToList();
-
-            var existingContacts = await _messagingService.GetContactsAsync(currentUser.Id);
-            var existingContactIds = existingContacts.Select(c => c.ContactUserId).ToList();
-
-            ViewBag.ExistingContactIds = existingContactIds;
-            ViewBag.CurrentUser = currentUser;
-
-            return View("Index", availableUsers); 
-        }
-
-        public async Task<IActionResult> Chat(int? contactId)
-        {
-            var currentUser = await GetCurrentUserAsync();
-            if (currentUser == null)
+            if (_currentUser == null)
             {
                 TempData["Error"] = "Please log in to access chat.";
                 return RedirectToAction("Login", "Account");
             }
 
-            int userId = currentUser.Id;
-            var contacts = await _messagingService.GetContactsAsync(userId);
+            var allUsers = await _userService.GetAllUsersAsync();
+            var availableUsers = allUsers.Where(u => u.Id != _currentUser.Id).ToList();
 
+            var existingContacts = await _messagingService.GetContactsAsync(_currentUser.Id);
+            var existingContactIds = existingContacts.Select(c => c.ContactUserId).ToList();
+
+            ViewBag.ExistingContactIds = existingContactIds;
+            ViewBag.CurrentUser = _currentUser;
+
+            return View("Index", availableUsers);
+        }
+
+        public async Task<IActionResult> Chat(int? contactId)
+        {
+            if (_currentUser == null)
+            {
+                TempData["Error"] = "Please log in to access chat.";
+                return RedirectToAction("Login", "Account");
+            }
+
+            int userId = _currentUser.Id;
+            var contacts = await _messagingService.GetContactsAsync(userId);
             var allUsers = await _userService.GetAllUsersAsync();
 
             List<Message> messages = new();
@@ -70,31 +82,24 @@ namespace RideAlong.Controllers
             return View(messages);
         }
 
-
         [HttpPost]
         public async Task<IActionResult> Send(int receiverId, string content)
         {
             if (string.IsNullOrWhiteSpace(content))
                 return RedirectToAction("Chat", new { contactId = receiverId });
 
-            var currentUser = await GetCurrentUserAsync();
-            if (currentUser == null)
-            {
+            if (_currentUser == null)
                 return Unauthorized();
-            }
 
-            await _messagingService.SendMessageAsync(currentUser.Id, receiverId, content);
+            await _messagingService.SendMessageAsync(_currentUser.Id, receiverId, content);
             return RedirectToAction("Chat", new { contactId = receiverId });
         }
 
         [HttpPost]
         public async Task<IActionResult> StartChat(int userId)
         {
-            var currentUser = await GetCurrentUserAsync();
-            if (currentUser == null)
-            {
+            if (_currentUser == null)
                 return Unauthorized();
-            }
 
             var targetUser = await _userService.GetUserByIdAsync(userId);
             if (targetUser == null)
@@ -103,7 +108,7 @@ namespace RideAlong.Controllers
                 return RedirectToAction("Index");
             }
 
-            if (currentUser.Id == userId)
+            if (_currentUser.Id == userId)
             {
                 TempData["Error"] = "You cannot start a chat with yourself.";
                 return RedirectToAction("Index");
@@ -111,32 +116,16 @@ namespace RideAlong.Controllers
 
             try
             {
-                await _messagingService.CreateContactAsync(currentUser.Id, userId);
+                await _messagingService.CreateContactAsync(_currentUser.Id, userId);
                 TempData["Success"] = $"Chat with {targetUser.Username} is ready!";
                 return RedirectToAction("Chat", new { contactId = userId });
             }
             catch (Exception ex)
             {
-                TempData["Error"] = ex.Message; 
+                _logger.LogError(ex, "Start chat failed");
+                TempData["Error"] = "Failed to start chat. Please try again.";
                 return RedirectToAction("Index");
             }
-        }
-
-        private async Task<User> GetCurrentUserAsync()
-        {
-            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int userId))
-            {
-                return await _userService.GetUserByIdAsync(userId);
-            }
-
-            var username = HttpContext.Request.Cookies["username"];
-            if (!string.IsNullOrEmpty(username))
-            {
-                return await _userService.GetUserByUsernameAsync(username);
-            }
-
-            return null;
         }
     }
 }

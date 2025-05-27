@@ -71,5 +71,15 @@ namespace RideAlong.Logic.Services
         {
             return await _festivalRepository.GetPictutesByFestivalIdAsync(id);
         }
+        public async Task<Address> GetAddressByIdAsync(int id)
+        {
+            return await _addressRepository.GetByIdAsync(id);
+        }
+
+        public async Task<User> GetUserByIdAsync(int id)
+        {
+            return await _userRepository.GetByIdAsync(id);
+        }
+
     }
 }

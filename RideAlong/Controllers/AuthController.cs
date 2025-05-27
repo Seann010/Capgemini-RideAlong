@@ -45,12 +45,10 @@ namespace RideAlong.Controllers
             {
                 return Conflict("Username already exists.");
             }
-
             if (await _userService.EmailExistsAsync(user.Email))
             {
                 return Conflict("Email already exists.");
             }
-
             await _userService.CreateUserAsync(user);
             return CreatedAtAction(nameof(Register), new { id = user.Id }, user);
         }
@@ -65,8 +63,6 @@ namespace RideAlong.Controllers
 
             var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
 
-
-            var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
             if (existingUser == null || existingUser.PasswordHash != Convert.ToBase64String(KeyDerivation.Pbkdf2(
                 password: credentials.Password,
                 salt: Encoding.UTF8.GetBytes("random_salt"),
@@ -82,7 +78,7 @@ namespace RideAlong.Controllers
                 return BadRequest("User role is required.");
             }
 
-            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email,existingUser.Role);
+            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email, existingUser.Role);
 
             Response.Cookies.Append("jwt", token, new CookieOptions
             {
@@ -100,7 +96,7 @@ namespace RideAlong.Controllers
 
             return Ok(new { username = existingUser.Username });
         }
-        
+
         [HttpPost]
         public async Task<IActionResult> Logout()
         {
@@ -110,4 +106,3 @@ namespace RideAlong.Controllers
 
     }
 }
-
