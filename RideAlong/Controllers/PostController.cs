@@ -41,8 +41,6 @@ namespace RideAlong.Controllers
             await next();
         }
 
-
-
         [HttpGet]
         public async Task<IActionResult> Index()
         {

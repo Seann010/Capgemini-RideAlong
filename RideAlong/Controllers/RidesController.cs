@@ -1,30 +1,48 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
 using RideAlong.Models;
+using RideAlong.Logic.Services;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
-    public class RidesController : Controller
+    public class RidesController : Controller, IAsyncActionFilter
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
         private readonly IUserRepository _userRepository;
         private readonly IAddressRepository _addressRepository;
+        private User _currentUser;
+        private readonly UserService   _userService;
 
         public RidesController(
-            IRideRepository rideRepository, 
+            IRideRepository rideRepository,
             IFestivalRepository festivalRepository,
             IUserRepository userRepository,
-            IAddressRepository addressRepository)
+            IAddressRepository addressRepository,
+            UserService userService
+            )
         {
             _rideRepository = rideRepository;
             _festivalRepository = festivalRepository;
             _userRepository = userRepository;
             _addressRepository = addressRepository;
+            _userService = userService;
+        }
+
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            var username = context.HttpContext.User.Identity?.Name;
+            if (!string.IsNullOrEmpty(username))
+            {
+                _currentUser = await _userService.GetUserByUsernameAsync(username);
+            }
+
+            await next();
         }
 
         public async Task<IActionResult> Index()
@@ -39,24 +57,26 @@ namespace RideAlong.Controllers
             if (ride == null)
                 return NotFound();
 
-            int currentUserId = 1; // Replace with actual user ID
-            
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
+
             var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
             ViewBag.CreatorName = creator?.Username ?? "Unknown User";
-            
+
             var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
 
-            ViewBag.StartLocationName = startLocation != null ? 
-                $"{startLocation.city}, {startLocation.state}" : 
+            ViewBag.StartLocationName = startLocation != null ?
+                $"{startLocation.city}, {startLocation.state}" :
                 "Location unavailable";
-            ViewBag.EndLocationName = endLocation != null ? 
-                $"{endLocation.city}, {endLocation.state}" : 
+            ViewBag.EndLocationName = endLocation != null ?
+                $"{endLocation.city}, {endLocation.state}" :
                 "Location unavailable";
 
-            // Get all bookings for this ride
             var bookings = await _rideRepository.GetBookingsForRideAsync(id);
-            
+
             var bookingViewModels = new List<BookingViewModel>();
             foreach (var booking in bookings)
             {
@@ -70,13 +90,13 @@ namespace RideAlong.Controllers
                     BookingDate = booking.BookingDate
                 });
             }
-            
+
             ViewBag.RideBookings = bookingViewModels;
             ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
             ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, currentUserId);
             ViewBag.IsRideCreator = ride.user_id == currentUserId;
             ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
-            
+
             return View(ride);
         }
 
@@ -141,7 +161,10 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
                 
-                model.Ride.user_id = 1;
+                if (_currentUser == null)
+                return Unauthorized();
+
+                model.Ride.user_id = _currentUser.Id;
                 
                 var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
                 
