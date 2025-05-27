@@ -17,6 +17,7 @@ namespace RideAlong.Data
         public DbSet<FestivalModel> Festivals { get; set; }
         public DbSet<Address> Addresses { get; set; }
         public DbSet<RideBooking> RideBookings { get; set; }
+        public DbSet<FestivalPictureModel> FestivalPictures { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

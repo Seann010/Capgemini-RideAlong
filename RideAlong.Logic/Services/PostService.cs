@@ -123,7 +123,7 @@ namespace RideAlong.Logic.Services
                 UserId = userId,
                 FestivalId = festivalId,
                 Description = description,
-                CommentId = postId, 
+                CommentId = postId,
                 CreatedAt = DateTime.UtcNow,
                 Likes = 0
             };

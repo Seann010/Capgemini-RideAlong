@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Cryptography.KeyDerivation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -33,12 +32,12 @@ namespace RideAlong.Controllers
                 return BadRequest("User data is required.");
             }
 
-                user.PasswordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
-                password: user.PasswordHash,
-                salt: Encoding.UTF8.GetBytes("random_salt"),
-                prf: KeyDerivationPrf.HMACSHA256,
-                iterationCount: 10000,
-                numBytesRequested: 32));
+            user.PasswordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
+            password: user.PasswordHash,
+            salt: Encoding.UTF8.GetBytes("random_salt"),
+            prf: KeyDerivationPrf.HMACSHA256,
+            iterationCount: 10000,
+            numBytesRequested: 32));
 
             user.CreatedAt = DateTime.UtcNow;
 
@@ -54,7 +53,6 @@ namespace RideAlong.Controllers
             return CreatedAtAction(nameof(Register), new { id = user.Id }, user);
         }
 
-
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginViewModel credentials)
         {
@@ -62,27 +60,49 @@ namespace RideAlong.Controllers
             {
                 return BadRequest("Wrong Credentials!");
             }
+
             var existingUser = await _userService.GetUserByEmailAsync(credentials.Email);
 
             if (existingUser == null || existingUser.PasswordHash != Convert.ToBase64String(KeyDerivation.Pbkdf2(
-               password: credentials.Password,
-               salt: Encoding.UTF8.GetBytes("random_salt"),
-               prf: KeyDerivationPrf.HMACSHA256,
-               iterationCount: 10000,
-               numBytesRequested: 32)))
+                password: credentials.Password,
+                salt: Encoding.UTF8.GetBytes("random_salt"),
+                prf: KeyDerivationPrf.HMACSHA256,
+                iterationCount: 10000,
+                numBytesRequested: 32)))
             {
                 return Unauthorized("Invalid username or password.");
             }
+
             if (existingUser.Role == null)
             {
                 return BadRequest("User role is required.");
             }
 
-            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Role);
-            return Ok(new { token, username = existingUser.Username });
+            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email, existingUser.Role);
+
+            Response.Cookies.Append("jwt", token, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTime.UtcNow.AddHours(1)
+            });
+            Response.Cookies.Append("username", existingUser.Username, new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+            });
+
+            return Ok(new { username = existingUser.Username });
         }
-        //[HttpPost("logout")]
-        //public async Task<IActionResult> Logout() => Ok("Logged out successfully.");
+
+        [HttpPost]
+        public async Task<IActionResult> Logout()
+        {
+            Response.Cookies.Delete("jwt");
+            return RedirectToAction("Index", "Home");
+        }
 
     }
 }

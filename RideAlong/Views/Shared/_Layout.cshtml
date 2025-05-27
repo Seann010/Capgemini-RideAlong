@@ -1,4 +1,5 @@
-﻿<!DOCTYPE html>
+﻿﻿
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -18,7 +19,6 @@
     <link rel="stylesheet" href="~/css/Chat.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/Post.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/RideAlong.styles.css" asp-append-version="true" />
-    
 </head>
 <body>
     <header>
@@ -29,7 +29,7 @@
                     RideAlong
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                aria-expanded="false" aria-label="Toggle navigation">
+                        aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex">
@@ -37,24 +37,43 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Rides" asp-action="Index">Rides</a>
-                        </li>
+                        @* <li class="nav-item"> *@
+                        @*     <a class="nav-link text-dark" asp-area="" asp-controller="Rides" asp-action="Index">Rides</a> *@
+                        @* </li> *@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Map" asp-action="Index">Map</a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index" asp-route-userId="user1">Chat</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Chat" asp-action="Index">Chat</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
+                            </li>
+                        }
                     </ul>
                 </div>
+
                 <div class="button-group">
-                  
                     <div id="auth-buttons">
-                     
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <a class="nav-link" href="/Profile/Account">
+                                <button class="btn-login">Hi! @User.Identity.Name</button>
+                            </a>
+                            <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
+                                <button class="btn-logout" type="submit">Logout</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <button class="btn-contact">Contact us</button>
+                            <a class="nav-link" href="/Home/Login">
+                                <button class="btn-login">Log in / Register</button>
+                            </a>
+                        }
+                  
                     </div>
                 </div>
             </div>
@@ -66,62 +85,55 @@
         </main>
     </div>
 
-    @if (ViewData["Title"] != "Login" && ViewData["Title"] != "Signup" && ViewData["Title"] != "Map" && ViewData["Title"] != "Community")
+    @if (ViewData["Title"] != "Login" && ViewData["Title"] != "Signup" && ViewData["Title"] != "Map" && ViewData["Title"] != "Community" && ViewData["Title"] != "Chat")
     {
-        <footer class=" pt-5">
-            <div>
+        <footer class="pt-5">
+            <div class="container">
                 <div class="row">
-                    <div class="col-6 col-lg-4">
-                        <h3 class="fw-bold">Coding Yaar</h3>
-                        <p class="pt-2">321, Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                        <p class="mb-2">0987654321</p>
-                        <p>1234567890</p>
-                    </div>
-                    <div class="col">
-                        <h4>Menu</h4>
-                        <ul class="list-unstyled pt-2">
-                            <li class="py-1">Home</li>
-                            <li class="py-1">Shorts</li>
-                            <li class="py-1">About</li>
-                            <li class="py-1">Contact</li>
-                        </ul>
-                    </div>
-                    <div class="col">
-                        <h4>More</h4>
-                        <ul class="list-unstyled pt-2">
-                            <li class="py-1">Landing Pages</li>
-                            <li class="py-1">FAQs</li>
-                        </ul>
-                    </div>
-                    <div class="col">
-                        <h4>Categories</h4>
-                        <ul class="list-unstyled pt-2">
-                            <li class="py-1">Navbars</li>
-                            <li class="py-1">Cards</li>
-                            <li class="py-1">Buttons</li>
-                            <li class="py-1">Carousels</li>
-                        </ul>
-                    </div>
-                    <div class="col-6 col-lg-3 text-lg-end">
-                        <h4>Social Media Links</h4>
-                        <div class="social-media pt-2">
-                            <a href="#" class="text-light fs-2 me-3"><i class="bi bi-facebook"></i></a>
-                            <a href="#" class="text-light fs-2 me-3"><i class="bi bi-pinterest"></i></a>
-                            <a href="#" class="text-light fs-2 me-3"><i class="bi bi-instagram"></i></a>
-                            <a href="#" class="text-light fs-2"><i class="bi bi-linkedin"></i></a>
+                    <div class="col-12 col-lg-4">
+                        <div class="logo-section">
+                            <img src="~/image/logo.png" alt="RideAlong Logo" />
+                            <h1>RideAlong</h1>
+                        </div>
+                        <div class="email-newsletter">
+                            <input type="email" placeholder="Enter Your Email">
+                            <button type="submit">→</button>
                         </div>
                     </div>
-                    <hr>
-                    <div class="d-sm-flex justify-content-between py-1">
-                        &copy; 2025 - Capgemini - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        <p>
-                            <a href="#" class="text-light text-decoration-none pe-4">Terms of use</a>
-                            <a href="#" class="text-light text-decoration-none">Privacy policy</a>
-                        </p>
+                    <div class="col nav-section">
+                        <h4>Home</h4>
+                        <ul>
+                            <li>Search maps</li>
+                        </ul>
+                    </div>
+                    <div class="col nav-section">
+                        <h4>Festivals</h4>
+                        <ul>
+                            <li>Upcoming Festivals</li>
+                            <li>Our Clients</li>
+                        </ul>
+                    </div>
+                    <div class="col nav-section">
+                        <h4>Community</h4>
+                        <ul>
+                            <li>Explore</li>
+                        </ul>
+                    </div>
+                    <div class="col nav-section">
+                        <h4>Chat</h4>
+                        <ul>
+                            <li>Contact</li>
+                        </ul>
                     </div>
                 </div>
+                <hr>
+                <div class="footer-bottom">
+                    <div class="copyright">
+                        ©2025 RideAlong. All Rights Reserved.
+                    </div>
+                </div>
+            </div>
         </footer>
-    }
     }
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
@@ -129,48 +141,10 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/Post.js" asp-append-version="true"></script>
-    <script>
 
-
-        function logout() {
-              try{
-                  localStorage.removeItem('authToken');
-                  localStorage.removeItem('username');
-                  window.location.href = '/';
-              }catch(e){
-                  console.error('Error during logout:', e);  
-                  }
-          }
-
-        document.addEventListener('DOMContentLoaded', function() {
-        const authButtons = document.getElementById('auth-buttons');
-        const token = localStorage.getItem('authToken');
-        const username = localStorage.getItem('username');
-
-        if (token) {
-        authButtons.innerHTML = `
-        <a class="nav-link" href="/Profile/Account">
-              <button class="btn-login">Hi! ${username}</button>
-        </a>
-        <a class="nav-link" href="/Home/Index">
-              <button class="btn-logout" onclick="logout()">Logout</button>
-        </a>
-
-                `;
-            } else {
-                authButtons.innerHTML = `
-                        <button class="btn-contact">Contact us</button>
-                    <a class="nav-link" href="/Home/Login">
-                        <button class="btn-login">Log in/ Register</button>
-                    </a>
-                `;
-            }
-        });
-        
-
-    </script>
 
 
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+

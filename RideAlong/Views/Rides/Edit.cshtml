@@ -1,53 +1,300 @@
-﻿@model RideAlong.Logic.Models.Ride
+﻿@model RideAlong.Models.RideEditViewModel
 
 @{
     ViewData["Title"] = "Edit Ride";
-    var startLocation = ViewBag.StartLocation as RideAlong.Logic.Models.Address;
 }
 
-<h1>Edit Ride</h1>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="id" />
-            <input type="hidden" asp-for="user_id" />
-            <input type="hidden" asp-for="start_location_id" />
-            <input type="hidden" asp-for="end_location_id" />
-            <input type="hidden" asp-for="FestivalId" />
-            
-            <div class="form-group">
-                <label asp-for="departure_time" class="control-label">Departure Time</label>
-                <input asp-for="departure_time" class="form-control" type="datetime-local" />
-                <span asp-validation-for="departure_time" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="available_seats" class="control-label">Available Seats</label>
-                <input asp-for="available_seats" class="form-control" type="number" min="1" max="20" />
-                <span asp-validation-for="available_seats" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="notes" class="control-label">Notes</label>
-                <textarea asp-for="notes" class="form-control" rows="4"></textarea>
-                <span asp-validation-for="notes" class="text-danger"></span>
-            </div>
-            <div class="form-group mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a asp-action="Details" asp-route-id="@Model.id" class="btn btn-secondary">Cancel</a>
-            </div>
-        </form>
-        
-        <form asp-action="Delete" asp-route-id="@Model.id" class="mt-3" onsubmit="return confirm('Are you sure you want to delete this ride?');">
-            <button type="submit" class="btn btn-danger">Delete Ride</button>
-        </form>
-    </div>
-</div>
+<h1>Edit Ride for @Model.festival?.FestivalName</h1>
 
-<div class="mt-3">
-    <a asp-action="Index">Back to List</a>
-</div>
+<hr />
+
+<form asp-action="Edit" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Ride.id" />
+    <input type="hidden" asp-for="Ride.FestivalId" />
+    <input type="hidden" name="returnUrl" value="@Context.Request.Query["returnUrl"]" />
+
+    <div class="form-group">
+        <label for="startAddress">Your Starting Location</label>
+        <input id="startAddress" name="StartAddressFull" class="form-control" value="@Model.StartAddressFull" placeholder="Enter your starting address" autocomplete="off" />
+        <span asp-validation-for="StartAddressFull" class="text-danger"></span>
+    </div>
+
+    <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
+
+    <div id="routeInfo" style="display: none; background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
+        <h5>Route to @Model.festival?.FestivalName</h5>
+        <div id="distance"></div>
+        <div id="duration"></div>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Ride.departure_time">Departure Time</label>
+        <input asp-for="Ride.departure_time" class="form-control" type="datetime-local" />
+        <span asp-validation-for="Ride.departure_time" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Ride.available_seats">Available Seats</label>
+        <input asp-for="Ride.available_seats" class="form-control" />
+        <span asp-validation-for="Ride.available_seats" class="text-danger"></span>
+    </div>
+
+    <div class="form-group">
+        <label asp-for="Ride.notes">Notes to Passengers</label>
+        <textarea asp-for="Ride.notes" class="form-control" placeholder="Any additional information for passengers"></textarea>
+        <span asp-validation-for="Ride.notes" class="text-danger"></span>
+    </div>
+
+    <!-- Hidden fields for StartAddress -->
+    <input type="hidden" name="StartAddress.street" id="startStreet" value="@Model.StartAddress?.street" />
+    <input type="hidden" name="StartAddress.city" id="startCity" value="@Model.StartAddress?.city" />
+    <input type="hidden" name="StartAddress.state" id="startState" value="@Model.StartAddress?.state" />
+    <input type="hidden" name="StartAddress.country" id="startCountry" value="@Model.StartAddress?.country" />
+    <input type="hidden" name="StartAddress.postal_code" id="startPostal" value="@Model.StartAddress?.postal_code" />
+    <input type="hidden" name="StartAddress.latitude" id="startLat" value="@Model.StartAddress?.latitude" />
+    <input type="hidden" name="StartAddress.longitude" id="startLng" value="@Model.StartAddress?.longitude" />
+
+    <!-- Hidden fields for EndAddress -->
+    <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
+    <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
+    <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
+    <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
+    <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
+    <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
+    <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
+
+    <div class="form-group mt-3">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="@(string.IsNullOrEmpty(Context.Request.Query["returnUrl"]) ? Url.Action("FestivalDetail", "Festival", new { id = Model.Ride.FestivalId }) : Context.Request.Query["returnUrl"])" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
 
 @section Scripts {
-    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        let map;
+        let startMarker = null;
+        let endMarker = null;
+        let directionsService;
+        let directionsRenderer;
+        let geocoder;
+        let autocompleteStart;
+
+        async function initMap() {
+            try {
+                const { Map } = await google.maps.importLibrary('maps');
+                const { Autocomplete } = await google.maps.importLibrary('places');
+
+                directionsService = new google.maps.DirectionsService();
+                directionsRenderer = new google.maps.DirectionsRenderer({
+                    suppressMarkers: true,
+                    polylineOptions: {
+                        strokeColor: '#4285F4',
+                        strokeOpacity: 0.8,
+                        strokeWeight: 6
+                    }
+                });
+
+                geocoder = new google.maps.Geocoder();
+
+                const festivalLat = parseFloat("@Model.EndAddress?.latitude") || 52.1326;
+                const festivalLng = parseFloat("@Model.EndAddress?.longitude") || 5.2913;
+                const festivalPosition = { lat: festivalLat, lng: festivalLng };
+
+                const startLat = parseFloat("@Model.StartAddress?.latitude") || festivalLat;
+                const startLng = parseFloat("@Model.StartAddress?.longitude") || festivalLng;
+                const startPosition = { lat: startLat, lng: startLng };
+
+                map = new Map(document.getElementById('map'), {
+                    center: festivalPosition,
+                    zoom: 10,
+                    mapTypeId: 'roadmap'
+                });
+
+                directionsRenderer.setMap(map);
+
+                endMarker = new google.maps.Marker({
+                    position: festivalPosition,
+                    map: map,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/red-dot.png',
+                    draggable: false
+                });
+
+                startMarker = new google.maps.Marker({
+                    position: startPosition,
+                    map: map,
+                    icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png',
+                    draggable: true
+                });
+
+                autocompleteStart = new Autocomplete(
+                    document.getElementById('startAddress'),
+                    {
+                        types: ['geocode'],
+                        componentRestrictions: { country: 'nl' }
+                    }
+                );
+
+                autocompleteStart.addListener('place_changed', function () {
+                    const place = autocompleteStart.getPlace();
+                    if (!place.geometry || !place.geometry.location) {
+                        alert("No valid location found for start address");
+                        console.error("Invalid start place:", place);
+                        return;
+                    }
+                    setStartLocation(place.geometry.location, place);
+                    calculateRoute();
+                });
+
+                startMarker.addListener('dragend', function (event) {
+                    const pos = event.latLng;
+                    updateMarkerPosition(startMarker, pos, 'startLat', 'startLng', 'startAddress');
+                    fitMapBounds();
+                    calculateRoute();
+                });
+
+                calculateRoute();
+
+                console.log("Map initialized successfully");
+            } catch (error) {
+                console.error("Error initializing map:", error);
+                alert("Failed to initialize the map. Please check console for details.");
+            }
+        }
+
+        function setStartLocation(location, place) {
+            if (startMarker) startMarker.setMap(null);
+
+            startMarker = new google.maps.Marker({
+                position: location,
+                map: map,
+                draggable: true,
+                icon: 'http://maps.google.com/mapfiles/ms/icons/green-dot.png'
+            });
+
+            document.getElementById('startLat').value = location.lat();
+            document.getElementById('startLng').value = location.lng();
+
+            if (place && place.address_components) {
+                fillAddressFields(place.address_components, 'start');
+            }
+
+            fitMapBounds();
+
+            startMarker.addListener('dragend', function (event) {
+                const pos = event.latLng;
+                updateMarkerPosition(startMarker, pos, 'startLat', 'startLng', 'startAddress');
+                fitMapBounds();
+                calculateRoute();
+            });
+        }
+
+        function updateMarkerPosition(marker, position, latId, lngId, addressId) {
+            marker.setPosition(position);
+            document.getElementById(latId).value = position.lat();
+            document.getElementById(lngId).value = position.lng();
+            reverseGeocode(position, addressId, 'start');
+        }
+
+        function reverseGeocode(latLng, inputId, prefix) {
+            geocoder.geocode({ location: latLng }, (results, status) => {
+                if (status === "OK" && results[0]) {
+                    document.getElementById(inputId).value = results[0].formatted_address;
+                    fillAddressFields(results[0].address_components, prefix);
+                } else {
+                    console.error("Reverse geocoding failed:", status, results);
+                }
+            });
+        }
+
+        function fillAddressFields(components, prefix) {
+            const fields = ['street', 'city', 'state', 'country', 'postal'];
+            fields.forEach(f => document.getElementById(`${prefix}${capitalize(f)}`).value = '');
+
+            for (const comp of components) {
+                if (comp.types.includes('street_number')) {
+                    let street = document.getElementById(`${prefix}Street`).value || '';
+                    street = comp.long_name + ' ' + street;
+                    document.getElementById(`${prefix}Street`).value = street.trim();
+                }
+                if (comp.types.includes('route')) {
+                    let street = document.getElementById(`${prefix}Street`).value || '';
+                    if (street) {
+                        street = street + ' ' + comp.long_name;
+                    } else {
+                        street = comp.long_name;
+                    }
+                    document.getElementById(`${prefix}Street`).value = street.trim();
+                }
+                if (comp.types.includes('locality')) {
+                    document.getElementById(`${prefix}City`).value = comp.long_name;
+                }
+                if (comp.types.includes('administrative_area_level_1')) {
+                    document.getElementById(`${prefix}State`).value = comp.short_name;
+                }
+                if (comp.types.includes('country')) {
+                    document.getElementById(`${prefix}Country`).value = comp.long_name;
+                }
+                if (comp.types.includes('postal_code')) {
+                    document.getElementById(`${prefix}Postal`).value = comp.long_name;
+                }
+            }
+
+            // Also update the visible full address input for start
+            if (prefix === 'start') {
+                const fullAddressInput = document.getElementById('startAddress');
+                if (fullAddressInput) {
+                    fullAddressInput.value = components
+                        .map(c => c.long_name)
+                        .join(' ');
+                }
+            }
+        }
+
+        function capitalize(s) {
+            return s.charAt(0).toUpperCase() + s.slice(1);
+        }
+
+        function calculateRoute() {
+            if (!startMarker || !endMarker) return;
+
+            const start = startMarker.getPosition();
+            const end = endMarker.getPosition();
+
+            const request = {
+                origin: start,
+                destination: end,
+                travelMode: google.maps.TravelMode.DRIVING
+            };
+
+            directionsService.route(request, function (result, status) {
+                if (status === "OK") {
+                    directionsRenderer.setDirections(result);
+
+                    const route = result.routes[0].legs[0];
+                    document.getElementById('distance').innerText = `Distance: ${route.distance.text}`;
+                    document.getElementById('duration').innerText = `Duration: ${route.duration.text}`;
+                    document.getElementById('routeInfo').style.display = 'block';
+                } else {
+                    console.error('Directions request failed due to ' + status);
+                }
+            });
+        }
+
+        function fitMapBounds() {
+            if (!startMarker || !endMarker) return;
+
+            const bounds = new google.maps.LatLngBounds();
+            bounds.extend(startMarker.getPosition());
+            bounds.extend(endMarker.getPosition());
+            map.fitBounds(bounds);
+        }
+
+        window.initMap = initMap;
+    </script>
+
+    <script async
+            src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&callback=initMap&libraries=places">
+    </script>
 }
+

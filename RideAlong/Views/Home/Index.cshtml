@@ -1,32 +1,21 @@
 ﻿@model IEnumerable<RideAlong.Models.FestivalAddressViewModel>
 
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="~/css/Index.css" asp-append-version="true" />
 <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
 
 <section class="hero-section">
     <div class="hero-content">
         <h1>FESTIVAL TRAVEL MADE EASY<span>Ride Together, Enjoy the Journey!</span></h1>
-        <div class="search-bar">
-            <form id="searchForm" action="@Url.Action("Index", "Home")" method="get">
-                <input type="text" id="festivalSearch" name="searchTerm" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
+            <div class="search-bar">
+                <input type="text" id="festivalSearch" placeholder="Search festival..." value="@ViewBag.SearchTerm" />
                 <button type="submit"><span class="search-icon"></span></button>
-            </form>
-        </div>
-        <div class="festival-results" id="festivalResultsContainer" style="@(string.IsNullOrEmpty(ViewBag.SearchTerm) ? "display:none;" : "")">
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var festival in Model)
-                {
-                    <div class="festival-item">
-                        <h3>@festival.Festival.FestivalName</h3>
-                    </div>
-                }
-            }
-            else
-            {
-                <p>No festivals found.</p>
-            }
-        </div>
+               
+            </div>
+            <button class="map-btn" onclick="window.location.href='@Url.Action("Index", "Map")'">
+                <i class="fa-solid fa-map-location-dot"></i> View map
+            </button>
+  
     </div>
 </section>
 
@@ -44,16 +33,17 @@
         $("#festivalSearch").autocomplete({
             source: function (request, response) {
                 $.ajax({
-                    url: '@Url.Action("SearchFestivals", "Festival")',
+                    url: '@Url.Action("SearchFestivals", "Home")',
                     dataType: "json",
                     data: { term: request.term },
                     success: function (data) {
                         response($.map(data, function (item) {
                             return {
+                                // avatar: item.avatar,
                                 label: item.label,
                                 value: item.value,
                                 id: item.id,
-                                location: item.location
+                                location: item.location,    
                             };
                         }));
                     },
@@ -71,193 +61,16 @@
         }).data("ui-autocomplete")._renderItem = function (ul, item) {
             return $("<li>")
                 .append("<div class='suggestion-item'>" +
+                        // "<span class='suggestion-icon'>"+item.avatar"</span>" +
                         "<span class='suggestion-icon'></span>" +
                         "<span class='suggestion-name'>" + item.label + "</span>" +
-                        "<span class='suggestion-location'>" + item.location + "</span>" +
+                        "<a class='suggestion-map-icon' href='/Map/Index/" + item.id + "'><i class='fa-solid fa-map-location-dot'></i></a>" + 
+                        "<span class='suggestion-location'>" + item.location + "</span>" + 
                         "</div>")
                 .appendTo(ul);
         };
-
-        $("button[type='submit']").click(function(e) {
-            e.preventDefault();
-            searchFestival();
-        });
-
-        function searchFestival() {
-            var term = $("#festivalSearch").val();
-            if (term) {
-                window.location.href = '@Url.Action("Index", "Home")' + '?searchTerm=' + encodeURIComponent(term);
-            }
-        }
     });
-
-    let map;
-    let markers = [];
-    let geocoder;
-
-    function myMap() {
-        const myCenter = new google.maps.LatLng(51.4416, 5.4697);
-        const mapProp = {
-            center: myCenter,
-            zoom: 13,
-            scrollwheel: true,
-            draggable: true,
-            mapTypeId: google.maps.MapTypeId.ROADMAP
-        };
-
-        map = new google.maps.Map(document.getElementById("googleMap"), mapProp);
-        console.log("Map initialized");
-        geocoder = new google.maps.Geocoder();
-
-        const trafficLayer = new google.maps.TrafficLayer();
-        trafficLayer.setMap(map);
-
-        const festivals = @Html.Raw(Json.Serialize(Model));
-        console.log("Festivals data:", festivals);
-        festivals.forEach(festival => {
-            if (festival.address && festival.address.latitude && festival.address.longitude) {
-                const location = new google.maps.LatLng(festival.address.latitude, festival.address.longitude);
-                const marker = new google.maps.Marker({
-                    position: location,
-                    map: map,
-                    title: festival.festival.festivalName
-                });
-
-                const infoWindow = new google.maps.InfoWindow({
-                    content: `<strong>${festival.festival.festivalName}</strong><br>${festival.address.street}, ${festival.address.city}, ${festival.address.country}`
-                });
-
-                marker.addListener('click', function () {
-                    infoWindow.open(map, marker);
-                    showLocationDetails(festival);
-                });
-
-                markers.push(marker);
-                console.log(`Marker set for ${festival.festival.festivalName} at (${festival.address.latitude}, ${festival.address.longitude})`);
-            } else {
-                console.log(`No marker for ${festival.festival.festivalName} - Latitude or Longitude missing`);
-            }
-        });
-
-        const input = document.getElementById("pac-input");
-        const button = document.getElementById("searchid");
-        const searchBox = new google.maps.places.Autocomplete(input);
-
-        map.controls[google.maps.ControlPosition.TOP_CENTER].push(input);
-        map.controls[google.maps.ControlPosition.TOP_CENTER].push(button);
-
-        button.onclick = function () {
-            const event = new KeyboardEvent('keydown', { keyCode: 13 });
-            input.dispatchEvent(event);
-        };
-
-        searchBox.addListener("places_changed", function () {
-            const places = searchBox.getPlaces();
-            if (places.length == 0) return;
-
-            markers.forEach(marker => marker.setMap(null));
-            markers = [];
-
-            const bounds = new google.maps.LatLngBounds();
-            places.forEach(place => {
-                if (!place.geometry) return;
-
-                const marker = new google.maps.Marker({
-                    map: map,
-                    title: place.name,
-                    position: place.geometry.location
-                });
-
-                markers.push(marker);
-
-                if (place.geometry.viewport) {
-                    bounds.union(place.geometry.viewport);
-                } else {
-                    bounds.extend(place.geometry.location);
-                }
-
-                marker.addListener('click', function () {
-                    fetchLocationDetails(place.formatted_address);
-                });
-            });
-            map.fitBounds(bounds);
-
-            fetchLocationDetails(places[0].formatted_address);
-        });
-
-        map.addListener("click", function (event) {
-            addCustomMarker(event.latLng);
-        });
-    }
-
-    function fetchLocationDetails(address) {
-        $.get('@Url.Action("SearchLocations")', { input: address }, function (data) {
-            console.log("SearchLocations response:", data);
-            if (data.length > 0) {
-                showLocationDetails(data[0]);
-                updateMarkers(data);
-            }
-        });
-    }
-
-    function showLocationDetails(location) {
-        const details = `
-            <h3>${location.festival.festivalName}</h3>
-            <p>Address: ${location.address.street}, ${location.address.city}, ${location.address.state}, ${location.address.country}, ${location.address.postal_code}</p>
-            <p>Music Type: ${location.festival.musicType || 'N/A'}</p>
-            <p>Description: ${location.festival.description || 'N/A'}</p>
-            <img src="${location.festival.picture || 'default.jpg'}" alt="Festival" style="max-width: 200px;">
-        `;
-        $('#locationDetails').html(details).show();
-    }
-
-    function updateMarkers(festivals) {
-        markers.forEach(marker => marker.setMap(null));
-        markers = [];
-
-        festivals.forEach(festival => {
-            if (festival.address && festival.address.latitude && festival.address.longitude) {
-                const location = new google.maps.LatLng(festival.address.latitude, festival.address.longitude);
-
-                const marker = new google.maps.Marker({
-                    position: location,
-                    map: map,
-                    title: festival.festival.festivalName, 
-                    icon: {
-                        path: google.maps.SymbolPath.CIRCLE, 
-                        fillColor: '#0000FF',
-                        fillOpacity: 1,
-                        strokeWeight: 0, 
-                        scale: 6
-                    }
-                });
-
-                const infoWindow = new google.maps.InfoWindow({
-                    content: `<strong>${festival.festival.festivalName}</strong><br>${festival.address.street}, ${festival.address.city}, ${festival.address.country}`
-                });
-
-                marker.addListener('click', function () {
-                    infoWindow.open(map, marker);
-                    showLocationDetails(festival);
-                });
-
-                markers.push(marker);
-            }
-        });
-    }
 
   
 </script>
 <script defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=myMap"></script>
-
-<div class="map-container">
-    <fieldset>
-        <legend>Find your destination</legend>
-        <div id="fordragging">
-            <input id="pac-input" class="controls form-control" type="text" placeholder="Search city (e.g., Amsterdam)">
-            <button type="button" class="btn btn-primary" id="searchid">Search</button>
-        </div>
-        <div id="googleMap" style="height: 500px;"></div>
-        <div id="locationDetails" style="display: none;"></div>
-    </fieldset>
-</div>

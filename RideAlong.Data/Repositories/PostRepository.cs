@@ -1,8 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Data;
-using RideAlong.Logic.DTO;
-using System; 
+using System;
 using RideAlong.Logic.Models;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,14 +23,14 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Posts
                 .Include(p => p.Festival)
-                .OrderByDescending(p => p.CreatedAt)    
+                .OrderByDescending(p => p.CreatedAt)
                 .ToListAsync();
         }
 
         public async Task<Post> GetByIdAsync(int id)
         {
             return await _context.Posts
-                .Include(p => p.Festival) 
+                .Include(p => p.Festival)
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.Id == id);
         }
@@ -39,7 +38,7 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Posts
                 .Include(p => p.Festival)
-                .Include(p => p.User) 
+                .Include(p => p.User)
                 .Where(p => p.UserId == userId)
                 .ToListAsync();
         }

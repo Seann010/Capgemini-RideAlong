@@ -6,6 +6,7 @@ header {
     top: 0;
     left: 0;
     width: 100%;
+    font-family: 'Urbanist', sans-serif;
     z-index: 1000;
     padding: 10px, 0;
 }
@@ -17,6 +18,7 @@ header {
     justify-content: space-between;
     align-items: center;
     flex-direction: row;
+    border-bottom: gray 1px solid;
 }
 
 .container-fluid{
@@ -54,54 +56,97 @@ header {
 }
 
     .nav-link:hover {
-        color: #3A7D92 !important;
+        color: #D98E48 !important;
     }
+
+
+.layout-profile-picture {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #fff;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.layout-profile-picture:hover {
+    transform: scale(1.1);
+}
+
+.layout-profile-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.layout-profile-name {
+    font-size: 14px;
+    color: #333;
+    margin: 0;
+}
+
+.auth-buttons-container {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
 
 .button-group {
     gap: 0;
     display: flex;
     flex-direction: row !important;
     align-items: center;
-    width: auto; 
-    margin-left: auto; 
+    width: auto;
+    margin-left: auto;
 }
 #auth-buttons {
     gap: 0;
     display: flex;
     flex-direction: row !important;
     align-items: center;
-    width: auto; /* Change from 200px to auto */
-    margin-left: auto; /* Align right */
+    width: auto;
+    margin-left: auto;
 }
 
-.button-group button {
-    margin-left: 10px;
-    padding: 8px 20px;
-    border-radius: 10px;
-    font-size: 1rem;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
+    #auth-buttons button {
+        margin-left: 10px;
+        padding: 8px 20px;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: background-color 0.3s ease, color 0.3s ease;
+    }
 
-        .button-group button:nth-child(1) {
+        .btn-login {
             background-color: #3A7D92;
             color: #ffffff;
             border: none;
         }
 
-            .button-group button:nth-child(1):hover {
+            .btn-login:hover {
                 background-color: white;
                 color: #3A7D92;
             }
 
-        .button-group button:nth-child(2) {
+        .btn-logout {
+            background-color: #3A7D92;
+            color: #ffffff;
+            border: none;
+        }
+
+            .btn-logout:hover {
+                background-color: white;
+                color: #3A7D92;
+            }
+        .btn-contact {
             background-color: white;
             color: #3A7D92;
             border: 1px solid #1a1a1a;
         }
 
-            .button-group button:nth-child(2):hover {
+            .btn-contact :hover {
                 background-color: #3A7D92;
                 color: #ffffff;
             }

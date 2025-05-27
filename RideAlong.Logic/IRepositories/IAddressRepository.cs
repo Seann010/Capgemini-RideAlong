@@ -16,5 +16,6 @@ namespace RideAlong.Logic.IRepositories
         Task UpdateAsync(Address entity);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);
+        Task<Address> SaveAsync(Address address);
     }
 }

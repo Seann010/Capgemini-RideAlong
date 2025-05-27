@@ -21,15 +21,17 @@
 <div class="profile-container">
     <div class="main-content">
         <div class="content-section" id="profile-content">
-            <div class="profile-picture">
-                <img src="@Model.ProfilePicture" alt="Profile Picture" onerror="this.src='/images/default-profile.png'">
-                <div class="profile-picture-actions">
-                    <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
-                    <button type="button" class="btn-delete" id="deletePhotoBtn">Delete</button>
+            <form asp-action="UpdateProfile" method="post" class="profile-form" enctype="multipart/form-data">
+                <div class="profile-picture">
+                    <img src="@Model.ProfilePicture" alt="Profile Picture" onerror="this.src='/images/default-profile.png'">
+                    <div class="profile-picture-actions">
+                        <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
+                        <button type="button" class="btn-delete" id="deletePhotoBtn">Delete</button>
+                        <!-- Hidden file input -->
+                        <input type="file" id="profileImageInput" name="profileImage" accept="image/*" style="display:none;" />
+                    </div>
                 </div>
-            </div>
 
-            <form asp-action="UpdateProfile" method="post" class="profile-form">
                 <div class="form-group">
                     <label for="Username">User Name</label>
                     <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" placeholder="eg. alaa.mohamed" />
@@ -45,10 +47,12 @@
                         <input type="password" id="Password" name="PasswordHash" class="form-control" />
                     </div>
                 </div>
+
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Save Changes</button>
                 </div>
             </form>
+
         </div>
 
         <div class="content-section" id="rider-content" style="display:none;">
@@ -62,6 +66,22 @@
 </div>
 @section Scripts {
     <script>
+
+        document.getElementById("uploadPhotoBtn").addEventListener("click", function () {
+            document.getElementById("profileImageInput").click();
+        });
+
+        document.getElementById("profileImageInput").addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    document.querySelector(".profile-picture img").src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
         document.querySelectorAll('.sidebar-item').forEach(item => {
             item.addEventListener('click', function() {
                 document.querySelectorAll('.sidebar-item').forEach(i => {
@@ -82,26 +102,6 @@
         document.getElementById('profile-content').style.display = 'block';
         document.getElementById('rider-content').style.display = 'block';
         document.getElementById('myCommunity-content').style.display = 'block';
-
-        document.getElementById('uploadPhotoBtn').addEventListener('click', function(){
-            const fileInput = document.createElement('input');
-            fileInput.type = 'file';
-            fileInput.accept = 'image/*';
-            fileInput.style.display = 'none';
-
-            document.body.appendChild(fileInput);
-            fileInput.click();
-            fileInput.addEventListener('change', function() {
-                if (fileInput.files && fileInput.files[0]){
-                    const reader = new FileReader();
-                    reader.onload = function(e) {
-                        document.querySelector('.profile-picture img').src = e.target.result;
-                    };
-                    reader.readAsDataURL(fileInput.files[0]);
-                }
-                document.body.removeChild(fileInput);
-            });
-        });
 
         document.getElementById('deletePhotoBtn').addEventListener('click', function(){
             if (confirm('Are you sure you want to remove your profile picture?')) {

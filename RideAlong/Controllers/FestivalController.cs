@@ -5,6 +5,8 @@ using RideAlong.Models;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Linq;
+using GoogleMapsApi.StaticMaps.Entities;
+using RideAlong.Logic.IRepositories;
 
 namespace RideAlong.Controllers
 {
@@ -24,27 +26,80 @@ namespace RideAlong.Controllers
             var festivals = await _festivalService.GetAllAsync();
             return View(festivals);
         }
+        //[HttpGet]
+        //public async Task<IActionResult> FestivalDetail(int id)
+        //{
+        //    var festival = await _festivalService.GetByIdWithAdressAsync(id);
 
+        //    if (festival == null)
+        //    {
+        //        return NotFound();
+        //    }
+        //    var festivals = new FestivalAddressViewModel
+        //    {
+        //        Festival = new FestivalViewModel
+        //        {
+        //            FestivalId = festival.Festival.FestivalId,
+        //            FestivalName = festival.Festival.FestivalName,
+        //            AddressId = festival.Festival.AddressId,
+        //            MusicType = festival.Festival.MusicType,
+        //            Description = festival.Festival.Description,
+        //            Picture = festival.Festival.Picture
+        //        },
+        //        Address = new AdressesViewModel
+        //        {
+        //            Street = festival.Address.street,
+        //            City = festival.Address.city,
+        //            State = festival.Address.state,
+        //            Country = festival.Address.country,
+        //            postal_code = festival.Address.postal_code,
+        //            Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
+        //            Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
+        //        }
+        //    };
+        //    return View(festivals);
+        //}
         [HttpGet]
         public async Task<IActionResult> FestivalDetail(int id)
         {
-            var festival = await _festivalService.GetByIdAsync(id);
+            var festival = await _festivalService.GetByIdWithAdressAsync(id);
             if (festival == null)
             {
                 return NotFound();
             }
 
-            var festivalViewModel = new FestivalViewModel
-            {
-                FestivalId = festival.FestivalId,
-                FestivalName = festival.FestivalName,
-                AddressId = festival.AddressId,
-                MusicType = festival.MusicType,
-                Description = festival.Description,
-                Picture = festival.Picture
-            };
+            var festivalPictures = await _festivalService.GetPictutesByFestivalIdAsync(id);
 
-            return View(festivalViewModel);
+            var festivals = new FestivalAddressViewModel()
+            {
+                Festival = new FestivalViewModel
+                {
+                    FestivalId = festival.Festival.FestivalId,
+                    FestivalName = festival.Festival.FestivalName,
+                    AddressId = festival.Festival.AddressId,
+                    MusicType = festival.Festival.MusicType,
+                    Description = festival.Festival.Description,
+                    Picture = festival.Festival.Picture
+                },
+                Address = new AdressesViewModel
+                {
+                    Street = festival.Address.street,
+                    City = festival.Address.city,
+                    State = festival.Address.state,
+                    Country = festival.Address.country,
+                    postal_code = festival.Address.postal_code,
+                    Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
+                    Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
+                },
+                FestivalPictures = festivalPictures?.Select(p => new FestivalPictureViewModel
+                {
+                    Id = p.id,
+                    FestivalId = p.festival_id,
+                    PictureUrl = p.picture
+                }).ToList() ?? new List<FestivalPictureViewModel>()
+            };
+            return View(festivals);
+
         }
 
         [HttpGet]
@@ -54,28 +109,28 @@ namespace RideAlong.Controllers
             var festival = await _festivalService.GetByIdAsync(festivalId);
             if (festival == null)
                 return NotFound("Festival not found");
-            
+
             ViewBag.FestivalId = festivalId;
             ViewBag.FestivalName = festival.FestivalName;
-            
+
             var rides = await _rideService.GetRidesByFestivalIdAsync(festivalId);
-            
+
             Dictionary<int, string> startLocations = new Dictionary<int, string>();
             Dictionary<int, string> creatorNames = new Dictionary<int, string>();
-            
+
             foreach (var ride in rides)
             {
                 if (ride.start_location_id.HasValue)
                 {
                     var address = await _festivalService.GetAddressByIdAsync(ride.start_location_id.Value);
-                    startLocations[ride.id] = address != null ? 
+                    startLocations[ride.id] = address != null ?
                         $"{address.city}, {address.state}" : "Location unavailable";
                 }
                 else
                 {
                     startLocations[ride.id] = "No location set";
                 }
-                
+
                 if (ride.user_id.HasValue)
                 {
                     var user = await _festivalService.GetUserByIdAsync(ride.user_id.Value);
@@ -86,10 +141,10 @@ namespace RideAlong.Controllers
                     creatorNames[0] = "No driver";
                 }
             }
-            
+
             ViewBag.StartLocations = startLocations;
             ViewBag.RideCreators = creatorNames;
-            
+
             if (rides == null || !rides.Any())
                 return View("~/Views/Rides/List.cshtml", new List<RideAlong.Logic.Models.Ride>());
 

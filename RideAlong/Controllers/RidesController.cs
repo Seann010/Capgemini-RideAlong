@@ -87,6 +87,18 @@ namespace RideAlong.Controllers
 
         public async Task<IActionResult> Create(int? festivalId)
         {
+            if (!festivalId.HasValue)
+                return BadRequest("Festival ID is required.");
+
+            var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
+            if (festival == null)
+            {
+                return NotFound("Festival not found.");
+            }
+
+            // Fetch the festival address from your address repository
+            var festivalAddress = await _addressRepository.GetByIdAsync(festival.AddressId);
+
             var model = new RideCreateViewModel
             {
                 Ride = new Ride
@@ -94,22 +106,14 @@ namespace RideAlong.Controllers
                     FestivalId = festivalId,
                     departure_time = DateTime.Now
                 },
-                StartAddress = new Address()
+                StartAddress = new Address(),  // empty start address
+                EndAddress = festivalAddress,  // set festival address as end address
+                festival = festival
             };
-
-            if (festivalId.HasValue)
-            {
-                var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
-                if (festival == null)
-                {
-                    return NotFound("Festival not found.");
-                }
-
-                model.festival = festival;
-            }
 
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -230,38 +234,60 @@ namespace RideAlong.Controllers
                 ViewBag.StartLocation = await _addressRepository.GetByIdAsync(ride.start_location_id.Value);
             }
 
-            return View(ride);
+            var startAddress = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
+            var endAddress = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
+            var festival = await _festivalRepository.GetByIdAsync(ride.FestivalId ?? 0);
+
+            var model = new RideEditViewModel
+            {
+                Ride = ride,
+                StartAddress = startAddress,
+                EndAddress = endAddress,
+                festival = festival,
+                StartAddressFull = $"{startAddress?.street} {startAddress?.city} {startAddress?.state}".Trim()
+            };
+
+
+            return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Ride ride)
+        public async Task<IActionResult> Edit(int id, RideEditViewModel model)
         {
-            if (id != ride.id)
+            if (id != model.Ride.id)
                 return NotFound();
 
             if (!ModelState.IsValid)
-                return View(ride);
+            {
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
+                return View(model);
+            }
 
             try
             {
-                var originalRide = await _rideRepository.GetByIdAsync(id);
-                if (originalRide == null)
+                // Load the existing ride from DB to preserve user_id and other fields not edited by user
+                var existingRide = await _rideRepository.GetByIdAsync(id);
+                if (existingRide == null)
                     return NotFound();
-                    
-                originalRide.departure_time = ride.departure_time;
-                originalRide.available_seats = ride.available_seats;
-                originalRide.notes = ride.notes;
-                
-                await _rideRepository.UpdateAsync(originalRide);
-                
-                var festivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
-                if (festivalId.HasValue)
-                {
-                    return RedirectToAction("GetRidesByFestivalId", "Festival", new { festivalId = festivalId });
-                }
-                
-                return RedirectToAction(nameof(Details), new { id = id });
+
+                // Save or update addresses first
+                var savedStartAddress = await _addressRepository.SaveAsync(model.StartAddress);
+                var savedEndAddress = await _addressRepository.SaveAsync(model.EndAddress);
+
+                // Update only the editable fields on the existing ride entity
+                existingRide.start_location_id = savedStartAddress.id;
+                existingRide.end_location_id = savedEndAddress.id;
+                existingRide.departure_time = model.Ride.departure_time;
+                existingRide.available_seats = model.Ride.available_seats;
+                existingRide.notes = model.Ride.notes;
+                // **Important: preserve user_id (do not overwrite)**
+
+                // Update the ride in DB
+                await _rideRepository.UpdateAsync(existingRide, savedStartAddress, savedEndAddress);
+
+                return RedirectToAction(nameof(Index));
             }
             catch
             {
@@ -271,6 +297,7 @@ namespace RideAlong.Controllers
                 throw;
             }
         }
+
 
         public async Task<IActionResult> Delete(int id)
         {
