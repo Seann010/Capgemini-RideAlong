@@ -36,7 +36,7 @@ namespace RideAlong.Controllers
             await next();
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Users()
         {
             if (_currentUser == null)
             {
@@ -53,7 +53,7 @@ namespace RideAlong.Controllers
             ViewBag.ExistingContactIds = existingContactIds;
             ViewBag.CurrentUser = _currentUser;
 
-            return View("Index", availableUsers);
+            return View("Users", availableUsers);
         }
 
         public async Task<IActionResult> Chat(int? contactId)

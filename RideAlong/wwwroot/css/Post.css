@@ -1,15 +1,25 @@
 ﻿@import url('https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,100..900;1,100..900&display=swap');
 
 .post-container {
-    padding: 100px 250px ;
+    padding: 100px 50px;
     background-color: #000;
     color: #fff;
 }
 .post-container-body {
-    max-width: 600px;
+    max-width: auto;
     margin: 0 auto;
     padding: 20px;
 }
+.filter-container select.festival-select {
+    width: 200px;
+    padding: 6px;
+    border-radius: 12px;
+    background-color: gray;
+    color: white;
+    border: none;
+    box-shadow: 0 1px 3px rgba(255, 255, 255, 0.1);
+}
+
 
 .header {
     text-align: center;
@@ -79,12 +89,13 @@ h1{
     }
 
 .posts-container {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
+    column-count: 3;
+    column-gap: 20px;
 }
 
 .post {
+    break-inside: avoid;
+    margin-bottom: 12px;
     background-color: #1A1A1A;
     border-radius: 12px;
     padding: 16px;
@@ -304,3 +315,5 @@ h1{
         padding: 8px;
     }
 }
+
+

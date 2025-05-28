@@ -106,6 +106,7 @@ footer ul {
             text-decoration: none;
             transition: color 0.3s ease;
             cursor: pointer;
+            
         }
 
             footer ul li a:hover,
@@ -170,6 +171,9 @@ footer hr {
     footer .nav-section {
         text-align: center;
         margin-bottom: 1.5rem;
+    }
+    footer .nav-section a{
+        text-decoration: none;
     }
 
     .email-newsletter {

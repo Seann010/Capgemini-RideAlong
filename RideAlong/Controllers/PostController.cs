@@ -47,7 +47,7 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> Index()
         {
             if (_currentUser == null)
-                return Unauthorized();
+                { return Unauthorized(); }
 
             int userId = _currentUser.Id;
 

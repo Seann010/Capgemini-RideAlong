@@ -1,17 +1,17 @@
 ﻿:root {
     --primary-color: #3c8ca8;
-    --text-color: #333;
-    --light-gray: #f0f0f0;
-    --medium-gray: #dfdfdf;
+    --text-color: #eee;
+    --light-gray: #2c2c2c;
+    --medium-gray: #555;
     --white: #fff;
     --border-radius: 8px;
+    --background-color: #121212;
 }
 
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-
 }
 
 .login-container {
@@ -19,8 +19,7 @@
     height: 100vh;
     width: 100%;
     overflow: hidden;
-
-    
+    background-color: var(--background-color);
 }
 
 .login-card {
@@ -31,7 +30,7 @@
     position: relative;
     z-index: 2;
     padding-top: 100px;
-
+    background-color: var(--background-color); 
 }
 
 .login-content {
@@ -46,7 +45,6 @@
     background-position: center;
     position: relative;
     background-color: #000;
-    position: relative;
     overflow: hidden;
 }
 
@@ -80,7 +78,7 @@ h3 {
     font-weight: 600;
 }
 
-.form-group {
+.login-form-group {
     margin-bottom: 1.5rem;
 }
 
@@ -90,12 +88,13 @@ label {
     color: var(--text-color);
 }
 
-.form-control {
+.login-form-control {
     width: 100%;
     padding: 0.75rem;
     border: 1px solid var(--medium-gray);
     border-radius: var(--border-radius);
     background-color: var(--light-gray);
+    color: var(--text-color); 
     font-size: 0.9rem;
 }
 
@@ -135,7 +134,9 @@ label {
 .arrow-icon {
     margin-left: 0.5rem;
 }
-
+.highlight {
+    color: var(--primary-color); 
+}
 .signup-prompt {
     text-align: center;
     color: var(--text-color);
@@ -143,7 +144,12 @@ label {
 }
 
 .signup-link {
-    color: #3c8ca8;
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 600;
+}
+.signup-link a{
+    color: var(--primary-color);
     text-decoration: none;
     font-weight: 600;
 }
@@ -164,8 +170,8 @@ label {
     }
 
     .login-card {
-        width: 100%;
-        height: 100%;
+        width: 80%;
+        height: 80%;
         padding: 1rem;
     }
 
@@ -177,4 +183,3 @@ label {
         width: 90%;
     }
 }
-

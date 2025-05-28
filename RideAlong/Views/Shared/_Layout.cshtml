@@ -60,7 +60,7 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <a class="nav-link" href="/Profile/Account">
-                                <button class="btn-login">Hi! @User.Identity.Name</button>
+                                <button class="btn-login">profile</button>
                             </a>
                             <form asp-controller="Auth" asp-action="Logout" method="post" style="display:inline;">
                                 <button class="btn-logout" type="submit">Logout</button>
@@ -68,7 +68,6 @@
                         }
                         else
                         {
-                            <button class="btn-contact">Contact us</button>
                             <a class="nav-link" href="/Home/Login">
                                 <button class="btn-login">Log in / Register</button>
                             </a>
@@ -103,7 +102,9 @@
                     <div class="col nav-section">
                         <h4>Home</h4>
                         <ul>
-                            <li>Search maps</li>
+                            <li>
+                                 <a asp-controller="Map" asp-action="Index">Search maps</a>
+                            </li>
                         </ul>
                     </div>
                     <div class="col nav-section">
@@ -116,13 +117,17 @@
                     <div class="col nav-section">
                         <h4>Community</h4>
                         <ul>
-                            <li>Explore</li>
+                            <li>
+                            <a asp-controller="Post" asp-action="Index">Community</a>
+                            </li>
                         </ul>
                     </div>
                     <div class="col nav-section">
                         <h4>Chat</h4>
                         <ul>
-                            <li>Contact</li>
+                            <li>
+                                <a asp-controller="Chat" asp-action="Chat">Contact</a>
+                            </li>
                         </ul>
                     </div>
                 </div>
