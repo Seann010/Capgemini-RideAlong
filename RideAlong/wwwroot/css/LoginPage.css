@@ -62,7 +62,7 @@ h1 {
     font-size: 2.4rem;
     font-weight: bold;
     margin: 0.5rem 0 1.5rem 0;
-    color: var(--text-color);
+    color: var(--primary-color);
 }
 
 h3 {
@@ -85,7 +85,7 @@ h3 {
 label {
     display: block;
     margin-bottom: 0.5rem;
-    color: var(--text-color);
+    color: #3c8ca8;
 }
 
 .login-form-control {
@@ -139,7 +139,7 @@ label {
 }
 .signup-prompt {
     text-align: center;
-    color: var(--text-color);
+    color: var(--primary-color);
     font-size: 0.9rem;
 }
 
