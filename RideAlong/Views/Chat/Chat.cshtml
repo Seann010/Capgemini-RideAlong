@@ -119,33 +119,33 @@
         };
     </script>
 
-    <script>
-        var connection = new signalR.HubConnectionBuilder().withUrl("/chat").build();
+    @* <script> *@
+    @*     var connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); *@
 
-        connection.start().catch(function (err) {
-            return console.error(err.toString());
-        });
+    @*     connection.start().catch(function (err) { *@
+    @*         return console.error(err.toString()); *@
+    @*     }); *@
 
-        document.getElementById("SendMessage").addEventListener("click", function (event) {
-            event.preventDefault();
-            var user = document.getElementById("displayname").value.toString();
-            var message = document.getElementById("message").value;
+    @*     document.getElementById("SendMessage").addEventListener("click", function (event) { *@
+    @*         event.preventDefault(); *@
+    @*         var user = document.getElementById("displayname").value.toString(); *@
+    @*         var message = document.getElementById("message").value; *@
 
-            connection.invoke("SendMessage", user, message).catch(function (err) {
-                return console.error(err.toString());
-            });
-        });
+    @*         connection.invoke("SendMessage", user, message).catch(function (err) { *@
+    @*             return console.error(err.toString()); *@
+    @*         }); *@
+    @*     }); *@
 
-        connection.on("ReceiveMessage", function (user, message) {
-            var encodedMsg = user + ": " + message;
-            var li = document.createElement("li");
-            li.textContent = encodedMsg;
+    @*     connection.on("ReceiveMessage", function (user, message) { *@
+    @*         var encodedMsg = user + ": " + message; *@
+    @*         var li = document.createElement("li"); *@
+    @*         li.textContent = encodedMsg; *@
 
-            var discussion = document.getElementById("discussion");
-            if (discussion) {
-                discussion.appendChild(li);
-            }
-        });
-    </script>
+    @*         var discussion = document.getElementById("discussion"); *@
+    @*         if (discussion) { *@
+    @*             discussion.appendChild(li); *@
+    @*         } *@
+    @*     }); *@
+    @* </script> *@
 }
 
