@@ -13,7 +13,7 @@ public class HomeController : Controller
 {
     private readonly ILogger<HomeController> _logger;
     private readonly FestivalService _festivalService;
-    
+
     public HomeController(ILogger<HomeController> logger, FestivalService festivalService)
     {
         _logger = logger;
@@ -38,22 +38,62 @@ public class HomeController : Controller
     [HttpGet]
     public async Task<IActionResult> Index(string searchTerm = null)
     {
-        // Fetch festivals for initial display (optional)
-        var festivals = await _festivalService.GetFestivalsByNameAsync(searchTerm);
-        var festivalsModel = festivals.Select(f => new FestivalViewModel
+        var festivals = await _festivalService.GetFestivalsBySearchingAsync(searchTerm);
+        var festivalsModel = festivals.Select(f => new FestivalAddressViewModel
         {
-            FestivalId = f.FestivalId,
-            FestivalName = f.FestivalName,
-            AddressId = f.AddressId,
-            MusicType = f.MusicType,
-            Description = f.Description,
-            Picture = f.Picture
+            Festival = new FestivalViewModel
+            {
+                FestivalId = f.FestivalId,
+                FestivalName = f.FestivalName,
+                AddressId = f.AddressId,
+                MusicType = f.MusicType,
+                Description = f.Description,
+                Picture = f.Picture
+            },
+            Address = f.Address != null ? new AdressesViewModel
+            {
+                Street = f.Address.street,  
+                City = f.Address.city,
+                State = f.Address.state,
+                Country = f.Address.country,
+                postal_code = f.Address.postal_code,
+                Latitude = double.TryParse(f.Address.latitude, out var lat) ? lat : 0,
+                Longitude = double.TryParse(f.Address.longitude, out var lon) ? lon : 0
+            } : new AdressesViewModel()
         }).ToList();
 
         ViewBag.SearchTerm = searchTerm; 
         return View(festivalsModel);
     }
+    [HttpGet]
+    public async Task<JsonResult> SearchLocations(string input)
+    {
+        var festivals = await _festivalService.GetFestivalsByNameAsync(input);
+        var suggestions = festivals.Select(f => new FestivalAddressViewModel
+        {
+            Festival = new FestivalViewModel
+            {
+                FestivalId = f.FestivalId,
+                FestivalName = f.FestivalName,
+                AddressId = f.AddressId,
+                MusicType = f.MusicType,
+                Description = f.Description,
+                Picture = f.Picture
+            },
+            Address = f.Address != null ? new AdressesViewModel
+            {
+                Street = f.Address.street,
+                City = f.Address.city,
+                State = f.Address.state,
+                Country = f.Address.country,
+                postal_code = f.Address.postal_code,
+                Latitude = double.TryParse(f.Address.latitude, out var lat) ? lat : 0,
+                Longitude = double.TryParse(f.Address.longitude, out var lon) ? lon : 0
+            } : new AdressesViewModel()
+        }).ToList();
 
+        return Json(suggestions); 
+    }
 
     public IActionResult Privacy()
     {
