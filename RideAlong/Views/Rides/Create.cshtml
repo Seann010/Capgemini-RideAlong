@@ -63,13 +63,13 @@
             <input type="hidden" name="StartAddress.longitude" id="startLng" />
 
             <!-- Hidden fields for EndAddress, pre-filled from model (festival address) -->
-            <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
-            <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
-            <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
-            <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
-            <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
-            <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
-            <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
+            <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.Street" />
+            <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.City" />
+            <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.State" />
+            <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.Country" />
+            <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.PostalCode" />
+            <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.Latitude" />
+            <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.Longitude" />
         </form>
 
     </div>
@@ -80,7 +80,8 @@
 <form asp-action="Create" method="post">
     <div class="form-group">
         <label for="startAddress">Your Starting Location</label>
-        <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" />
+        <input id="startAddress" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
+        <span id="startAddressValidation" class="text-danger"></span>
     </div>
     
     <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
@@ -161,8 +162,8 @@
                 geocoder = new google.maps.Geocoder();
 
                 // Festival location from model
-                const festivalLat = parseFloat("@Model.EndAddress?.latitude") || 52.1326; // fallback Netherlands lat
-                const festivalLng = parseFloat("@Model.EndAddress?.longitude") || 5.2913;  // fallback Netherlands lng
+                const festivalLat = parseFloat("@Model.EndAddress?.Latitude") || 52.1326; // fallback Netherlands lat
+                const festivalLng = parseFloat("@Model.EndAddress?.Longitude") || 5.2913;  // fallback Netherlands lng
                 const festivalPosition = { lat: festivalLat, lng: festivalLng };
 
                 map = new Map(document.getElementById('map'), {
@@ -193,21 +194,20 @@
                 autocompleteStart.addListener('place_changed', function () {
                     const place = autocompleteStart.getPlace();
                     if (!place.geometry || !place.geometry.location) {
-                        alert("No valid location found for start address");
+                        document.getElementById('startAddressValidation').innerText = "No valid location found for start address.";
                         console.error("Invalid start place:", place);
                         return;
                     }
                     setStartLocation(place.geometry.location, place);
                     calculateRoute();
+                    // Clear error on place selection
+                    document.getElementById('startAddressValidation').innerText = '';
                 });
-
-                // No map click listener to move markers anymore (disable marker changes on map click)
-                // Remove any map click handlers to prevent marker changes by click
 
                 console.log("Map initialized successfully");
             } catch (error) {
                 console.error("Error initializing map:", error);
-                alert("Failed to initialize the map. Please check console for details.");
+                document.getElementById('startAddressValidation').innerText = "Failed to initialize the map. Please try again.";
             }
         }
 
@@ -254,6 +254,7 @@
                     fillAddressFields(results[0].address_components, prefix);
                 } else {
                     console.error("Reverse geocoding failed:", status, results);
+                    document.getElementById('startAddressValidation').innerText = "Unable to validate address. Please try again.";
                 }
             });
         }
@@ -330,7 +331,7 @@
                 } else {
                     routeInfo.style.display = 'none';
                     console.error("Directions request failed:", status, response);
-                    alert("Could not calculate route. Error: " + status);
+                    document.getElementById('startAddressValidation').innerText = "Could not calculate route. Please check your address.";
                 }
             });
         }
@@ -348,16 +349,44 @@
         document.querySelector('form').addEventListener('submit', function (e) {
             const startLat = document.getElementById('startLat').value;
             const startLng = document.getElementById('startLng').value;
+            const startCity = document.getElementById('startCity').value;
+            const startStreet = document.getElementById('startStreet').value;
             const endLat = document.getElementById('endLat').value;
             const endLng = document.getElementById('endLng').value;
+            const validationSpan = document.getElementById('startAddressValidation');
 
+            // Check if latitude and longitude for start address are present
             if (!startLat || !startLng) {
                 e.preventDefault();
-                alert("Please enter a valid start location before submitting.");
+                validationSpan.innerText = "Please enter a valid start location.";
                 return false;
             }
+
+            // Check if required address components (city, street, house number) are present
+            if (!startCity || !startStreet) {
+                e.preventDefault();
+                validationSpan.innerText = "Please enter a valid start address with at least city, street, and house number.";
+                return false;
+            }
+
+            // Check if street contains a house number (basic check for a number in street field)
+            const hasHouseNumber = /\d/.test(startStreet);
+            if (!hasHouseNumber) {
+                e.preventDefault();
+                validationSpan.innerText = "Please include a house number in the start address.";
+                return false;
+            }
+
+            // Clear validation message if all checks pass
+            validationSpan.innerText = '';
+
             // endLat and endLng are fixed from festival data, assume always present
             return true;
+        });
+
+        // Clear error message when user starts typing in startAddress
+        document.getElementById('startAddress').addEventListener('input', function () {
+            document.getElementById('startAddressValidation').innerText = '';
         });
 
         window.initMap = initMap;
@@ -369,4 +398,3 @@
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
 }
-
