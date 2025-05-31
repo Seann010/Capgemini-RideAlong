@@ -50,7 +50,7 @@ namespace RideAlong.Data.Repositories
             {
                 // Debug information
                 Console.WriteLine("Adding addresses and ride:");
-                Console.WriteLine($"Start Address: {startAddress.street}, {startAddress.city}, {startAddress.state}");
+                Console.WriteLine($"Start Address: {startAddress.Street}, {startAddress.City}, {startAddress.State}");
           
                 Console.WriteLine($"Ride: Departure={entity.departure_time}, Seats={entity.available_seats}, UserId={entity.user_id}, FestivalId={entity.FestivalId}");
 
@@ -58,14 +58,14 @@ namespace RideAlong.Data.Repositories
 
 
                 // Set default values for longitude and latitude if they're null
-                if (string.IsNullOrEmpty(startAddress.longitude))
-                    startAddress.longitude = "0";
-                if (string.IsNullOrEmpty(startAddress.latitude))
-                    startAddress.latitude = "0";
-                if (string.IsNullOrEmpty(endAddress.longitude))
-                    endAddress.longitude = "0";
-                if (string.IsNullOrEmpty(endAddress.latitude))
-                    endAddress.latitude = "0";
+                if (string.IsNullOrEmpty(startAddress.Longitude))
+                    startAddress.Longitude = "0";
+                if (string.IsNullOrEmpty(startAddress.Latitude))
+                    startAddress.Latitude = "0";
+                if (string.IsNullOrEmpty(endAddress.Longitude))
+                    endAddress.Longitude = "0";
+                if (string.IsNullOrEmpty(endAddress.Latitude))
+                    endAddress.Latitude = "0";
 
                 // Add addresses to context
                 await _context.Addresses.AddAsync(startAddress);
@@ -73,11 +73,11 @@ namespace RideAlong.Data.Repositories
                 // Save changes to get the address IDs
                 Console.WriteLine("Saving addresses...");
                 await _context.SaveChangesAsync();
-                Console.WriteLine($"Addresses saved. Start ID: {startAddress.id}, End ID: {endAddress.id}");
+                Console.WriteLine($"Addresses saved. Start ID: {startAddress.Id}, End ID: {endAddress.Id}");
 
                 // Set the location IDs on the ride
-                entity.start_location_id = startAddress.id;
-                entity.end_location_id = endAddress.id;
+                entity.start_location_id = startAddress.Id;
+                entity.end_location_id = endAddress.Id;
 
                 // Add ride to context
                 await _context.Rides.AddAsync(entity);

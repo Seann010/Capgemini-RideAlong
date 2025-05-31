@@ -27,7 +27,7 @@ namespace RideAlong.Data.Repositories
         }
         public async Task<bool> AddressExistsAsync(int addressId)
         {
-            return await _context.Addresses.AnyAsync(a => a.id == addressId);
+            return await _context.Addresses.AnyAsync(a => a.Id == addressId);
         }
         public async Task AddAsync(Address entity)
         {
@@ -50,7 +50,7 @@ namespace RideAlong.Data.Repositories
         }
         public async Task<bool> ExistsAsync(int id)
         {
-            return await _context.Addresses.AnyAsync(a => a.id == id);
+            return await _context.Addresses.AnyAsync(a => a.Id == id);
         }
 
     }

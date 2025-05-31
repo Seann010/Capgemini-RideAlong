@@ -29,7 +29,12 @@ namespace RideAlong.Logic.Models
         [MaxLength(255)]
         [Column("password_hash")]
         public string PasswordHash { get; set; }
-        
+
+        [Required]
+        [MaxLength(255)]
+        [Column("password_salt")]
+        public string PasswordSalt { get; set; }
+
         [Required]
         [MaxLength(50)]
         [Column("role")]
@@ -43,14 +48,15 @@ namespace RideAlong.Logic.Models
         [Column("profilePicture")]
         public string? ProfilePicture { get; set; }
 
-        public User(string username, string email, string passwordHash, string? role = null, string? profilePicture = null)
-        {
-            Username = username;
-            Email = email;
-            PasswordHash = passwordHash;
-            Role = role;
-            ProfilePicture = profilePicture;
-            CreatedAt = DateTime.Now.Date;
-        }
+        //public User(string username, string email, string passwordHash, string paswordSalt, string? role = null, string? profilePicture = null)
+        //{
+        //    Username = username;
+        //    Email = email;
+        //    PasswordHash = passwordHash;
+        //    Role = role;
+        //    ProfilePicture = profilePicture;
+        //    PasswordSalt = paswordSalt;
+        //    CreatedAt = DateTime.Now.Date;
+        //}
     }
 }

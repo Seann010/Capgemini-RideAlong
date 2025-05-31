@@ -1,5 +1,6 @@
 ﻿using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
+
 using System;
 using System.Collections.Generic;
 using System.Linq;

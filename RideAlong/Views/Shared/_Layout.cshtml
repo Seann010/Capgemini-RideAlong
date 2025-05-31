@@ -52,6 +52,17 @@
                                 <a class="nav-link text-dark" asp-area="" asp-controller="Post" asp-action="Index">Community</a>
                             </li>
                         }
+                        @if (User.Identity?.IsAuthenticated == true && User.IsInRole("Admin"))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="CreateFestival">Create</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-area="" asp-controller="Admin" asp-action="AddAdmin">Add Admin</a>
+                            </li>
+                            
+                        }
+                        
                     </ul>
                 </div>
 

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 using RideAlong.Logic.Models;
 using RideAlong.Logic.Services;
 using RideAlong.Models;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace RideAlong.Controllers
@@ -23,34 +24,41 @@ namespace RideAlong.Controllers
             _jwtService = jwtService;
             _logger = logger;
         }
-
-        [HttpPost("register")]
-        public async Task<IActionResult> Register([FromBody] User user)
+        public static string GenerateSalt(int size = 32)
         {
-            if (user == null)
+            var saltBytes = new byte[size];
+            using (var rng = RandomNumberGenerator.Create())
             {
-                return BadRequest("User data is required.");
+                rng.GetBytes(saltBytes);
             }
+            return Convert.ToBase64String(saltBytes);
+        }
+        [HttpPost("register")]
+        public async Task<IActionResult> Register([FromBody] RegisterViewModel model)
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
 
-                user.PasswordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
-                password: user.PasswordHash,
-                salt: Encoding.UTF8.GetBytes("random_salt"),
+            var salt = GenerateSalt();
+            var passwordHash = Convert.ToBase64String(KeyDerivation.Pbkdf2(
+                password: model.Password,
+                salt: Encoding.UTF8.GetBytes(salt),
                 prf: KeyDerivationPrf.HMACSHA256,
                 iterationCount: 10000,
                 numBytesRequested: 32));
 
-            user.CreatedAt = DateTime.UtcNow;
+            var user = new User
+            {
+                Username = model.Username,
+                Email = model.Email,
+                PasswordHash = passwordHash,
+                PasswordSalt = salt,
+                Role = "user",
+                CreatedAt = DateTime.UtcNow
+            };
 
-            if (await _userService.UsernameExistsAsync(user.Username))
-            {
-                return Conflict("Username already exists.");
-            }
-            if (await _userService.EmailExistsAsync(user.Email))
-            {
-                return Conflict("Email already exists.");
-            }
             await _userService.CreateUserAsync(user);
-            return CreatedAtAction(nameof(Register), new { id = user.Id }, user);
+            return Ok(new { message = "User created" });
         }
 
         [HttpPost("login")]
@@ -65,7 +73,7 @@ namespace RideAlong.Controllers
 
             if (existingUser == null || existingUser.PasswordHash != Convert.ToBase64String(KeyDerivation.Pbkdf2(
                 password: credentials.Password,
-                salt: Encoding.UTF8.GetBytes("random_salt"),
+                salt: Encoding.UTF8.GetBytes(existingUser.PasswordSalt),
                 prf: KeyDerivationPrf.HMACSHA256,
                 iterationCount: 10000,
                 numBytesRequested: 32)))
@@ -86,12 +94,6 @@ namespace RideAlong.Controllers
                 Secure = true,
                 SameSite = SameSiteMode.Strict,
                 Expires = DateTime.UtcNow.AddHours(1)
-            });
-            Response.Cookies.Append("username", existingUser.Username, new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
             });
 
             return Ok(new { username = existingUser.Username });

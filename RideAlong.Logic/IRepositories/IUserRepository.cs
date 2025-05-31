@@ -15,6 +15,7 @@ namespace RideAlong.Logic.IRepositories
         Task<User> GetByEmailAsync(string email);
         Task<bool> UsernameExistsAsync(string username);
         Task<bool> EmailExistsAsync(string email);
+        Task<List<User>> SearchUserByNameOrEmailAsync(string searchTerm);
         Task AddAsync(User entity);
         Task UpdateAsync(User entity);
         Task DeleteAsync(int id);

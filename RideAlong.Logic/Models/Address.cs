@@ -5,30 +5,29 @@ namespace RideAlong.Logic.Models
     public class Address
     {
         [Key]
-        public int id { get; set; }
+        public int Id { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string street { get; set; }
+        public string Street { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string city { get; set; }
+        public string City { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string state { get; set; }
+        public string State { get; set; }
 
         [Required]
         [StringLength(255)]
-        public string country { get; set; }
+        public string Country { get; set; }
 
         [Required]
         [StringLength(20)]
-        public string postal_code { get; set; }
+        public string PostalCode { get; set; }
 
-        public string longitude { get; set; }
-
-        public string latitude { get; set; }
+        public string Longitude { get; set; }
+        public string Latitude { get; set; }
     }
 }

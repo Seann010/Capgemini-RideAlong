@@ -1,11 +1,8 @@
 ﻿document.addEventListener('DOMContentLoaded', function () {
     console.log("[DEBUG] DOM loaded - initializing post form");
 
-    const postForm = document.getElementById('post-form');
-    if (!postForm) {
-        console.error("[ERROR] Post form not found!");
-        return;
-    }
+    const postForm = document.querySelector("#postForm");
+    if (!postForm) return;
 
     const postInput = document.getElementById('post-input');
     const charCount = document.getElementById('char-count');
@@ -115,7 +112,6 @@
             alert(`Comment failed: ${error.message}`);
         }
     };
-
 
     window.toggleLike = async function (postId) {
         const likeButton = document.querySelector(`.post[data-post-id="${postId}"] .like-btn`) ||

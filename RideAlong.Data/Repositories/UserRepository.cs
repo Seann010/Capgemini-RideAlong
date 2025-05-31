@@ -17,6 +17,14 @@ namespace RideAlong.Data.Repositories
         {
             _context = context;
         }
+        public async Task<List<User>> SearchUserByNameOrEmailAsync(string searchTerm)
+        {
+            return await _context.Users
+                .Where(u =>
+                    u.Username.ToLower().Contains(searchTerm.ToLower())||
+                    u.Email.ToLower().Contains(searchTerm.ToLower()))
+                .ToListAsync();
+        }
 
         public async Task<List<User>> GetAllAsync()
         {

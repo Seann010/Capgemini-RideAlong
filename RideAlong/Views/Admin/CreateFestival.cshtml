@@ -1,0 +1,144 @@
+﻿@model RideAlong.Models.FestivalCreateViewModel
+
+@{
+    ViewData["Title"] = "Create Festival";
+}
+
+<link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true" />
+
+<section class="festival-detail-section">
+    <div class="festival-detail-content">
+        <h1 class="festival-title">Create New Festival</h1>
+
+        <form asp-action="CreateFestival" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="festival-info">
+                <p>
+                    <span class="info-label">Festival Name:</span><br />
+                    <input asp-for="Festival.FestivalName" class="form-control" />
+                    <span asp-validation-for="Festival.FestivalName" class="text-danger"></span>
+                </p>
+
+                <p>
+                    <span class="info-label">Music Type:</span><br />
+                    <input asp-for="Festival.MusicType" class="form-control" />
+                    <span asp-validation-for="Festival.MusicType" class="text-danger"></span>
+                </p>
+
+                <p>
+                    <span class="info-label">Description:</span><br />
+                    <textarea asp-for="Festival.Description" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Festival.Description" class="text-danger"></span>
+                </p>
+            </div>
+
+            <h4>Festival Address</h4>
+
+            <div class="form-group">
+                <label>Street / Full Address</label>
+                <input asp-for="Address.Street" id="festivalAddress" class="form-control" placeholder="Click on map to fill" />
+                <span asp-validation-for="Address.Street" class="text-danger"></span>
+            </div>
+
+            <input asp-for="Address.Latitude" type="hidden" id="latitude" />
+            <input asp-for="Address.Longitude" type="hidden" id="longitude" />
+            <input asp-for="Address.City" type="hidden" value="N/A" />
+            <input asp-for="Address.State" type="hidden" value="N/A" />
+            <input asp-for="Address.Country" type="hidden" value="N/A" />
+            <input asp-for="Address.PostalCode" type="hidden" value="0000" />
+
+            <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
+
+            <div class="button-group justify-content-center">
+                <button type="submit" class="cta-button">Create Festival</button>
+            </div>
+        </form>
+
+        <div class="button-group justify-content-center mt-3">
+            <a asp-action="Index" class="list-btn">Back to List</a>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        let map;
+        let festivalMarker = null;
+        let geocoder;
+
+        function initMap() {
+            const netherlands = { lat: 52.1326, lng: 5.2913 };
+
+            map = new google.maps.Map(document.getElementById('map'), {
+                center: netherlands,
+                zoom: 8,
+                mapTypeId: 'roadmap'
+            });
+
+            geocoder = new google.maps.Geocoder();
+
+            const autocomplete = new google.maps.places.Autocomplete(
+                document.getElementById('festivalAddress'),
+                {
+                    types: ['geocode'],
+                    componentRestrictions: { country: 'nl' }
+                }
+            );
+
+            autocomplete.addListener('place_changed', function () {
+                const place = autocomplete.getPlace();
+                if (!place.geometry) {
+                    alert("No details available for input.");
+                    return;
+                }
+
+                setFestivalLocation(place.geometry.location);
+                document.getElementById('latitude').value = place.geometry.location.lat();
+                document.getElementById('longitude').value = place.geometry.location.lng();
+                document.getElementById('festivalAddress').value = place.formatted_address;
+            });
+
+            map.addListener('click', function (event) {
+                setFestivalLocation(event.latLng);
+                reverseGeocode(event.latLng);
+            });
+        }
+
+
+        function setFestivalLocation(location) {
+            if (festivalMarker) {
+                festivalMarker.setMap(null);
+            }
+
+            festivalMarker = new google.maps.Marker({
+                position: location,
+                map: map,
+                draggable: true
+            });
+
+            document.getElementById('latitude').value = location.lat();
+            document.getElementById('longitude').value = location.lng();
+
+            festivalMarker.addListener('dragend', function (event) {
+                document.getElementById('latitude').value = event.latLng.lat();
+                document.getElementById('longitude').value = event.latLng.lng();
+                reverseGeocode(event.latLng);
+            });
+        }
+
+        function reverseGeocode(latLng) {
+            geocoder.geocode({ location: latLng, region: 'nl' }, (results, status) => {
+                if (status === "OK" && results[0]) {
+                    document.getElementById('festivalAddress').value = results[0].formatted_address;
+                }
+            });
+        }
+    </script>
+
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=initMap" async defer></script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
