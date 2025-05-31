@@ -17,12 +17,14 @@ namespace RideAlong.Controllers
         private readonly UserService _userService;
         private readonly JWTService _jwtService;
         private readonly ILogger<AuthController> _logger;
+        private readonly FileService _fileService;
 
-        public AuthController(UserService userService, JWTService jwtService, ILogger<AuthController> logger)
+        public AuthController(UserService userService, JWTService jwtService, ILogger<AuthController> logger, FileService fileService)
         {
             _userService = userService;
             _jwtService = jwtService;
             _logger = logger;
+            _fileService = fileService; 
         }
         public static string GenerateSalt(int size = 32)
         {
@@ -57,6 +59,16 @@ namespace RideAlong.Controllers
                 CreatedAt = DateTime.UtcNow
             };
 
+            _fileService.SaveImageAsync(profilePicture, "wwwroot/image");
+
+            if (await _userService.UsernameExistsAsync(user.Username))
+            {
+                return Conflict("Username already exists.");
+            }
+            if (await _userService.EmailExistsAsync(user.Email))
+            {
+                return Conflict("Email already exists.");
+            }
             await _userService.CreateUserAsync(user);
             return Ok(new { message = "User created" });
         }

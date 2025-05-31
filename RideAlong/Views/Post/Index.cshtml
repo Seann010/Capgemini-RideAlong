@@ -1,5 +1,10 @@
 ﻿@model PostIndexViewModel
 <div class="post-container">
+    <div class="user-profile">
+        <img src="@ViewBag.CurrentUser.avatar" alt="User Avatar" />
+        <span>@ViewBag.CurrentUser.name</span>
+        <span>@ViewBag.CurrentUser.handle</span>
+    </div>
     <div class="post-container-body">
     <div class="header">
         <h1>RideAlong Posts</h1>

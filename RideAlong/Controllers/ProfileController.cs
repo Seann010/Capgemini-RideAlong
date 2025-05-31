@@ -54,8 +54,8 @@ namespace RideAlong.Controllers
             return View(currentUser);
         }
 
-        [HttpPost("UpdateProfile")]
-        public async Task<IActionResult> UpdateProfile(User user, IFormFile profileImage)
+        [HttpPost]
+        public async Task<IActionResult> UpdateProfile(User user , IFormFile pfp)
         {
             // Get current user from cookie every time (don't rely on field)
             var username = HttpContext.Request.Cookies["username"];
@@ -70,7 +70,9 @@ namespace RideAlong.Controllers
                 return NotFound();
             }
 
-            // Update properties
+           
+
+
             existingUser.Email = user.Email;
 
             if (!string.IsNullOrEmpty(user.PasswordHash))
