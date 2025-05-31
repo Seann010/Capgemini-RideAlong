@@ -1,8 +1,31 @@
 ﻿@model IEnumerable<RideAlong.Models.FestivalAddressViewModel>
+﻿@model IEnumerable<RideAlong.Models.FestivalViewModel>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
 <link rel="stylesheet" href="~/css/Index.css" asp-append-version="true" />
 <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css" />
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script>
+    window.festivalsData = @Html.Raw(Json.Serialize(Model));
+    window.searchFestivalsUrl = '@Url.Action("SearchFestivals", "Festival")';
+    window.festivalDetailUrl = '@Url.Action("FestivalDetail", "Festival")';
+</script>
+<script src="~/js/HomeIndex.js"></script>
+<script>
+    window.addEventListener('load', function() {
+        if (typeof google !== 'undefined' && google.maps) {
+            if (typeof myMap === 'function') {
+                myMap();
+            } else {
+                console.error('myMap function is not defined');
+            }
+        } else {
+            console.error('Google Maps API not loaded');
+        }
+    });
+</script>
+<script defer src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=myMap"></script>
 
 <section class="hero-section">
     <div class="hero-content">

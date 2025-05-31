@@ -259,6 +259,34 @@ body {
         color: #fff;
         font-size: 18px;
     }
+.filter-form {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-bottom: 20px;
+
+
+}
+
+.controls.form-control {
+    padding: 8px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+    width: 150px;
+    z-index: 1000; 
+}
+
+.btn-primary {
+    padding: 8px 20px;
+    border-radius: 20px;
+    background-color: #007bff;
+    border: none;
+    color: white;
+}
+
+    .btn-primary:hover {
+        background-color: #0056b3;
+    }
 
 @media (max-width: 768px) {
     .hero-section {
