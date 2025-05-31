@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
 using RideAlong.Models;
@@ -9,23 +10,37 @@ using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
 {
-    public class RidesController : BaseController
+    public class RidesController : Controller, IAsyncActionFilter
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
         private readonly IAddressRepository _addressRepository;
+        private User _currentUser;
+        private readonly UserService   _userService;
 
         public RidesController(
             IRideRepository rideRepository,
             IFestivalRepository festivalRepository,
             IUserRepository userRepository,
             IAddressRepository addressRepository,
-            JWTService jwtService) // Add JWTService here
-            : base(userRepository, jwtService)
+            UserService userService
+            )
         {
             _rideRepository = rideRepository;
             _festivalRepository = festivalRepository;
             _addressRepository = addressRepository;
+            _userService = userService;
+        }
+
+        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        {
+            var username = context.HttpContext.User.Identity?.Name;
+            if (!string.IsNullOrEmpty(username))
+            {
+                _currentUser = await _userService.GetUserByUsernameAsync(username);
+            }
+
+            await next();
         }
 
         public async Task<IActionResult> Index()
@@ -40,35 +55,40 @@ namespace RideAlong.Controllers
             if (ride == null)
                 return NotFound();
 
-            var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
-            ViewBag.CreatorName = creator?.Username ?? "Unknown User";
-            
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
+
+            // var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
+            // ViewBag.CreatorName = creator?.Username ?? "Unknown User";
+
             var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
 
-            ViewBag.StartLocationName = startLocation != null ? 
-                $"{startLocation.city}, {startLocation.state}" : 
+            ViewBag.StartLocationName = startLocation != null ?
+                $"{startLocation.City}, {startLocation.State}" :
                 "Location unavailable";
-            ViewBag.EndLocationName = endLocation != null ? 
-                $"{endLocation.city}, {endLocation.state}" : 
+            ViewBag.EndLocationName = endLocation != null ?
+                $"{endLocation.City}, {endLocation.State}" :
                 "Location unavailable";
 
             var bookings = await _rideRepository.GetBookingsForRideAsync(id);
-            
+
             var bookingViewModels = new List<BookingViewModel>();
-            foreach (var booking in bookings)
-            {
-                var user = await _userRepository.GetByIdAsync(booking.UserId ?? 0);
-                bookingViewModels.Add(new BookingViewModel
-                {
-                    Id = booking.id,
-                    UserId = booking.UserId ?? 0,
-                    UserName = user?.Username ?? "Unknown User",
-                    Status = booking.status,
-                    BookingDate = booking.BookingDate
-                });
-            }
-            
+             foreach (var booking in bookings)
+             {
+                 var user = await _userRepository.GetByIdAsync(booking.UserId ?? 0);
+                 bookingViewModels.Add(new BookingViewModel
+                 {
+                     Id = booking.id,
+                     UserId = booking.UserId ?? 0,
+                     UserName = user?.Username ?? "Unknown User",
+                     Status = booking.status,
+                     BookingDate = booking.BookingDate
+                 });
+             }
+
             ViewBag.RideBookings = bookingViewModels;
             ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
             
@@ -77,11 +97,11 @@ namespace RideAlong.Controllers
             ViewBag.IsAuthenticated = isAuthenticated;
             
             // Only check ownership if the user is authenticated
-            ViewBag.IsRideCreator = isAuthenticated && ride.user_id == CurrentUserId;
+            ViewBag.IsRideCreator = isAuthenticated && ride.user_id == currentUserId;
             ViewBag.IsUserBooked = isAuthenticated && 
-                await _rideRepository.IsUserBookedOnRideAsync(id, CurrentUserId);
+                await _rideRepository.IsUserBookedOnRideAsync(id, currentUserId);
             ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
-            
+
             return View(ride);
         }
 
@@ -121,13 +141,19 @@ namespace RideAlong.Controllers
         {
             try
             {
+
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
+
                 // Add more detailed logging to diagnose the issue
                 Console.WriteLine($"Current user authentication status: {User.Identity.IsAuthenticated}");
                 Console.WriteLine($"Current user name from claims: {User.Identity.Name}");
-                Console.WriteLine($"Before setting: CurrentUserId = {CurrentUserId}, CurrentUser?.Username = {CurrentUser?.Username}");
+                Console.WriteLine($"Before setting: CurrentUserId = {currentUserId}, CurrentUser?.Username = {currentUser?.Username}");
                 
                 // If CurrentUserId is 0, try to get the user directly
-                if (CurrentUserId == 0 && User.Identity.IsAuthenticated)
+                if (currentUserId == 0 && User.Identity.IsAuthenticated)
                 {
                     var username = User.Identity.Name;
                     Console.WriteLine($"Trying to get user by username: {username}");
@@ -147,8 +173,8 @@ namespace RideAlong.Controllers
                 }
                 else
                 {
-                    model.Ride.user_id = CurrentUserId;
-                    Console.WriteLine($"Using CurrentUserId: {CurrentUserId}");
+                    model.Ride.user_id = currentUserId;
+                    Console.WriteLine($"Using CurrentUserId: {currentUserId}");
                 }
                 
                 int? festivalId = model.Ride.FestivalId;
@@ -176,26 +202,17 @@ namespace RideAlong.Controllers
                     return View(model);
                 }
                 
-                // Check if user_id is set before saving
-                if (model.Ride.user_id == 0 || model.Ride.user_id == null)
-                {
-                    Console.WriteLine("WARNING: No user_id set for ride! This will result in unknown driver.");
-                    // You could either:
-                    // 1. Return an error:
-                    ModelState.AddModelError("", "Could not determine your user account. Please try logging out and back in.");
-                    model.festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
-                    return View(model);
-                    
-                    // OR 2. Continue anyway if you want to allow anonymous rides:
-                    // model.Ride.user_id = null;
-                }
+                if (_currentUser == null)
+                return Unauthorized();
+
+                model.Ride.user_id = _currentUser.Id;
                 
                 Console.WriteLine($"Final ride user_id being saved: {model.Ride.user_id}");
                 var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
                 
                 // After adding
                 var savedRide = await _rideRepository.GetByIdAsync(rideId);
-                Console.WriteLine($"Saved ride user_id: {savedRide.user_id}, Expected: {CurrentUserId}");
+                Console.WriteLine($"Saved ride user_id: {savedRide.user_id}, Expected: {currentUserId}");
                 
                 if (rideId > 0)
                 {
@@ -221,9 +238,15 @@ namespace RideAlong.Controllers
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
+
+                
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
                 
             // Only allow editing if the user is the creator or an admin
-            if (ride.user_id != CurrentUserId)
+            if (ride.user_id != currentUserId)
             {
                 TempData["ErrorMessage"] = "You don't have permission to edit this ride.";
                 return RedirectToAction(nameof(Details), new { id = id });
@@ -244,7 +267,7 @@ namespace RideAlong.Controllers
                 StartAddress = startAddress,
                 EndAddress = endAddress,
                 festival = festival,
-                StartAddressFull = $"{startAddress?.street} {startAddress?.city} {startAddress?.state}".Trim()
+                StartAddressFull = $"{startAddress?.Street} {startAddress?.City} {startAddress?.State}".Trim()
             };
 
 
@@ -277,8 +300,8 @@ namespace RideAlong.Controllers
                 var savedEndAddress = await _addressRepository.SaveAsync(model.EndAddress);
 
                 // Update only the editable fields on the existing ride entity
-                existingRide.start_location_id = savedStartAddress.id;
-                existingRide.end_location_id = savedEndAddress.id;
+                existingRide.start_location_id = savedStartAddress.Id;
+                existingRide.end_location_id = savedEndAddress.Id;
                 existingRide.departure_time = model.Ride.departure_time;
                 existingRide.available_seats = model.Ride.available_seats;
                 existingRide.notes = model.Ride.notes;
@@ -301,11 +324,18 @@ namespace RideAlong.Controllers
 
         public async Task<IActionResult> Delete(int id)
         {
+
+            
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
+
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
                 
-            if (ride.user_id != CurrentUserId)
+            if (ride.user_id != currentUserId)
             {
                 TempData["ErrorMessage"] = "You don't have permission to delete this ride.";
                 return RedirectToAction(nameof(Details), new { id = id });
@@ -328,7 +358,13 @@ namespace RideAlong.Controllers
         {
             try
             {
-                if (await _rideRepository.IsUserBookedOnRideAsync(rideId, CurrentUserId))
+                
+            if (_currentUser == null)
+                return Unauthorized();
+
+            int currentUserId = _currentUser.Id;
+
+                if (await _rideRepository.IsUserBookedOnRideAsync(rideId, currentUserId))
                 {
                     TempData["ErrorMessage"] = "You have already booked this ride.";
                     return RedirectToAction(nameof(Details), new { id = rideId });
@@ -348,7 +384,7 @@ namespace RideAlong.Controllers
                     return RedirectToAction(nameof(Details), new { id = rideId });
                 }
                 
-                await _rideRepository.BookRideForUserAsync(rideId, CurrentUserId);
+                await _rideRepository.BookRideForUserAsync(rideId, currentUserId);
                 
                 TempData["SuccessMessage"] = "Ride booked successfully!";
                 
