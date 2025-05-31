@@ -1,11 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using RideAlong.Data;
 using RideAlong.Logic.IRepositories;
 using RideAlong.Logic.Models;
 using RideAlong.Models;
 using System;
-using System.Linq;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
@@ -14,32 +12,88 @@ namespace RideAlong.Controllers
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
+        private readonly IUserRepository _userRepository;
+        private readonly IAddressRepository _addressRepository;
 
-        public RidesController(IRideRepository rideRepository)
+        public RidesController(
+            IRideRepository rideRepository, 
+            IFestivalRepository festivalRepository,
+            IUserRepository userRepository,
+            IAddressRepository addressRepository)
         {
             _rideRepository = rideRepository;
+            _festivalRepository = festivalRepository;
+            _userRepository = userRepository;
+            _addressRepository = addressRepository;
         }
 
-        // GET: Rides
         public async Task<IActionResult> Index()
         {
             var rides = await _rideRepository.GetAllAsync();
             return View(rides);
         }
 
-        // GET: Rides/Details/5
         public async Task<IActionResult> Details(int id)
         {
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
 
+            int currentUserId = 1; // Replace with actual user ID
+            
+            var creator = await _userRepository.GetByIdAsync(ride.user_id ?? 0);
+            ViewBag.CreatorName = creator?.Username ?? "Unknown User";
+            
+            var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
+            var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
+
+            ViewBag.StartLocationName = startLocation != null ? 
+                $"{startLocation.city}, {startLocation.state}" : 
+                "Location unavailable";
+            ViewBag.EndLocationName = endLocation != null ? 
+                $"{endLocation.city}, {endLocation.state}" : 
+                "Location unavailable";
+
+            // Get all bookings for this ride
+            var bookings = await _rideRepository.GetBookingsForRideAsync(id);
+            
+            var bookingViewModels = new List<BookingViewModel>();
+            foreach (var booking in bookings)
+            {
+                var user = await _userRepository.GetByIdAsync(booking.UserId ?? 0);
+                bookingViewModels.Add(new BookingViewModel
+                {
+                    Id = booking.id,
+                    UserId = booking.UserId ?? 0,
+                    UserName = user?.Username ?? "Unknown User",
+                    Status = booking.status,
+                    BookingDate = booking.BookingDate
+                });
+            }
+            
+            ViewBag.RideBookings = bookingViewModels;
+            ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
+            ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, currentUserId);
+            ViewBag.IsRideCreator = ride.user_id == currentUserId;
+            ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
+            
             return View(ride);
         }
 
-        // GET: Rides/Create
         public async Task<IActionResult> Create(int? festivalId)
         {
+            if (!festivalId.HasValue)
+                return BadRequest("Festival ID is required.");
+
+            var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
+            if (festival == null)
+            {
+                return NotFound("Festival not found.");
+            }
+
+            // Fetch the festival address from your address repository
+            var festivalAddress = await _addressRepository.GetByIdAsync(festival.AddressId);
+
             var model = new RideCreateViewModel
             {
                 Ride = new Ride
@@ -47,23 +101,14 @@ namespace RideAlong.Controllers
                     FestivalId = festivalId,
                     departure_time = DateTime.Now
                 },
-                StartAddress = new Address(),
-                festival = new FestivalModel(),
+                StartAddress = new Address(),  // empty start address
+                EndAddress = festivalAddress,  // set festival address as end address
+                festival = festival
             };
-
-            if (festivalId.HasValue)
-            {
-                var festival = await _festivalRepository.GetByIdAsync(festivalId.Value);
-                if (festival == null)
-                {
-                    return NotFound("Festival not found.");
-                }
-
-                model.festival = festival;
-            }
 
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -71,96 +116,50 @@ namespace RideAlong.Controllers
         {
             try
             {
-                // Debug information
-                Console.WriteLine("Ride object:");
-                Console.WriteLine($"- FestivalId: {model.Ride?.FestivalId}");
-                Console.WriteLine($"- departure_time: {model.Ride?.departure_time}");
-                Console.WriteLine($"- available_seats: {model.Ride?.available_seats}");
-                Console.WriteLine($"- user_id: {model.Ride?.user_id}");
-
+                int? festivalId = model.Ride.FestivalId;
+                
+                ModelState.Remove("EndAddress");
+                ModelState.Remove("EndAddress.street");
+                ModelState.Remove("EndAddress.city");
+                ModelState.Remove("EndAddress.state");
+                ModelState.Remove("EndAddress.country");
+                ModelState.Remove("EndAddress.postal_code");
+                ModelState.Remove("EndAddress.latitude");
+                ModelState.Remove("EndAddress.longitude");
+                ModelState.Remove("festival");
+                
                 if (!ModelState.IsValid)
                 {
-                    Console.WriteLine("Form invalid. ModelState errors:");
-                    foreach (var state in ModelState)
-                    {
-                        if (state.Value.Errors.Count > 0)
-                        {
-                            Console.WriteLine($"- {state.Key}: {string.Join(", ", state.Value.Errors.Select(e => e.ErrorMessage))}");
-                        }
-                    }
+                    model.festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
                     return View(model);
                 }
-
-                // Check for null objects
-                if (model.Ride == null)
+                
+                var festival = await _festivalRepository.GetByIdAsync(festivalId ?? 0);
+                if (festival == null)
                 {
-                    ModelState.AddModelError("", "Ride information is missing");
+                    ModelState.AddModelError("", "Festival not found");
                     return View(model);
                 }
-
-                if (model.StartAddress == null)
+                
+                model.Ride.user_id = 1;
+                
+                var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
+                
+                if (rideId > 0)
                 {
-                    ModelState.AddModelError("", "Start address information is missing");
-                    return View(model);
-                }
-
-                if (model.festival == null)
-                {
-                    ModelState.AddModelError("", "End address information is missing");
-                    return View(model);
-                }
-
-                // Validate departure time
-                if (model.Ride.departure_time == default(DateTime))
-                {
-                    model.Ride.departure_time = DateTime.Now;
-                }
-
-                // Set user_id if it's not set
-                if (model.Ride.user_id == null || model.Ride.user_id <= 0)
-                {
-                    // For testing purposes, set a default user ID
-                    model.Ride.user_id = 1; // Replace with actual user ID retrieval in production
-                }
-
-                Console.WriteLine($"Adding ride with FestivalId: {model.Ride.FestivalId}");
-                Console.WriteLine($"Departure time: {model.Ride.departure_time}");
-                Console.WriteLine($"User ID: {model.Ride.user_id}");
-
-                await _rideRepository.AddAsync(model.Ride, model.StartAddress, model.festival);
-                Console.WriteLine("Ride added successfully");
-
-                if (model.Ride.FestivalId.HasValue)
-                {
-                    return RedirectToAction("FestivalDetail", "Festival", new { id = model.Ride.FestivalId });
+                    return RedirectToAction("Details", new { id = rideId });
                 }
                 else
                 {
-                    return RedirectToAction(nameof(Index));
+                    ModelState.AddModelError("", "Failed to create ride. Please try again.");
+                    model.festival = festival;
+                    return View(model);
                 }
-            }
-            catch (DbUpdateException dbEx)
-            {
-                string errorMessage = dbEx.Message;
-                if (dbEx.InnerException != null)
-                {
-                    errorMessage = dbEx.InnerException.Message;
-                }
-
-                Console.WriteLine($"Database error: {errorMessage}");
-                ModelState.AddModelError("", $"Database error: {errorMessage}");
-                return View(model);
             }
             catch (Exception ex)
             {
-                string errorMessage = ex.Message;
-                if (ex.InnerException != null)
-                {
-                    errorMessage = ex.InnerException.Message;
-                }
-
-                Console.WriteLine($"Error creating ride: {errorMessage}");
-                ModelState.AddModelError("", $"Error creating ride: {errorMessage}");
+                ModelState.AddModelError("", $"An error occurred: {ex.Message}");
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
                 return View(model);
             }
         }
@@ -170,23 +169,65 @@ namespace RideAlong.Controllers
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null)
                 return NotFound();
+                
+            if (ride.start_location_id.HasValue)
+            {
+                ViewBag.StartLocation = await _addressRepository.GetByIdAsync(ride.start_location_id.Value);
+            }
 
-            return View(ride);
+            var startAddress = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
+            var endAddress = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
+            var festival = await _festivalRepository.GetByIdAsync(ride.FestivalId ?? 0);
+
+            var model = new RideEditViewModel
+            {
+                Ride = ride,
+                StartAddress = startAddress,
+                EndAddress = endAddress,
+                festival = festival,
+                StartAddressFull = $"{startAddress?.street} {startAddress?.city} {startAddress?.state}".Trim()
+            };
+
+
+            return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Ride ride)
+        public async Task<IActionResult> Edit(int id, RideEditViewModel model)
         {
-            if (id != ride.id)
+            if (id != model.Ride.id)
                 return NotFound();
 
             if (!ModelState.IsValid)
-                return View(ride);
+            {
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
+                return View(model);
+            }
 
             try
             {
-                await _rideRepository.UpdateAsync(ride);
+                // Load the existing ride from DB to preserve user_id and other fields not edited by user
+                var existingRide = await _rideRepository.GetByIdAsync(id);
+                if (existingRide == null)
+                    return NotFound();
+
+                // Save or update addresses first
+                var savedStartAddress = await _addressRepository.SaveAsync(model.StartAddress);
+                var savedEndAddress = await _addressRepository.SaveAsync(model.EndAddress);
+
+                // Update only the editable fields on the existing ride entity
+                existingRide.start_location_id = savedStartAddress.id;
+                existingRide.end_location_id = savedEndAddress.id;
+                existingRide.departure_time = model.Ride.departure_time;
+                existingRide.available_seats = model.Ride.available_seats;
+                existingRide.notes = model.Ride.notes;
+                // **Important: preserve user_id (do not overwrite)**
+
+                // Update the ride in DB
+                await _rideRepository.UpdateAsync(existingRide, savedStartAddress, savedEndAddress);
+
                 return RedirectToAction(nameof(Index));
             }
             catch
@@ -197,6 +238,7 @@ namespace RideAlong.Controllers
                 throw;
             }
         }
+
 
         public async Task<IActionResult> Delete(int id)
         {
@@ -212,6 +254,72 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _rideRepository.DeleteAsync(id);
+            return RedirectToAction(nameof(Index));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> BookRide(int rideId, string returnUrl)
+        {
+            try
+            {
+                int currentUserId = 1; // Replace with actual user ID
+                
+                if (await _rideRepository.IsUserBookedOnRideAsync(rideId, currentUserId))
+                {
+                    TempData["ErrorMessage"] = "You have already booked this ride.";
+                    return RedirectToAction(nameof(Details), new { id = rideId });
+                }
+                
+                var ride = await _rideRepository.GetByIdAsync(rideId);
+                int bookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(rideId);
+                
+                if (ride == null)
+                {
+                    return NotFound();
+                }
+                
+                if (bookedSeats >= ride.available_seats)
+                {
+                    TempData["ErrorMessage"] = "Sorry, this ride is fully booked.";
+                    return RedirectToAction(nameof(Details), new { id = rideId });
+                }
+                
+                await _rideRepository.BookRideForUserAsync(rideId, currentUserId);
+                
+                TempData["SuccessMessage"] = "Ride booked successfully!";
+                
+                if (!string.IsNullOrEmpty(returnUrl))
+                {
+                    return Redirect(returnUrl);
+                }
+                
+                return RedirectToAction(nameof(Details), new { id = rideId });
+            }
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = $"Error booking ride: {ex.Message}";
+                return RedirectToAction(nameof(Details), new { id = rideId });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> UpdateBookingStatus(int bookingId, string status, string returnUrl)
+        {
+            await _rideRepository.UpdateBookingStatusAsync(bookingId, status);
+            
+            if (!string.IsNullOrEmpty(returnUrl))
+            {
+                return Redirect(returnUrl);
+            }
+            
+            var booking = await _rideRepository.GetBookingByIdAsync(bookingId);
+            if (booking?.RideId != null)
+            {
+                return RedirectToAction(nameof(Details), new { id = booking.RideId });
+            }
+            
             return RedirectToAction(nameof(Index));
         }
     }

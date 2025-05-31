@@ -1,5 +1,4 @@
 ﻿@model PostIndexViewModel
-
 <div class="post-container">
     <div class="post-container-body">
     <div class="header">
@@ -37,6 +36,17 @@
             @Html.ValidationMessageFor(m => m.NewPost.Description, "", new { @class = "text-danger" })
             @Html.ValidationMessageFor(m => m.NewPost.FestivalId, "", new { @class = "text-danger" })
         </form>
+            <div class="filter-container" style="margin-bottom: 20px; color: white;">
+                <label for="filter-festival-select">Filter by Festival:</label>
+                <select id="filter-festival-select" class="festival-select">
+                    <option value="">All festivals</option>
+                    @foreach (var festival in ViewBag.Festivals)
+                    {
+                        <option value="@festival.FestivalName">@festival.FestivalName</option>
+                    }
+                </select>
+            </div>
+
     </div>
 
     <div class="posts-container" id="posts-container">
@@ -44,9 +54,19 @@
         {
             <div class="post" data-post-id="@post.Id">
                 <div class="post-header">
-                    <div class="user-avatar">
-                        <img src="@post.UserAvatar" alt="@post.UserName">
-                    </div>
+                        <div class="user-avatar">
+                            @if (!string.IsNullOrEmpty(post.UserAvatar))
+                            {
+                                <img src="@post.UserAvatar" alt="@post.UserName">
+                            }
+                            else
+                            {
+                                <div class="avatar-initial">
+                                    @post.UserName?.Substring(0, 1).ToUpper()
+                                </div>
+                            }
+                        </div>
+
                     <div class="user-info">
                         <div class="user-name">@post.UserName</div>
                             <div class="user-handle">@post.FestivalName | @post.CreatedAt.ToString("g")</div>
@@ -93,9 +113,18 @@
                     {
                         <div class="comment" data-comment-id="@comment.Id">
                             <div class="comment-header">
-                                <div class="user-avatar">
-                                    <img src="@comment.UserAvatar" alt="@comment.UserName">
-                                </div>
+                                    <div class="user-avatar">
+                                        @if (!string.IsNullOrEmpty(post.UserAvatar))
+                                        {
+                                            <img src="@post.UserAvatar" alt="@post.UserName">
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-initial">
+                                                @post.UserName?.Substring(0, 1).ToUpper()
+                                            </div>
+                                        }
+                                    </div>
                                 <div class="user-info">
                                     <div class="user-name">@comment.UserName</div>
                                     <div class="user-handle">@comment.Description</div>
@@ -120,4 +149,45 @@
         }
     </div>
 </div>
-</div>
+
+@section Scripts {
+<script>
+    const filterSelect = document.getElementById('filter-festival-select');
+    const postsContainer = document.getElementById('posts-container');
+    const posts = postsContainer.querySelectorAll('.post');
+
+    const savedFilter = localStorage.getItem('selectedFestivalFilter');
+    if (savedFilter) {
+        filterSelect.value = savedFilter;
+
+        posts.forEach(post => {
+        const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
+        if (!savedFilter || festivalName === savedFilter) {
+            post.style.display = 'block';
+        } else {
+            post.style.display = 'none';
+        }
+        });
+    }
+
+    filterSelect.addEventListener('change', () => {
+        const selectedFestival = filterSelect.value;
+
+        localStorage.setItem('selectedFestivalFilter', selectedFestival);
+
+        posts.forEach(post => {
+        const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
+        if (!selectedFestival || festivalName === selectedFestival) 
+        {
+            post.style.display = 'block';
+        } 
+        else 
+        {
+            post.style.display = 'none';
+        }
+        });
+    });
+
+</script>
+}
+

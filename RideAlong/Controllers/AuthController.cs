@@ -86,7 +86,7 @@ namespace RideAlong.Controllers
                 return BadRequest("User role is required.");
             }
 
-            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email,existingUser.Role);
+            var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email, existingUser.Role);
 
             Response.Cookies.Append("jwt", token, new CookieOptions
             {
@@ -98,7 +98,7 @@ namespace RideAlong.Controllers
 
             return Ok(new { username = existingUser.Username });
         }
-        
+
         [HttpPost]
         public async Task<IActionResult> Logout()
         {

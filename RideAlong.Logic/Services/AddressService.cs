@@ -41,5 +41,9 @@ namespace RideAlong.Logic.Services
         {
             await _addressRepository.DeleteAsync(id);
         }
+        public async Task<Address> SaveAddressAsync(Address address)
+        {
+            return await _addressRepository.SaveAsync(address);
+        }
     }
 }

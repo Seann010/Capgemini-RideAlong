@@ -1,0 +1,119 @@
+@model IEnumerable<RideAlong.Logic.Models.Ride>
+@{
+    var festivalId = ViewBag.FestivalId ?? 0;
+    var festivalName = ViewBag.FestivalName ?? "Festival";
+    var startLocations = ViewBag.StartLocations as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var rideCreators = ViewBag.RideCreators as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var existingContactIds = ViewBag.ExistingContactIds as List<int> ?? new List<int>();
+
+}
+
+<link rel="stylesheet" href="~/css/RideList.css" asp-append-version="true">
+
+<section class="festival-detail-section">
+    <div class="festival-detail-content">
+        <h1 class="festival-title">Rides for @festivalName</h1>
+        
+        @if (Model == null || !Model.Any())
+        {
+            <p class="no-rides-message">No rides found for this festival.</p>
+        }
+        else
+        {
+            <div class="rides-container">
+                <table class="table rides-table">
+                    <thead>
+                        <tr>
+                            <th>From</th>
+                            <th>Driver</th>
+                            <th>Departure</th>
+                            <th>Available Seats</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var ride in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (ride.start_location_id.HasValue)
+                                {
+                                    if (startLocations.TryGetValue(ride.id, out var locationName))
+                                    {
+                                        <span>@locationName</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Location unavailable</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No location set</span>
+                                }
+                            </td>
+                            <td>
+                                @if (ride.user_id.HasValue)
+                                {
+                                    if (rideCreators.TryGetValue(ride.user_id.Value, out var username))
+                                    {
+                                        <span>@username</span>
+                                    }
+                                    else
+                                    {
+                                        <span>Unknown driver</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span>No driver set</span>
+                                }
+                            </td>
+                            <td>@ride.departure_time.ToString("MMM dd, yyyy - h:mm tt")</td>
+                            <td>@ride.available_seats</td>
+                            <td>@(string.IsNullOrEmpty(ride.notes) ? "No notes" : ride.notes)</td>
+                            <td>
+                                <div style="display: flex; flex-direction: column; gap: 10px;">
+                                    <a asp-controller="Rides" asp-action="Details" asp-route-id="@ride.id" class="btn-details">Details</a>
+
+                                    @if (ride.user_id.HasValue)
+                                    {
+                                        if (existingContactIds.Contains(ride.user_id.Value))
+                                        {
+                                            <a href="@Url.Action("Chat", "Chat", new { contactId = ride.user_id })" class="btn-details">Chat</a>
+                                        }
+                                        else
+                                        {
+                                            <form method="post" asp-controller="Chat" asp-action="StartChat" style="margin: 0;">
+                                                <input type="hidden" name="userId" value="@ride.user_id" />
+                                                <button type="submit" class="btn-details">Chat</button>
+                                            </form>
+                                        }
+                                    }
+                                </div>
+                            </td>
+
+
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+        
+        <div class="button-group">
+            <a asp-controller="Rides" asp-action="Create" 
+               asp-route-festivalId="@festivalId" 
+               asp-route-returnUrl="@Context.Request.Path@Context.Request.QueryString"
+               class="cta-button">Offer a Ride</a>
+            <a asp-controller="Festival" asp-action="FestivalDetail" asp-route-id="@festivalId" class="list-btn">Back to Festival</a>
+        </div>
+    </div>
+</section>
+
+<style>
+    td, th {
+        color: white;
+    }
+</style>

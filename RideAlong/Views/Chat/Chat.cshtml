@@ -1,0 +1,151 @@
+﻿@model List<RideAlong.Logic.Models.Message>
+@{
+    var contacts = (List<RideAlong.Logic.Models.Contact>)ViewBag.Contacts;
+    var allUsers = (List<RideAlong.Logic.Models.User>)ViewBag.AllUsers;
+    int userId = (int)ViewBag.UserId;
+    int contactId = ViewBag.ContactId != null ? (int)ViewBag.ContactId : 0;
+    ViewData["Title"] = "Chat";
+}
+
+<div class="chat-parent-container">
+    <div class="chat-container">
+        <!-- Contacts Sidebar -->
+        <div class="contacts-sidebar">
+            <h5>Contacts</h5>
+            @* @if (User.IsInRole("admin")) *@
+            @* { *@
+                <div style="display: flex; justify-content: left; align-items: center; margin-bottom: 20px; gap: 20px">
+                    <h2 class="text-dark mb-0">Chat</h2>
+                    <a href="@Url.Action("Users")" class="btn btn-primary">
+                        ← Find new contacts
+                    </a>
+                </div>
+            @* } *@
+            <ul class="list-unstyled">
+                @if (contacts != null && contacts.Any())
+                {
+                    @foreach (var contact in contacts)
+                    {
+                        var contactUser = allUsers?.FirstOrDefault(u => u.Id == contact.ContactUserId);
+                        <li class="contact-item @(contact.ContactUserId == contactId ? "active-contact" : "")">
+                            <a href="@Url.Action("Chat", new { contactId = contact.ContactUserId })" class="contact-link">
+                                <div class="contact-container">
+                                    <div class="contact-avatar">
+                                        @if (!string.IsNullOrEmpty(contactUser?.ProfilePicture))
+                                        {
+                                            <img src="@contactUser.ProfilePicture" alt="Profile picture" />
+                                        }
+                                        else if (contactUser != null && !string.IsNullOrEmpty(contactUser.Username))
+                                        {
+                                            <div class="avatar-fallback">
+                                                @contactUser.Username.Substring(0, 1).ToUpper()
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="avatar-fallback">?</div>
+                                        }
+                                    </div>
+
+                                    <div class="contact-info">
+                                        <div class="contact-name">@((contactUser != null) ? contactUser.Username : ("User " + contact.ContactUserId))</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                    }
+                }
+                else
+                {
+                    <li class="text-muted">
+                        No contacts yet.
+                        <a href="@Url.Action("Index")" class="text-primary">Find users to chat with</a>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <!-- Chat Window -->
+        <div class="chat-window">
+            @if (contactId != 0)
+            {
+                <div id="discussion" class="chat-messages">
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var msg in Model)
+                        {
+                            <div class="@(msg.SenderId == userId ? "message-sent" : "message-received")">
+                                <div class="message-bubble">
+                                    <div class="message-content">@msg.Content</div>
+                                    <div class="message-time">@(msg.SentAt?.ToString("MMM dd, HH:mm") ?? "Unknown time")</div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <p class="text-muted">No messages yet. Start the conversation!</p>
+                    }
+                </div>
+
+                <form method="post" asp-action="Send" class="message-form">
+                    <input type="hidden" id="displayname" name="receiverId" value="@contactId" />
+                    <input type="text" id="message" name="content" class="message-input" placeholder="Type a message..." required />
+                    <button type="submit" id="SendMessage" class="send-button">Send</button>
+                </form>
+            }
+            else
+            {
+                <div class="no-contact-selected">
+                    <h4>Welcome to Chat!</h4>
+                    <p>Select a contact from the sidebar to start chatting.</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+
+
+    <script>
+        window.onload = function () {
+            var chatMessages = document.querySelector('.chat-messages');
+            if (chatMessages) {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        };
+    </script>
+
+    @* <script> *@
+    @*     var connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); *@
+
+    @*     connection.start().catch(function (err) { *@
+    @*         return console.error(err.toString()); *@
+    @*     }); *@
+
+    @*     document.getElementById("SendMessage").addEventListener("click", function (event) { *@
+    @*         event.preventDefault(); *@
+    @*         var user = document.getElementById("displayname").value.toString(); *@
+    @*         var message = document.getElementById("message").value; *@
+
+    @*         connection.invoke("SendMessage", user, message).catch(function (err) { *@
+    @*             return console.error(err.toString()); *@
+    @*         }); *@
+    @*     }); *@
+
+    @*     connection.on("ReceiveMessage", function (user, message) { *@
+    @*         var encodedMsg = user + ": " + message; *@
+    @*         var li = document.createElement("li"); *@
+    @*         li.textContent = encodedMsg; *@
+
+    @*         var discussion = document.getElementById("discussion"); *@
+    @*         if (discussion) { *@
+    @*             discussion.appendChild(li); *@
+    @*         } *@
+    @*     }); *@
+    @* </script> *@
+}
+

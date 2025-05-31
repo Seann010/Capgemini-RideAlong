@@ -39,11 +39,11 @@ namespace RideAlong.Logic.Services
         {
             await _rideRepository.AddAsync(ride, startAddress, festival);
         }
-
-        public async Task UpdateRideAsync(Ride ride)
+        public async Task UpdateRideAsync(Ride ride, Address startAddress, Address endAddress)
         {
-            await _rideRepository.UpdateAsync(ride);
+            await _rideRepository.UpdateAsync(ride, startAddress, endAddress);
         }
+
 
         public async Task DeleteRideAsync(int id)
         {
@@ -53,6 +53,22 @@ namespace RideAlong.Logic.Services
         public async Task<bool> ExistsAsync(int id)
         {
             return await _rideRepository.ExistsAsync(id);
+        }
+
+        public async Task<List<Ride>> GetRidesByFestivalIdAsync(int festivalId)
+        {
+            var rides = await _rideRepository.GetRidesByFestivalIdAsync(festivalId);
+            
+            Console.WriteLine($"Repository returned {rides.Count} rides for festival {festivalId}");
+            
+            var distinctRides = rides
+                .GroupBy(r => r.id)
+                .Select(g => g.First())
+                .ToList();
+            
+            Console.WriteLine($"After removing duplicates: {distinctRides.Count} distinct rides");
+            
+            return distinctRides;
         }
     }
 }

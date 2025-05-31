@@ -52,6 +52,22 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Addresses.AnyAsync(a => a.Id == id);
         }
+        public async Task<Address> SaveAsync(Address address)
+        {
+            if (address == null) throw new ArgumentNullException(nameof(address));
+
+            if (address.id == 0)
+            {
+                _context.Addresses.Add(address);
+            }
+            else
+            {
+                _context.Addresses.Update(address);
+            }
+
+            await _context.SaveChangesAsync();
+            return address;
+        }
 
     }
 }
