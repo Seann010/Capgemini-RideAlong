@@ -4,7 +4,7 @@ namespace RideAlong.Models
 {
     public class FestivalCreateViewModel
     {
-        public FestivalModel Festival { get; set; }
         public Address Address { get; set; }
+        public FestivalModel Festival { get; set; }
     }
 }

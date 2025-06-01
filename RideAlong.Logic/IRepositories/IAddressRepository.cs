@@ -12,7 +12,7 @@ namespace RideAlong.Logic.IRepositories
         Task<List<Address>> GetAllAsync();
         Task<Address> GetByIdAsync(int id);
         Task<bool> AddressExistsAsync(int addressId);
-        Task AddAsync(Address entity);
+        Task<Address> AddAsync(Address entity);
         Task UpdateAsync(Address entity);
         Task DeleteAsync(int id);
         Task<bool> ExistsAsync(int id);

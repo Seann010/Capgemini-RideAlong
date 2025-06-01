@@ -10,7 +10,8 @@
     <div class="festival-detail-content">
         <h1 class="festival-title">Create New Festival</h1>
 
-        <form asp-action="CreateFestival" method="post">
+        <form method="post" asp-controller="Admin" asp-action="CreateFestival">
+
             @Html.AntiForgeryToken()
 
             <div class="festival-info">
@@ -43,10 +44,11 @@
 
             <input asp-for="Address.Latitude" type="hidden" id="latitude" />
             <input asp-for="Address.Longitude" type="hidden" id="longitude" />
-            <input asp-for="Address.City" type="hidden" value="N/A" />
-            <input asp-for="Address.State" type="hidden" value="N/A" />
-            <input asp-for="Address.Country" type="hidden" value="N/A" />
-            <input asp-for="Address.PostalCode" type="hidden" value="0000" />
+            <input asp-for="Address.City" type="hidden" id="Address_City" />
+            <input asp-for="Address.State" type="hidden" id="Address_State" />
+            <input asp-for="Address.Country" type="hidden" id="Address_Country" />
+            <input asp-for="Address.PostalCode" type="hidden" id="Address_PostalCode" />
+
 
             <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
 
@@ -127,13 +129,26 @@
             });
         }
 
-        function reverseGeocode(latLng) {
+              function reverseGeocode(latLng) {
             geocoder.geocode({ location: latLng, region: 'nl' }, (results, status) => {
                 if (status === "OK" && results[0]) {
+                    const components = results[0].address_components;
+
                     document.getElementById('festivalAddress').value = results[0].formatted_address;
+
+                    const getComponent = (type) => {
+                        const comp = components.find(c => c.types.includes(type));
+                        return comp ? comp.long_name : "";
+                    };
+
+                    document.getElementById('Address_City').value = getComponent("locality");
+                    document.getElementById('Address_State').value = getComponent("administrative_area_level_1");
+                    document.getElementById('Address_Country').value = getComponent("country");
+                    document.getElementById('Address_PostalCode').value = getComponent("postal_code");
                 }
             });
         }
+
     </script>
 
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCJSehP00OJB43RiCeAQSEN34xKJh4HTAY&libraries=places&callback=initMap" async defer></script>

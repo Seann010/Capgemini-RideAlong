@@ -40,6 +40,17 @@ namespace RideAlong.Controllers
         {
             try
             {
+                Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
+
+                foreach (var entry in ModelState)
+                {
+                    foreach (var error in entry.Value.Errors)
+                    {
+                        Console.WriteLine($"[Model Error] {entry.Key}: {error.ErrorMessage}");
+                    }
+                }
+
+
                 if (!ModelState.IsValid)
                 {
                     foreach (var entry in ModelState)
@@ -54,16 +65,17 @@ namespace RideAlong.Controllers
                 }
 
                 
-                await _addressRepository.AddAsync(model.Address);
+                var savedAddress = await _addressRepository.AddAsync(model.Address);
 
                 
-                model.Festival.AddressId = model.Address.Id;
+                model.Festival.AddressId = savedAddress.Id;
+                model.Festival.Picture = "image/festivals/10.jpg";
 
                 
                 await _festivalRepository.AddAsync(model.Festival);
 
                 TempData["SuccessMessage"] = "Festival created successfully!";
-                return RedirectToAction("Index", "Festival");
+                return RedirectToAction("Index", "Home");
             }
             catch (Exception ex)
             {

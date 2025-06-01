@@ -29,10 +29,11 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Addresses.AnyAsync(a => a.Id == addressId);
         }
-        public async Task AddAsync(Address entity)
+        public async Task<Address> AddAsync(Address entity)
         {
             await _context.Addresses.AddAsync(entity);
             await _context.SaveChangesAsync();
+            return entity;
         }
         public async Task UpdateAsync(Address entity)
         {

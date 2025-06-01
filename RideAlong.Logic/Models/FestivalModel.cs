@@ -25,9 +25,9 @@ namespace RideAlong.Logic.Models
         public string Description { get; set; }
 
         [Column("picture")]
-        public string Picture { get; set; }
+        public string? Picture { get; set; }
 
-        public virtual ICollection<Post> Posts { get; set; }
-        public Address Address { get; set; }
+        public virtual ICollection<Post>? Posts { get; set; }
+        public Address? Address { get; set; }
     }
 }
