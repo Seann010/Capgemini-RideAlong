@@ -31,13 +31,13 @@ namespace RideAlong.Controllers
                 },
                 Address = f.Address != null ? new AdressesViewModel
                 {
-                    Street = f.Address.street,
-                    City = f.Address.city,
-                    State = f.Address.state,
-                    Country = f.Address.country,
-                    postal_code = f.Address.postal_code,
-                    Latitude = double.TryParse(f.Address.latitude, out var lat) ? lat : 0,
-                    Longitude = double.TryParse(f.Address.longitude, out var lon) ? lon : 0
+                    Street = f.Address.Street,
+                    City = f.Address.City,
+                    State = f.Address.State,
+                    Country = f.Address.Country,
+                    postal_code = f.Address.PostalCode,
+                    Latitude = double.TryParse(f.Address.Latitude, out var lat) ? lat : 0,
+                    Longitude = double.TryParse(f.Address.Longitude, out var lon) ? lon : 0
                 } : new AdressesViewModel()
             }).ToList();    
             return View(festivalsModel);

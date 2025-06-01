@@ -38,7 +38,7 @@ namespace RideAlong.Logic.Models
         [Required]
         [MaxLength(50)]
         [Column("role")]
-        public string? Role { get; set; } = "User";
+        public string Role { get; set; } = "User";
 
         [Required]
         [Column("created_at")]
@@ -46,7 +46,7 @@ namespace RideAlong.Logic.Models
 
 
         [Column("profilePicture")]
-        public string? ProfilePicture { get; set; }
+        public string ProfilePicture { get; set; }
 
         //public User(string username, string email, string passwordHash, string paswordSalt, string? role = null, string? profilePicture = null)
         //{

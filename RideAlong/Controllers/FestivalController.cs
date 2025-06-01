@@ -83,13 +83,13 @@ namespace RideAlong.Controllers
                 },
                 Address = new AdressesViewModel
                 {
-                    Street = festival.Address.street,
-                    City = festival.Address.city,
-                    State = festival.Address.state,
-                    Country = festival.Address.country,
-                    postal_code = festival.Address.postal_code,
-                    Latitude = double.TryParse(festival.Address.latitude, out var lat) ? lat : 0,
-                    Longitude = double.TryParse(festival.Address.longitude, out var lon) ? lon : 0
+                    Street = festival.Address.Street,
+                    City = festival.Address.City,
+                    State = festival.Address.State,
+                    Country = festival.Address.Country,
+                    postal_code = festival.Address.PostalCode,
+                    Latitude = double.TryParse(festival.Address.Latitude, out var lat) ? lat : 0,
+                    Longitude = double.TryParse(festival.Address.Longitude, out var lon) ? lon : 0
                 },
                 FestivalPictures = festivalPictures?.Select(p => new FestivalPictureViewModel
                 {
@@ -124,7 +124,7 @@ namespace RideAlong.Controllers
                 {
                     var address = await _festivalService.GetAddressByIdAsync(ride.start_location_id.Value);
                     startLocations[ride.id] = address != null ?
-                        $"{address.city}, {address.state}" : "Location unavailable";
+                        $"{address.City}, {address.State}" : "Location unavailable";
                 }
                 else
                 {
@@ -166,7 +166,7 @@ namespace RideAlong.Controllers
                 id = f.FestivalId,
                 label = f.FestivalName,
                 value = f.FestivalName,
-                location = f.Address != null ? $"{f.Address.city}, {f.Address.country}" : "Location unknown"
+                location = f.Address != null ? $"{f.Address.City}, {f.Address.Country}" : "Location unknown"
             }).ToList();
             
             return Json(results);

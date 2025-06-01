@@ -56,7 +56,7 @@ namespace RideAlong.Data.Repositories
         {
             if (address == null) throw new ArgumentNullException(nameof(address));
 
-            if (address.id == 0)
+            if (address.Id == 0)
             {
                 _context.Addresses.Add(address);
             }

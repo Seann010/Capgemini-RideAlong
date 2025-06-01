@@ -46,18 +46,14 @@ namespace RideAlong.Controllers
         public async Task<IActionResult> Index()
         {
             if (_currentUser == null)
-                { return Unauthorized(); }
-
-            int userId = _currentUser.Id;
+                return Unauthorized();
 
             var posts = await _postService.GetAllAsync();
 
             var viewModels = posts.Select(p => new PostViewModel
             {
-                
-
                 Id = p.Id,
-                UserId = p.Id,
+                UserId = p.UserId,
                 FestivalId = p.FestivalId,
                 Description = p.Description,
                 Likes = p.Likes,
@@ -67,62 +63,71 @@ namespace RideAlong.Controllers
                 LikedByMe = false,
                 UserName = _userService.GetUserByIdAsync(p.UserId).Result.Username,
                 UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
-                UserAvatar = _userService.GetUserByIdAsync(p.UserId).Result.ProfilePicture ?? "/image/profiledraft.jpg"
+                UserAvatar = _userService.GetUserByIdAsync(p.UserId).Result.ProfilePicture ?? "/image/default.jpg"
             }).ToList();
 
             var festivals = await _festivalService.GetAllAsync();
             ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
+            ViewBag.CurrentUser = new
+            {
+                id = _currentUser.Id,
+                name = _currentUser.Username,
+                handle = $"@{_currentUser.Username}",
+                avatar = _currentUser.ProfilePicture ?? "/image/profiledraft.jpg"
+            };
 
             var model = new PostIndexViewModel
             {
-                Posts = new List<PostViewModel>(),
+                Posts = viewModels,
                 NewPost = new PostViewModel()
             };
+
             return View(model);
         }
-            //[HttpGet]
-            //public async Task<IActionResult> Index()
-            //{
-            //    var posts = await _postService.GetAllAsync();
-            //    var viewModels = posts.Select(p => new PostViewModel
-            //    {
-            //        Id = p.Id,
-            //        UserId = p.UserId,
-            //        FestivalId = p.FestivalId,
-            //        Description = p.Description,
-            //        Likes = p.Likes,
-            //        CommentId = p.CommentId,
-            //        CreatedAt = p.CreatedAt,
-            //        FestivalName = p.Festival?.FestivalName,
-            //        LikedByMe = false,
-            //        UserName = p.User?.Username ?? $"User {p.UserId}",
-            //        UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
-            //        UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
-            //    }).ToList();
 
-            //    var festivals = await _festivalService.GetAllAsync();
-            //    ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
+        //[HttpGet]
+        //public async Task<IActionResult> Index()
+        //{
+        //    var posts = await _postService.GetAllAsync();
+        //    var viewModels = posts.Select(p => new PostViewModel
+        //    {
+        //        Id = p.Id,
+        //        UserId = p.UserId,
+        //        FestivalId = p.FestivalId,
+        //        Description = p.Description,
+        //        Likes = p.Likes,
+        //        CommentId = p.CommentId,
+        //        CreatedAt = p.CreatedAt,
+        //        FestivalName = p.Festival?.FestivalName,
+        //        LikedByMe = false,
+        //        UserName = p.User?.Username ?? $"User {p.UserId}",
+        //        UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
+        //        UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
+        //    }).ToList();
 
-            //    // Simulate a logged-in user
-            //    var userId = 1;
-            //    ViewBag.CurrentUser = new
-            //    {
-            //        id = userId,
-            //        name = "John Doe",
-            //        handle = "johndoe",
-            //        avatar = "/api/placeholder/48/48"
-            //    };
+        //    var festivals = await _festivalService.GetAllAsync();
+        //    ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
 
-            //    var model = new PostIndexViewModel
-            //    {
-            //        Posts = viewModels,
-            //        NewPost = new PostViewModel()
-            //    };
-            //    return View(model);
-            //}
+        //    // Simulate a logged-in user
+        //    var userId = 1;
+        //    ViewBag.CurrentUser = new
+        //    {
+        //        id = userId,
+        //        name = "John Doe",
+        //        handle = "johndoe",
+        //        avatar = "/api/placeholder/48/48"
+        //    };
 
-            [HttpPost]
+        //    var model = new PostIndexViewModel
+        //    {
+        //        Posts = viewModels,
+        //        NewPost = new PostViewModel()
+        //    };
+        //    return View(model);
+        //}
+
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(PostViewModel model)
         {

@@ -39,11 +39,11 @@ public class HomeController : Controller
             },
             Address = f.Address != null ? new AdressesViewModel
             {
-                Street = f.Address.street,
-                City = f.Address.city,
-                State = f.Address.state,
-                Country = f.Address.country,
-                postal_code = f.Address.postal_code,
+                Street = f.Address.Street,
+                City = f.Address.City,
+                State = f.Address.State,
+                Country = f.Address.Country,
+                postal_code = f.Address.PostalCode,
 
             } : new AdressesViewModel()
         });

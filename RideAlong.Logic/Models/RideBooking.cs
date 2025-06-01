@@ -10,7 +10,7 @@ namespace RideAlong.Logic.Models
         public int id { get; set; }
         
         [Column("user_id")]
-        public int? UserId { get; set; }
+        public int UserId { get; set; }
         
         [Column("ride_id")]
         public int? RideId { get; set; }

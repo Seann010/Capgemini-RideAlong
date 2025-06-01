@@ -86,7 +86,7 @@ namespace RideAlong.Controllers
             }
 
             // Save profile image if uploaded
-            if (profileImage != null && profileImage.Length > 0)
+            if (pfp != null && pfp.Length > 0)
             {
                 // Delete old image if exists
                 if (!string.IsNullOrEmpty(existingUser.ProfilePicture))
@@ -94,7 +94,7 @@ namespace RideAlong.Controllers
                     await _fileService.DeleteImageAsync(existingUser.ProfilePicture);
                 }
 
-                string imagePath = await _fileService.SaveImageAsync(profileImage, "images");
+                string imagePath = await _fileService.SaveImageAsync(pfp, "images");
                 existingUser.ProfilePicture = imagePath;
             }
 

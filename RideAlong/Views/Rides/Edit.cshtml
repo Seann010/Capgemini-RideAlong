@@ -47,22 +47,22 @@
     </div>
 
     <!-- Hidden fields for StartAddress -->
-    <input type="hidden" name="StartAddress.street" id="startStreet" value="@Model.StartAddress?.street" />
-    <input type="hidden" name="StartAddress.city" id="startCity" value="@Model.StartAddress?.city" />
-    <input type="hidden" name="StartAddress.state" id="startState" value="@Model.StartAddress?.state" />
-    <input type="hidden" name="StartAddress.country" id="startCountry" value="@Model.StartAddress?.country" />
-    <input type="hidden" name="StartAddress.postal_code" id="startPostal" value="@Model.StartAddress?.postal_code" />
-    <input type="hidden" name="StartAddress.latitude" id="startLat" value="@Model.StartAddress?.latitude" />
-    <input type="hidden" name="StartAddress.longitude" id="startLng" value="@Model.StartAddress?.longitude" />
+    <input type="hidden" name="StartAddress.street" id="startStreet" value="@Model.StartAddress?.Street" />
+    <input type="hidden" name="StartAddress.city" id="startCity" value="@Model.StartAddress?.City" />
+    <input type="hidden" name="StartAddress.state" id="startState" value="@Model.StartAddress?.State" />
+    <input type="hidden" name="StartAddress.country" id="startCountry" value="@Model.StartAddress?.Country" />
+    <input type="hidden" name="StartAddress.postal_code" id="startPostal" value="@Model.StartAddress?.PostalCode" />
+    <input type="hidden" name="StartAddress.latitude" id="startLat" value="@Model.StartAddress?.Latitude" />
+    <input type="hidden" name="StartAddress.longitude" id="startLng" value="@Model.StartAddress?.Longitude" />
 
     <!-- Hidden fields for EndAddress -->
-    <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.street" />
-    <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.city" />
-    <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.state" />
-    <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.country" />
-    <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.postal_code" />
-    <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.latitude" />
-    <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.longitude" />
+    <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.Street" />
+    <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.City" />
+    <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.State" />
+    <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.Country" />
+    <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.PostalCode" />
+    <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.Latitude" />
+    <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.Longitude" />
 
     <div class="form-group mt-3">
         <button type="submit" class="btn btn-primary">Save Changes</button>
@@ -97,12 +97,12 @@
 
                 geocoder = new google.maps.Geocoder();
 
-                const festivalLat = parseFloat("@Model.EndAddress?.latitude") || 52.1326;
-                const festivalLng = parseFloat("@Model.EndAddress?.longitude") || 5.2913;
+                const festivalLat = parseFloat("@Model.EndAddress?.Latitude") || 52.1326;
+                const festivalLng = parseFloat("@Model.EndAddress?.Longitude") || 5.2913;
                 const festivalPosition = { lat: festivalLat, lng: festivalLng };
 
-                const startLat = parseFloat("@Model.StartAddress?.latitude") || festivalLat;
-                const startLng = parseFloat("@Model.StartAddress?.longitude") || festivalLng;
+                const startLat = parseFloat("@Model.StartAddress?.Latitude") || festivalLat;
+                const startLng = parseFloat("@Model.StartAddress?.Longitude") || festivalLng;
                 const startPosition = { lat: startLat, lng: startLng };
 
                 map = new Map(document.getElementById('map'), {

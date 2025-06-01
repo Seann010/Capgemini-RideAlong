@@ -55,11 +55,11 @@ namespace RideAlong.Controllers
                 Email = model.Email,
                 PasswordHash = passwordHash,
                 PasswordSalt = salt,
-                Role = "user",
-                CreatedAt = DateTime.UtcNow
+                Role = "User",
+                CreatedAt = DateTime.UtcNow,
+                ProfilePicture = "image/default.png"                
             };
 
-            _fileService.SaveImageAsync(profilePicture, "wwwroot/image");
 
             if (await _userService.UsernameExistsAsync(user.Username))
             {

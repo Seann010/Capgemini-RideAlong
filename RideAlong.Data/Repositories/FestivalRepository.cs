@@ -102,7 +102,7 @@ namespace RideAlong.Data.Repositories
                 return await GetAllAsync();
             }
             return await _context.Festivals
-                .Where(f => f.Address.city.Contains(location) || f.Address.state.Contains(location) || f.Address.country.Contains(location))
+                .Where(f => f.Address.City.Contains(location) || f.Address.State.Contains(location) || f.Address.Country.Contains(location))
                 .ToListAsync();
         }   
         public async Task AddAsync(FestivalModel entity)

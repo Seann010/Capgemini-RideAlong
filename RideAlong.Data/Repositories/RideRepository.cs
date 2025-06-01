@@ -88,6 +88,8 @@ namespace RideAlong.Data.Repositories
                 Console.WriteLine("Saving ride...");
                 await _context.SaveChangesAsync();
                 Console.WriteLine($"Ride saved. ID: {ride.id}");
+                await transaction.CommitAsync();
+                return ride.id;
             }
             catch (DbUpdateException ex)
             {
