@@ -85,10 +85,8 @@ namespace RideAlong.Controllers
                     numBytesRequested: 32));
             }
 
-            // Save profile image if uploaded
             if (pfp != null && pfp.Length > 0)
             {
-                // Delete old image if exists
                 if (!string.IsNullOrEmpty(existingUser.ProfilePicture))
                 {
                     await _fileService.DeleteImageAsync(existingUser.ProfilePicture);
@@ -100,7 +98,7 @@ namespace RideAlong.Controllers
 
             await _userService.UpdateUserAsync(existingUser);
             return RedirectToAction("Account");
-        }
     }
+        }
 }
 
