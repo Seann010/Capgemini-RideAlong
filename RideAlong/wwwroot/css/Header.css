@@ -21,9 +21,13 @@ header {
     border-bottom: gray 1px solid;
 }
 
-.container-fluid{
-    padding: 10px;
+.container-fluid {
+    padding: 10px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
+
 
 .logo {
     width: 50px;

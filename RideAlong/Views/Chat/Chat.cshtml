@@ -29,7 +29,7 @@
                                     <div class="contact-avatar">
                                         @if (!string.IsNullOrEmpty(contactUser?.ProfilePicture))
                                         {
-                                            <img src="@contactUser.ProfilePicture" alt="Profile picture" />
+                                            <img src="@contactUser.ProfilePicture" alt="Profile picture" onerror="this.src='/Image/default.jpg'" />
                                         }
                                         else if (contactUser != null && !string.IsNullOrEmpty(contactUser.Username))
                                         {
@@ -55,7 +55,7 @@
                 {
                     <li class="text-muted">
                         No contacts yet.
-                        <a href="@Url.Action("Index")" class="text-primary">Find users to chat with</a>
+                        <a href="@Url.Action("Users")" class="text-primary">Find users to chat with</a>
                     </li>
                 }
             </ul>
