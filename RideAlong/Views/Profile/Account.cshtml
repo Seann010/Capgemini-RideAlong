@@ -20,39 +20,47 @@
 
 <div class="profile-container">
     <div class="main-content">
-        <div class="content-section" id="profile-content">
-            <form asp-action="UpdateProfile" method="post" class="profile-form" enctype="multipart/form-data">
-                <div class="profile-picture">
-                    <img src="@Model.ProfilePicture" alt="Profile Picture" onerror="this.src='/images/default-profile.png'">
-                    <div class="profile-picture-actions">
-                        <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
-                        <button type="button" class="btn-delete" id="deletePhotoBtn">Delete</button>
-                        <!-- Hidden file input -->
-                        <input type="file" id="profileImageInput" name="profileImage" accept="image/*" style="display:none;" />
-                    </div>
+        <form asp-action="UpdateProfile" method="post" class="profile-form" enctype="multipart/form-data">
+            <div class="profile-picture">
+                <img src="@(Model.ProfilePicture ?? "/images/default-profile.png")" alt="Profile Picture">
+                <div class="profile-picture-actions">
+                    <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
+                    <button type="submit" formaction="@Url.Action("DeleteProfilePicture")" class="btn-delete" id="deletePhotoBtn">Delete</button>
+                    <input type="file" id="profileImageInput" name="imageFile" accept="image/*" style="display:none;" />
                 </div>
+            </div>
 
+            <div class="form-group">
+                <label for="Username">User Name</label>
+                <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" readonly />
+            </div>
+
+            <div class="contact-fields">
                 <div class="form-group">
-                    <label for="Username">User Name</label>
-                    <input type="text" id="Username" name="Username" class="form-control" value="@Model.Username" placeholder="eg. alaa.mohamed" />
+                    <label for="Email">Email Address</label>
+                    <input type="email" id="Email" name="Email" class="form-control" value="@Model.Email" required />
                 </div>
-
-                <div class="contact-fields">
-                    <div class="form-group">
-                        <label for="Email">Email Address</label>
-                        <input type="email" id="Email" name="Email" class="form-control" value="@Model.Email" />
-                    </div>
-                    <div class="form-group">
-                        <label for="Password">New Password</label>
-                        <input type="password" id="Password" name="PasswordHash" class="form-control" />
-                    </div>
+                <div class="form-group">
+                    <label for="Password">New Password</label>
+                    <input type="password" id="Password" name="PasswordHash" class="form-control" placeholder="Leave blank to keep current password" />
                 </div>
+            </div>
 
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="alert alert-danger">
+                    @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
                 </div>
-            </form>
+            }
 
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+        <div class="content-section" id="profile-content">
         </div>
 
         <div class="content-section" id="rider-content" style="display:none;">
@@ -62,11 +70,12 @@
         <div class="content-section" id="myCommunity-content" style="display:none;">
             <h2>My Community</h2>
             <p>Community-specific content will be displayed here.</p>
+        </div>
     </div>
 </div>
+
 @section Scripts {
     <script>
-
         document.getElementById("uploadPhotoBtn").addEventListener("click", function () {
             document.getElementById("profileImageInput").click();
         });
@@ -83,11 +92,10 @@
         });
 
         document.querySelectorAll('.sidebar-item').forEach(item => {
-            item.addEventListener('click', function() {
+            item.addEventListener('click', function () {
                 document.querySelectorAll('.sidebar-item').forEach(i => {
                     i.classList.remove('active');
                 });
-
                 this.classList.add('active');
 
                 document.querySelectorAll('.content-section').forEach(section => {
@@ -97,16 +105,6 @@
                 const targetId = this.getAttribute('data-target');
                 document.getElementById(targetId).style.display = 'block';
             });
-        });
-
-        document.getElementById('profile-content').style.display = 'block';
-        document.getElementById('rider-content').style.display = 'block';
-        document.getElementById('myCommunity-content').style.display = 'block';
-
-        document.getElementById('deletePhotoBtn').addEventListener('click', function(){
-            if (confirm('Are you sure you want to remove your profile picture?')) {
-                document.querySelector('.profile-picture img').src = '/images/default-profile.png';
-            }
         });
     </script>
 }

@@ -253,34 +253,44 @@ namespace RideAlong.Controllers
             }
 
             return Json(new { likes = post.Likes });
-        }        [HttpPost]
+        }
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(int postId, int festivalId, string description)
         {
-            var currentUser = await GetCurrentUserAsync();
-            if (currentUser == null)
-            {
-                return Unauthorized();
-            }
-
             try
             {
+                var currentUser = await GetCurrentUserAsync();
+                if (currentUser == null) return Unauthorized();
+
+                var post = await _postService.GetByIdAsync(postId);
+
                 if (_currentUser == null)
                     return Unauthorized();
 
-                var post = await _postService.GetByIdAsync(postId);
+                int userIdDefault = _currentUser.Id;
                 if (post == null) return NotFound();
 
-                await _postService.AddCommentAsync(postId, currentUser.Id, festivalId, description);
+                var newComment = new Post
+                {
+                    UserId = userIdDefault,
+                    FestivalId = festivalId,
+                    Description = description,
+                    CommentId = postId,
+                    CreatedAt = DateTime.UtcNow,
+                    Likes = 0
+                };
+                await _postService.AddCommentAsync(postId, userIdDefault, festivalId, description);
                 TempData["Success"] = "Comment created successfully!";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Comment creation failed");
-                return await ReloadIndexViewWithError("Failed to create comment.");
+                return await ReloadIndexViewWithError("Failed to create comment. Please try again.");
             }
         }
+
 
         private async Task<User> GetCurrentUserAsync()
         {

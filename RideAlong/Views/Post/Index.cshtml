@@ -106,6 +106,7 @@
                     </div>
 
                     <div class="comment-input-area" id="comment-input-@post.Id" style="display: none;">
+                        @* <form class="comment-form" asp-action="AddComment" asp-controller="Post" method="post" onsubmit="submitComment(event, @post.Id)"> *@
                         <form class="comment-form" asp-action="AddComment" asp-controller="Post" method="post" onsubmit="submitComment(event, @post.Id)">
                             @Html.AntiForgeryToken()
                             <input type="hidden" name="FestivalId" value="@post.FestivalId" />
