@@ -28,6 +28,8 @@ namespace RideAlong.Models {
 
         public int? Likes { get; set; }
         public int? CommentId { get; set; }
+        public string PictureUrl { get; set; }
+
         public DateTime CreatedAt { get; set; }
         public bool LikedByMe { get; set; }
     }

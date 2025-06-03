@@ -6,44 +6,48 @@
         @* <span>@ViewBag.CurrentUser.handle</span> *@
     </div>
     <div class="post-container-body">
-    <div class="header">
-        <h1>RideAlong Posts</h1>
-    </div>
-    <div class="post-form">
-        <form id="post-form" asp-action="Create" asp-controller="Post" method="post">
-            @Html.AntiForgeryToken()
-            <textarea id="post-input" name="Description"
-                      placeholder="What's happening at the festival?"
-                      oninput="updateCharCount(this)">@Model.NewPost.Description</textarea>
+        <div class="header">
+            <h1>RideAlong Posts</h1>
+        </div>
+        <div class="post-form">
+            <form id="post-form" asp-action="Create" asp-controller="Post" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <textarea id="post-input" name="Description"
+                          placeholder="What's happening at the festival?"
+                          oninput="updateCharCount(this)">@Model.NewPost.Description</textarea>
 
-            <div class="form-footer">
-                <div class="char-counter">
-                    <span id="char-count">@(Model.NewPost.Description?.Length ?? 0)</span>/500
+                <div class="form-footer">
+                    <div class="char-counter">
+                        <span id="char-count">@(Model.NewPost.Description?.Length ?? 0)</span>/500
+                    </div>
+
+                    <select id="festival-select" name="FestivalId" class="festival-select" required>
+                        <option value="">Select festival</option>
+                        @foreach (var festival in ViewBag.Festivals)
+                        {
+                            <option value="@festival.FestivalId"
+                                    selected="@(Model.NewPost.FestivalId == festival.FestivalId)">
+                                @festival.FestivalName
+                            </option>
+                        }
+                    </select>
+
+                    <div class="form-field">
+                        <label for="imageFile">Upload Image (Optional)</label>
+                        <input type="file" name="imageFile" class="form-control" accept="image/*" onchange="previewImage(event)" />
+                        <div id="imagePreview" style="margin-top: 10px;"></div>
+                        <span class="text-danger" id="imageFileValidation"></span>
+                    </div>
+
+                    <button id="post-button" class="post-btn" type="submit">
+                        Post
+                    </button>
                 </div>
 
-                <select id="festival-select" name="FestivalId" class="festival-select" required>
-                    <option value="">Select festival</option>
-                    @foreach (var festival in ViewBag.Festivals)
-                    {
-                        <option value="@festival.FestivalId"
-                                selected="@(Model.NewPost.FestivalId == festival.FestivalId)">
-                            @festival.FestivalName
-                        </option>
-                    }
-                </select>
+                @Html.ValidationMessageFor(m => m.NewPost.Description, "", new { @class = "text-danger" })
+                @Html.ValidationMessageFor(m => m.NewPost.FestivalId, "", new { @class = "text-danger" })
+            </form>
 
-                <button id="post-button" class="post-btn" type="submit">
-                    Post
-                </button>
-                    @* <button id="post-button" class="post-btn" type="submit" *@
-                    @*         disabled="@(string.IsNullOrEmpty(Model.NewPost.Description) || Model.NewPost.FestivalId == null)"> *@
-                    @*     Post *@
-                    @* </button> *@
-            </div>
-
-            @Html.ValidationMessageFor(m => m.NewPost.Description, "", new { @class = "text-danger" })
-            @Html.ValidationMessageFor(m => m.NewPost.FestivalId, "", new { @class = "text-danger" })
-        </form>
             <div class="filter-container" style="margin-bottom: 20px; color: white;">
                 <label for="filter-festival-select">Filter by Festival:</label>
                 <select id="filter-festival-select" class="festival-select">
@@ -54,14 +58,13 @@
                     }
                 </select>
             </div>
+        </div>
 
-    </div>
-
-    <div class="posts-container" id="posts-container">
-        @foreach (var post in Model.Posts.Where(p => p.CommentId == null))
-        {
-            <div class="post" data-post-id="@post.Id">
-                <div class="post-header">
+        <div class="posts-container" id="posts-container">
+            @foreach (var post in Model.Posts.Where(p => p.CommentId == null))
+            {
+                <div class="post" data-post-id="@post.Id">
+                    <div class="post-header">
                         <div class="user-avatar">
                             @if (!string.IsNullOrEmpty(post.UserAvatar))
                             {
@@ -75,127 +78,177 @@
                             }
                         </div>
 
-                    <div class="user-info">
-                        <div class="user-name">@post.UserName</div>
+                        <div class="user-info">
+                            <div class="user-name">@post.UserName</div>
                             <div class="user-handle">@post.FestivalName | @post.CreatedAt.ToString("g")</div>
+                        </div>
                     </div>
-                </div>
-                @* <div class="festival-tag">@post.FestivalName</div> *@
-                <div class="post-content">@post.Description</div>
-                @* <div class="post-time">@post.CreatedAt.ToString("g")</div> *@
-                <div class="post-actions">
-                    <button class="action-btn comment-btn" onclick="toggleCommentInput(@post.Id)">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M21 12C21 16.9706 16.9706 21 12 21C10.2289 21 8.56734 20.5308 7.15369 19.7023L3 21L4.29066 16.8571C3.46602 15.4425 3 13.7836 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        Comment
-                    </button>
-                    <button class="action-btn like-btn @(post.LikedByMe ? "active" : "")" onclick="toggleLike(@post.Id)">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="currentColor" fill="@(post.LikedByMe ? "currentColor" : "none")" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                        <span class="like-count">@(post.Likes ?? 0)</span>
-                    </button>
-                    @* <button class="action-btn share-btn"> *@
-                    @*     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> *@
-                    @*         <path d="M18 8C19.6569 8 21 6.65685 21 5C21 3.34315 19.6569 2 18 2C16.3431 2 15 3.34315 15 5C15 6.65685 16.3431 8 18 8Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                    @*         <path d="M6 15C7.65685 15 9 13.6569 9 12C9 10.3431 7.65685 9 6 9C4.34315 9 3 10.3431 3 12C3 13.6569 4.34315 15 6 15Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                    @*         <path d="M18 22C19.6569 22 21 20.6569 21 19C21 17.3431 19.6569 16 18 16C16.3431 16 15 17.3431 15 19C15 20.6569 18 22Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                    @*         <path d="M8.59 13.51L15.42 17.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                    @*         <path d="M15.41 6.51L8.59 10.49" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                    @*     </svg> *@
-                    @*     Share *@
-                    @* </button> *@
-                </div>
-                <div class="comment-input-area" id="comment-input-@post.Id" style="display: none;">
-                    <form class="comment-form" asp-action="AddComment" asp-controller="Post" method="post" onsubmit="submitComment(event, @post.Id)">
-                        @Html.AntiForgeryToken()
-                        <input type="hidden" name="FestivalId" value="@post.FestivalId" />
-                        <input type="hidden" name="PostId" value="@post.Id" />
-                        <textarea name="Description" placeholder="Write a comment..." required></textarea>
-                        <button type="submit" class="comment-submit-btn">Submit Comment</button>
-                    </form>
-                </div>
-                <div class="comments-section">
-                    @foreach (var comment in Model.Posts.Where(c => c.CommentId == post.Id))
+
+                    <div class="post-content">@post.Description</div>
+
+                    @* Display post image if available *@
+                    @if (!string.IsNullOrEmpty(post.PictureUrl))
                     {
-                        <div class="comment" data-comment-id="@comment.Id">
-                            <div class="comment-header">
+                        <div class="post-image">
+                            <img src="@post.PictureUrl" alt="Post image" style="max-width: 100%; height: auto; border-radius: 8px; margin: 10px 0;" onerror="this.style.display='none'">
+                        </div>
+                    }
+
+                    <div class="post-actions">
+                        <button class="action-btn comment-btn" onclick="toggleCommentInput(@post.Id)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 12C21 16.9706 16.9706 21 12 21C10.2289 21 8.56734 20.5308 7.15369 19.7023L3 21L4.29066 16.8571C3.46602 15.4425 3 13.7836 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            Comment
+                        </button>
+                        <button class="action-btn like-btn @(post.LikedByMe ? "active" : "")" onclick="toggleLike(@post.Id)">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="currentColor" fill="@(post.LikedByMe ? "currentColor" : "none")" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <span class="like-count">@(post.Likes ?? 0)</span>
+                        </button>
+                    </div>
+
+                    <div class="comment-input-area" id="comment-input-@post.Id" style="display: none;">
+                        <form class="comment-form" asp-action="AddComment" asp-controller="Post" method="post" onsubmit="submitComment(event, @post.Id)">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="FestivalId" value="@post.FestivalId" />
+                            <input type="hidden" name="PostId" value="@post.Id" />
+                            <textarea name="Description" placeholder="Write a comment..." required></textarea>
+                            <button type="submit" class="comment-submit-btn">Submit Comment</button>
+                        </form>
+                    </div>
+
+                    <div class="comments-section">
+                        @foreach (var comment in Model.Posts.Where(c => c.CommentId == post.Id))
+                        {
+                            <div class="comment" data-comment-id="@comment.Id">
+                                <div class="comment-header">
                                     <div class="user-avatar">
-                                        @if (!string.IsNullOrEmpty(post.UserAvatar))
+                                        @if (!string.IsNullOrEmpty(comment.UserAvatar))
                                         {
-                                            <img src="@post.UserAvatar" alt="@post.UserName" onerror="this.src='/Image/default.jpg'">
+                                            <img src="@comment.UserAvatar" alt="@comment.UserName" onerror="this.src='/Image/default.jpg'">
                                         }
                                         else
                                         {
                                             <div class="avatar-initial">
-                                                @post.UserName?.Substring(0, 1).ToUpper()
+                                                @comment.UserName?.Substring(0, 1).ToUpper()
                                             </div>
                                         }
                                     </div>
-                                <div class="user-info">
-                                    <div class="user-name">@comment.UserName</div>
-                                    <div class="user-handle">@comment.Description</div>
+                                    <div class="user-info">
+                                        <div class="user-name">@comment.UserName</div>
+                                        <div class="user-handle">@comment.CreatedAt.ToString("g")</div>
+                                    </div>
+                                </div>
+                                <div class="comment-body">
+                                    <div class="comment-content">@comment.Description</div>
                                 </div>
                             </div>
-                            <div class="comment-body">
-                                @* <div class="comment-content">@comment.Description</div> *@
-                                @* <div class="comment-time">@comment.CreatedAt.ToString("g")</div> *@
-                                @* <div class="comment-actions"> *@
-                                @*     <button class="action-btn like-btn @(comment.LikedByMe ? "active" : "")" onclick="toggleLike(@comment.Id)"> *@
-                                @*         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"> *@
-                                @*             <path d="M12 21.35L10.55 20.03C5.4 15.36 2 12.28 2 8.5C2 5.42 4.42 3 7.5 3C9.24 3 10.91 3.81 12 5.09C13.09 3.81 14.76 3 16.5 3C19.58 3 22 5.42 22 8.5C22 12.28 18.6 15.36 13.45 20.04L12 21.35Z" stroke="currentColor" fill="@(comment.LikedByMe ? "currentColor" : "none")" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /> *@
-                                @*         </svg> *@
-                                @*         <span class="like-count">@(comment.Likes ?? 0)</span> *@
-                                @*     </button> *@
-                                @* </div> *@
-                            </div>
-                        </div>
-                    }
+                        }
+                    </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     </div>
-</div>
 
-@section Scripts {
-<script>
-    const filterSelect = document.getElementById('filter-festival-select');
-    const postsContainer = document.getElementById('posts-container');
-    const posts = postsContainer.querySelectorAll('.post');
+    @section Scripts {
+        <script>
+            const filterSelect = document.getElementById('filter-festival-select');
+            const postsContainer = document.getElementById('posts-container');
+            const posts = postsContainer.querySelectorAll('.post');
 
-    const savedFilter = localStorage.getItem('selectedFestivalFilter');
-    if (savedFilter) {
-        filterSelect.value = savedFilter;
+            const savedFilter = localStorage.getItem('selectedFestivalFilter');
+            if (savedFilter) {
+                filterSelect.value = savedFilter;
+                posts.forEach(post => {
+                    const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
+                    if (!savedFilter || festivalName === savedFilter) {
+                        post.style.display = 'block';
+                    } else {
+                        post.style.display = 'none';
+                    }
+                });
+            }
 
-        posts.forEach(post => {
-        const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
-        if (!savedFilter || festivalName === savedFilter) {
-            post.style.display = 'block';
-        } else {
-            post.style.display = 'none';
-        }
-        });
+            filterSelect.addEventListener('change', () => {
+                const selectedFestival = filterSelect.value;
+                localStorage.setItem('selectedFestivalFilter', selectedFestival);
+                posts.forEach(post => {
+                    const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
+                    if (!selectedFestival || festivalName === selectedFestival) {
+                        post.style.display = 'block';
+                    } else {
+                        post.style.display = 'none';
+                    }
+                });
+            });
+
+            function previewImage(event) {
+                const file = event.target.files[0];
+                const preview = document.getElementById('imagePreview');
+
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        preview.innerHTML = `<img src="${e.target.result}" style="max-width: 200px; max-height: 200px; border-radius: 8px;" alt="Preview">`;
+                    }
+                    reader.readAsDataURL(file);
+                } else {
+                    preview.innerHTML = '';
+                }
+            }
+                        document.getElementById('post-form').addEventListener('submit', function(e) {
+                const description = document.getElementById('post-input').value.trim();
+                const festivalSelect = document.getElementById('festival-select');
+
+                if (!description || description.length > 500) {
+                    e.preventDefault();
+                    alert('Please enter a valid description (1-500 characters)');
+                    return;
+                }
+
+                if (!festivalSelect.value) {
+                    e.preventDefault();
+                    alert('Please select a festival');
+                    return;
+                }
+
+                const fileInput = document.querySelector('input[name="imageFile"]');
+                if (fileInput.files.length > 0) {
+                    const file = fileInput.files[0];
+                    const validTypes = ['image/jpeg', 'image/png', 'image/gif'];
+                    if (!validTypes.includes(file.type)) {
+                        e.preventDefault();
+                        alert('Only JPG, PNG, and GIF images are allowed');
+                        return;
+                    }
+
+                    if (file.size > 5 * 1024 * 1024) {
+                        e.preventDefault();
+                        alert('Image file size must be less than 5MB');
+                        return;
+                    }
+                }
+            });
+            function updateCharCount(textarea) {
+                const charCount = document.getElementById('char-count');
+                charCount.textContent = textarea.value.length;
+            }
+
+            function toggleCommentInput(postId) {
+                const commentInput = document.getElementById(`comment-input-${postId}`);
+                commentInput.style.display = commentInput.style.display === 'none' ? 'block' : 'none';
+            }
+
+            function toggleLike(postId) {
+                // Implement like functionality
+                console.log('Toggle like for post:', postId);
+            }
+
+            function submitComment(event, postId) {
+                // You can add additional validation or processing here if needed
+                console.log('Submitting comment for post:', postId);
+            }
+        </script>
     }
-
-    filterSelect.addEventListener('change', () => {
-        const selectedFestival = filterSelect.value;
-
-        localStorage.setItem('selectedFestivalFilter', selectedFestival);
-
-        posts.forEach(post => {
-        const festivalName = post.querySelector('.user-handle').textContent.split('|')[0].trim();
-        if (!selectedFestival || festivalName === selectedFestival) 
-        {
-            post.style.display = 'block';
-        } 
-        else 
-        {
-            post.style.display = 'none';
-        }
-        });
-    });
-
-</script>
-}
-

@@ -28,4 +28,8 @@
     <ProjectReference Include="..\RideAlong.Data\RideAlong.Data.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="wwwroot\image\posts\" />
+  </ItemGroup>
+
 </Project>

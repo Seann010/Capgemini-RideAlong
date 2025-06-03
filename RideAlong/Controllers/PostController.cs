@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Hosting;
+using System.Reflection;
 
 namespace RideAlong.Controllers
 {
@@ -20,15 +21,16 @@ namespace RideAlong.Controllers
         private readonly FestivalService _festivalService;
         private readonly UserService _userService;
         private readonly ILogger<PostController> _logger;
+        private readonly IWebHostEnvironment webHostEnvironment;
         private User _currentUser;
 
-        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger, UserService userService)
+        public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger, UserService userService, IWebHostEnvironment webHostEnvironment)
         {
             _postService = postService;
             _festivalService = festivalService;
             _userService = userService;
             _logger = logger;
-            _userService = userService;
+            this.webHostEnvironment = webHostEnvironment;
         }
 
         public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
@@ -60,10 +62,11 @@ namespace RideAlong.Controllers
                 CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
+                PictureUrl = p.PictureUrl ?? "/image/default-post.jpg",
                 LikedByMe = false,
                 UserName = _userService.GetUserByIdAsync(p.UserId).Result.Username,
                 UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
-                UserAvatar = _userService.GetUserByIdAsync(p.UserId).Result.ProfilePicture ?? "/image/default.jpg"
+                UserAvatar = _userService.GetUserByIdAsync(p.UserId).Result.ProfilePicture ?? "/image/default.jpg",
             }).ToList();
 
             var festivals = await _festivalService.GetAllAsync();
@@ -86,87 +89,83 @@ namespace RideAlong.Controllers
             return View(model);
         }
 
-        //[HttpGet]
-        //public async Task<IActionResult> Index()
-        //{
-        //    var posts = await _postService.GetAllAsync();
-        //    var viewModels = posts.Select(p => new PostViewModel
-        //    {
-        //        Id = p.Id,
-        //        UserId = p.UserId,
-        //        FestivalId = p.FestivalId,
-        //        Description = p.Description,
-        //        Likes = p.Likes,
-        //        CommentId = p.CommentId,
-        //        CreatedAt = p.CreatedAt,
-        //        FestivalName = p.Festival?.FestivalName,
-        //        LikedByMe = false,
-        //        UserName = p.User?.Username ?? $"User {p.UserId}",
-        //        UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
-        //        UserAvatar = p.User?.ProfilePicture ?? "/image/profiledraft.jpg"
-        //    }).ToList();
-
-        //    var festivals = await _festivalService.GetAllAsync();
-        //    ViewBag.Festivals = festivals.Select(f => new { f.FestivalId, f.FestivalName }).ToList();
-
-        //    // Simulate a logged-in user
-        //    var userId = 1;
-        //    ViewBag.CurrentUser = new
-        //    {
-        //        id = userId,
-        //        name = "John Doe",
-        //        handle = "johndoe",
-        //        avatar = "/api/placeholder/48/48"
-        //    };
-
-        //    var model = new PostIndexViewModel
-        //    {
-        //        Posts = viewModels,
-        //        NewPost = new PostViewModel()
-        //    };
-        //    return View(model);
-        //}
-
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(PostViewModel model)
+        public async Task<IActionResult> Create(PostViewModel model, IFormFile imageFile)
         {
-            ModelState.Remove("UserName");
-            ModelState.Remove("UserHandle");
-            ModelState.Remove("UserAvatar");
-            ModelState.Remove("FestivalName");
-
-            if (!ModelState.IsValid)
-            {
-                return await ReloadIndexViewWithError("Please select a festival and enter a description");
-            }
-            var currentUsername = HttpContext.User.Identity?.Name;
-            if (string.IsNullOrEmpty(currentUsername))
-            {
-                return RedirectToAction("Login", "Home");
-            }
-            var currentUser = await _userService.GetUserByUsernameAsync(currentUsername);
-            if (currentUser == null)
-            {
-                return RedirectToAction("Login", "Home");
-            }   
-
             try
             {
-                if (_currentUser == null)
-                    return Unauthorized();
+                ModelState.Remove("UserName");
+                ModelState.Remove("UserHandle");
+                ModelState.Remove("UserAvatar");
+                ModelState.Remove("FestivalName");
 
-                int userId = _currentUser.Id;
+                if (!ModelState.IsValid)
+                {
+                    var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                    _logger.LogWarning("Model validation failed: {Errors}", string.Join(", ", errors));
+                    return await ReloadIndexViewWithError("Please select a festival and enter a description");
+                }
+
+                if (_currentUser == null)
+                {
+                    _logger.LogWarning("Current user is null during post creation");
+                    return RedirectToAction("Login", "Home");
+                }
+
+                if (imageFile != null && imageFile.Length > 0)
+                {
+                    var validExtensions = new[] { ".jpg", ".jpeg", ".png", ".gif" };
+                    var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+
+                    if (!validExtensions.Contains(extension))
+                    {
+                        return await ReloadIndexViewWithError("Invalid image file type. Only JPG, JPEG, PNG, and GIF are allowed.");
+                    }
+
+                    if (imageFile.Length > 5 * 1024 * 1024) 
+                    {
+                        return await ReloadIndexViewWithError("Image file size must be less than 5MB.");
+                    }
+                }
 
                 var post = new Post
                 {
-                    UserId = currentUser.Id,
+                    UserId = _currentUser.Id,
                     FestivalId = model.FestivalId.Value,
                     Description = model.Description.Trim(),
                     CommentId = model.CommentId,
                     Likes = 0,
-                    CreatedAt = DateTime.UtcNow
+                    CreatedAt = DateTime.UtcNow,
+                    PictureUrl = null
                 };
+
+                if (imageFile != null && imageFile.Length > 0)
+                {
+                    try
+                    {
+                        string uploadFolder = Path.Combine(webHostEnvironment.WebRootPath, "image", "posts");
+                        if (!Directory.Exists(uploadFolder))
+                        {
+                            Directory.CreateDirectory(uploadFolder);
+                        }
+
+                        string uniqueFileName = Guid.NewGuid().ToString() + Path.GetExtension(imageFile.FileName);
+                        string filePath = Path.Combine(uploadFolder, uniqueFileName);
+
+                        using (var stream = new FileStream(filePath, FileMode.Create))
+                        {
+                            await imageFile.CopyToAsync(stream);
+                        }
+
+                        post.PictureUrl = $"/image/posts/{uniqueFileName}";
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogError(ex, "Error uploading image");
+                        return await ReloadIndexViewWithError("Error uploading image. Please try again.");
+                    }
+                }
 
                 await _postService.AddAsync(post);
                 TempData["Success"] = "Post created successfully!";
@@ -175,7 +174,7 @@ namespace RideAlong.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Post creation failed");
-                return await ReloadIndexViewWithError("Failed to create post. Please try again.");
+                return await ReloadIndexViewWithError("An unexpected error occurred. Please try again.");
             }
         }
 
@@ -199,6 +198,7 @@ namespace RideAlong.Controllers
                 CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
+                PictureUrl = p.PictureUrl, 
                 LikedByMe = false,
                 UserName = _userService.GetUserByIdAsync(p.UserId).Result.Username,
                 UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
@@ -216,32 +216,6 @@ namespace RideAlong.Controllers
             return View("Index", model);
         }
 
-        [HttpGet]
-        public async Task<IActionResult> Details(int id)
-        {
-            if (_currentUser == null)
-                return Unauthorized();
-
-            var post = await _postService.GetByIdAsync(id);
-            if (post == null) return NotFound();
-
-            var viewModel = new PostViewModel
-            {
-                Id = post.Id,
-                UserId = post.Id,
-                FestivalId = post.FestivalId,
-                Description = post.Description,
-                Likes = post.Likes,
-                CommentId = post.CommentId,
-                CreatedAt = post.CreatedAt,
-                FestivalName = post.Festival?.FestivalName ?? "Unknown Festival",
-                LikedByMe = false,
-                UserName = _userService.GetUserByIdAsync(post.UserId).Result.Username,
-                UserHandle = post.User?.Username != null ? $"@{post.User.Username}" : $"user{post.UserId}",
-                UserAvatar = _userService.GetUserByIdAsync(post.UserId).Result.ProfilePicture ?? "/image/profiledraft.jpg"
-            };
-            return View(viewModel);
-        }
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Like(int postId)
@@ -302,28 +276,12 @@ namespace RideAlong.Controllers
 
             try
             {
-            if (_currentUser == null)
+                if (_currentUser == null)
                     return Unauthorized();
 
-                int userIdDefault = _currentUser.Id;
-
-              
-                if (currentUser == null) return Unauthorized();
-
                 var post = await _postService.GetByIdAsync(postId);
-
-        
                 if (post == null) return NotFound();
-               
-                var newComment = new Post
-                {
-                    UserId = currentUser.Id,
-                    FestivalId = festivalId,
-                    Description = description.Trim(),
-                    CommentId = postId,
-                    CreatedAt = DateTime.UtcNow,
-                    Likes = 0
-                };  
+
                 await _postService.AddCommentAsync(postId, currentUser.Id, festivalId, description);
                 TempData["Success"] = "Comment created successfully!";
                 return RedirectToAction(nameof(Index));
@@ -334,35 +292,6 @@ namespace RideAlong.Controllers
                 return await ReloadIndexViewWithError("Failed to create comment.");
             }
         }
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> AddComment(int postId, int userId, int festivalId, string description)
-        //{
-        //    try
-        //    {
-        //        var post = await _postService.GetByIdAsync(postId);
-        //        var userIdDefault = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
-        //        if (post == null) return NotFound();
-        //        //var userIdDefault = 1;
-        //        var newComment = new Post
-        //        {
-        //            UserId = userIdDefault,
-        //            FestivalId = festivalId,
-        //            Description = description,
-        //            CommentId = postId,
-        //            CreatedAt = DateTime.UtcNow,
-        //            Likes = 0
-        //        };
-        //        await _postService.AddCommentAsync(postId, userIdDefault, festivalId, description);
-        //        TempData["Success"] = "Comment created successfully!";
-        //        return RedirectToAction(nameof(Index));
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Comment creation failed");
-        //        return await ReloadIndexViewWithError("Failed to create comment. Please try again.");
-        //    }
-        //}
 
         private async Task<User> GetCurrentUserAsync()
         {

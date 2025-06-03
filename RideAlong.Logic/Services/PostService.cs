@@ -39,7 +39,7 @@ namespace RideAlong.Logic.Services
 
         public async Task AddAsync(Post post)
         {
-            _logger.LogInformation("AddAsync started");
+            _logger.LogInformation("AddAsync started for post by user {UserId}", post.UserId);
 
             if (post == null)
             {
@@ -47,20 +47,29 @@ namespace RideAlong.Logic.Services
                 throw new ArgumentNullException(nameof(post));
             }
 
-            if (!await _festivalRepository.ExistsAsync(post.FestivalId))
+            try
             {
-                _logger.LogError($"Festival {post.FestivalId} doesn't exist");
-                throw new ArgumentException("Festival does not exist", nameof(post.FestivalId));
-            }
+                if (!await _festivalRepository.ExistsAsync(post.FestivalId))
+                {
+                    _logger.LogError("Festival {FestivalId} doesn't exist", post.FestivalId);
+                    throw new ArgumentException("Festival does not exist", nameof(post.FestivalId));
+                }
 
-            if (post.UserId == 0)
+                if (post.UserId == 0)
+                {
+                    _logger.LogError("User ID is 0");
+                    throw new ArgumentException("User ID cannot be zero", nameof(post.UserId));
+                }
+
+                _logger.LogInformation("Adding post with description: {Description}", post.Description);
+                await _postRepository.AddAsync(post);
+                _logger.LogInformation("Post added successfully with ID {PostId}", post.Id);
+            }
+            catch (Exception ex)
             {
-                _logger.LogError("User ID is 0");
-                throw new ArgumentException("User ID cannot be zero", nameof(post.UserId));
+                _logger.LogError(ex, "Error adding post");
+                throw;
             }
-
-            await _postRepository.AddAsync(post);
-            _logger.LogInformation("Post added successfully");
         }
         public async Task<Post> GetPostLikeAsync(int postId, int userId)
         {

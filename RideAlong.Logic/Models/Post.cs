@@ -55,6 +55,8 @@ namespace RideAlong.Logic.Models
 
         [Column("created_at")]
         public DateTime CreatedAt { get; set; }
+        [Column("PictureUrl")]
+        public string? PictureUrl { get; set; }  
 
         [ForeignKey("FestivalId")]
         public virtual FestivalModel Festival { get; set; }
