@@ -101,13 +101,16 @@ namespace RideAlong.Controllers
                     Status = booking.status,
                     BookingDate = booking.BookingDate
                 });
-            }            ViewBag.RideBookings = bookingViewModels;
+            }            
+            ViewBag.RideBookings = bookingViewModels;
             ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
             ViewBag.IsAuthenticated = User.Identity?.IsAuthenticated ?? false;
             ViewBag.IsRideCreator = ride.user_id == GetCurrentUserId();
             ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, GetCurrentUserId());
             ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
 
+            var creator = await _userRepository.GetByIdAsync((int)ride.user_id);
+            ViewBag.CreatorName = creator?.Username ?? "Unknown User";
             return View(ride);
         }
 
