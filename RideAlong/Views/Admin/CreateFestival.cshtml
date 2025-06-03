@@ -6,6 +6,7 @@
 
 <link rel="stylesheet" href="~/css/FestivalDetail.css" asp-append-version="true" />
 
+<div class="festival-detail-scope">
 <section class="festival-detail-section">
     <div class="festival-detail-content">
         <h1 class="festival-title">Create New Festival</h1>
@@ -52,17 +53,17 @@
 
             <div id="map" style="height: 500px; width: 100%; margin: 20px 0;"></div>
 
-            <div class="button-group justify-content-center">
+            <div class="button-group">
                 <button type="submit" class="cta-button">Create Festival</button>
             </div>
         </form>
 
-        <div class="button-group justify-content-center mt-3">
-            <a asp-action="Index" class="list-btn">Back to List</a>
-        </div>
+        @* <div class="button-group justify-content-center mt-3"> *@
+        @*     <a asp-action="Index" class="list-btn">Back to List</a> *@
+        @* </div> *@
     </div>
 </section>
-
+</div>
 @section Scripts {
     <script>
         let map;

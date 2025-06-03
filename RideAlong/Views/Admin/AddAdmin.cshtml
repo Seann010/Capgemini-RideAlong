@@ -4,43 +4,64 @@
     ViewData["Title"] = "Manage Admins";
 }
 
-<h1>Manage Admin Roles</h1>
+<div class="manage-admins-container">
+    <h1>Manage Admin Roles</h1>
 
-<form method="get" asp-action="AddAdmin">
-    <input type="text" name="searchTerm" placeholder="Search by username or email..." class="form-control" />
-    <button type="submit" class="btn btn-primary mt-2">Search</button>
-</form>
+    <input type="text" id="searchInput" placeholder="Search by username or email..." class="form-control search-input" />
 
-@if (TempData["Message"] != null)
-{
-    <div class="alert alert-success mt-3">@TempData["Message"]</div>
-}
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success mt-3">@TempData["Message"]</div>
+    }
 
-<table class="table table-striped mt-4">
-    <thead>
-        <tr>
-            <th>Username</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Action</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var user in Model)
-        {
+    <table class="table table-striped mt-4">
+        <thead>
             <tr>
-                <td>@user.Username</td>
-                <td>@user.Email</td>
-                <td>@user.Role</td>
-                <td>
-                    <form asp-action="ToggleAdmin" method="post" style="display:inline">
-                        <input type="hidden" name="userId" value="@user.Id" />
-                        <button type="submit" class="btn btn-sm @(user.Role == "Admin" ? "btn-danger" : "btn-success")">
-                            @(user.Role == "Admin" ? "Remove Admin" : "Make Admin")
-                        </button>
-                    </form>
-                </td>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Action</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody id="userTableBody">
+            @foreach (var user in Model)
+            {
+                <tr data-username="@user.Username.ToLower()" data-email="@user.Email.ToLower()">
+                    <td>@user.Username</td>
+                    <td>@user.Email</td>
+                    <td>@user.Role</td>
+                    <td>
+                        <form asp-action="ToggleAdmin" method="post" style="display:inline">
+                            <input type="hidden" name="userId" value="@user.Id" />
+                            <button type="submit" class="btn btn-sm @(user.Role == "Admin" ? "btn-danger" : "btn-success")">
+                                @(user.Role == "Admin" ? "Remove Admin" : "Make Admin")
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById('searchInput');
+        const userRows = document.querySelectorAll('#userTableBody tr');
+
+        searchInput.addEventListener('input', () => {
+            const filter = searchInput.value.toLowerCase();
+
+            userRows.forEach(row => {
+                const username = row.getAttribute('data-username');
+                const email = row.getAttribute('data-email');
+
+                if (username.includes(filter) || email.includes(filter)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+    </script>
+}

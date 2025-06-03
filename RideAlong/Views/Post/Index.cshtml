@@ -124,7 +124,7 @@
                                     <div class="user-avatar">
                                         @if (!string.IsNullOrEmpty(post.UserAvatar))
                                         {
-                                            <img src="@post.UserAvatar" alt="@post.UserName">
+                                            <img src="@post.UserAvatar" alt="@post.UserName" onerror="this.src='/Image/default.jpg'">
                                         }
                                         else
                                         {
