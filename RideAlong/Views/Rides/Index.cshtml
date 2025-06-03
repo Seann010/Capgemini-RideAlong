@@ -1,6 +1,10 @@
 ﻿@model IEnumerable<RideAlong.Logic.Models.Ride>
 @{
     ViewData["Title"] = "Rides";
+    var rideCreators = ViewBag.RideCreators as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var startLocations = ViewBag.StartLocations as Dictionary<int, string> ?? new Dictionary<int, string>();
+    var existingContactIds = ViewBag.ExistingContactIds as List<int> ?? new List<int>();
+    var currentUserId = ViewBag.CurrentUserId as int?;
 }
 
 <div class="rides-container">
@@ -29,16 +33,40 @@
                             <i class="fa fa-chevron-down toggle-icon" id="icon-@ride.id"></i>
                         </div>
                     </div>
-                            <div class="ride-details" id="details-@ride.id" style="display: none;">
-                            <div class="ride-info">
+                            <div class="ride-details" id="details-@ride.id" style="display: none;">                            <div class="ride-info">
                                 <h3>Ride Details</h3>
-                                <h3>Link to Driver profile</h3>
+                                <h3>Driver Information</h3>
                                 <dl class="details-grid">
-                                    @* <dt>Driver</dt> *@
-                                    @* <dd>@Html.DisplayFor(modelItem => ride.user_id)</dd> *@
+                                    <dt>Driver</dt>
+                                    <dd>
+                                        @if (ride.user_id.HasValue)
+                                        {
+                                            if (rideCreators.TryGetValue(ride.user_id.Value, out var driverName))
+                                            {
+                                                <span>@driverName</span>
+                                            }
+                                            else
+                                            {
+                                                <span>Unknown driver</span>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span>No driver set</span>
+                                        }
+                                    </dd>
 
                                     <dt>From</dt>
-                                    <dd>@Html.DisplayFor(modelItem => ride.start_location_id)</dd>
+                                    <dd>
+                                        @if (startLocations.TryGetValue(ride.id, out var locationName))
+                                        {
+                                            <span>@locationName</span>
+                                        }
+                                        else
+                                        {
+                                            <span>@Html.DisplayFor(modelItem => ride.start_location_id)</span>
+                                        }
+                                    </dd>
 
                                     <dt>To</dt>
                                     <dd>@Html.DisplayFor(modelItem => ride.end_location_id)</dd>
@@ -79,12 +107,25 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
-
-                        @* @if(User is ride Creator or Admin){} *@
+                        </div>                        @* @if(User is ride Creator or Admin){} *@
                         <div class="ride-actions">
                             <a asp-action="Edit" asp-route-id="@ride.id" class="btn btn-secondary">Edit</a>
                             <a asp-action="Details" asp-route-id="@ride.id" class="btn btn-info">Details</a>
+                              @* Chat functionality - only show if user is not the ride creator *@
+                            @if (ride.user_id.HasValue && currentUserId.HasValue && ride.user_id != currentUserId)
+                            {
+                                @if (existingContactIds.Contains(ride.user_id.Value))
+                                {
+                                    <a href="@Url.Action("Chat", "Chat", new { contactId = ride.user_id })" class="btn btn-success">Chat</a>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-controller="Chat" asp-action="StartChat" style="display: inline;">
+                                        <input type="hidden" name="userId" value="@ride.user_id" />
+                                        <button type="submit" class="btn btn-primary">Message Driver</button>
+                                    </form>
+                                }
+                            }
                         </div>
                     </div>
         }

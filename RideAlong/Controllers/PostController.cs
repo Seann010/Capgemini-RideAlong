@@ -15,12 +15,11 @@ namespace RideAlong.Controllers
 {
     [Authorize]
     public class PostController : Controller, IAsyncActionFilter
-    {
-        private readonly PostService _postService;
+    {        private readonly PostService _postService;
         private readonly FestivalService _festivalService;
         private readonly UserService _userService;
         private readonly ILogger<PostController> _logger;
-        private User _currentUser;
+        private User? _currentUser;
 
         public PostController(PostService postService, FestivalService festivalService, ILogger<PostController> logger, UserService userService)
         {
@@ -28,10 +27,9 @@ namespace RideAlong.Controllers
             _festivalService = festivalService;
             _userService = userService;
             _logger = logger;
-            _userService = userService;
         }
 
-        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
             var username = context.HttpContext.User.Identity?.Name;
             if (!string.IsNullOrEmpty(username))
@@ -54,12 +52,11 @@ namespace RideAlong.Controllers
             {
                 Id = p.Id,
                 UserId = p.UserId,
-                FestivalId = p.FestivalId,
-                Description = p.Description,
+                FestivalId = p.FestivalId,                Description = p.Description,
                 Likes = p.Likes,
                 CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
-                FestivalName = p.Festival?.FestivalName,
+                FestivalName = p.Festival?.FestivalName ?? string.Empty,
                 LikedByMe = false,
                 UserName = _userService.GetUserByIdAsync(p.UserId).Result.Username,
                 UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
@@ -156,12 +153,10 @@ namespace RideAlong.Controllers
                 if (_currentUser == null)
                     return Unauthorized();
 
-                int userId = _currentUser.Id;
-
-                var post = new Post
+                int userId = _currentUser.Id;                var post = new Post
                 {
                     UserId = currentUser.Id,
-                    FestivalId = model.FestivalId.Value,
+                    FestivalId = model.FestivalId ?? 0,
                     Description = model.Description.Trim(),
                     CommentId = model.CommentId,
                     Likes = 0,
@@ -179,7 +174,7 @@ namespace RideAlong.Controllers
             }
         }
 
-        private async Task<IActionResult> ReloadIndexViewWithError(string errorMessage = null)
+        private async Task<IActionResult> ReloadIndexViewWithError(string? errorMessage = null)
         {
             if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -195,10 +190,9 @@ namespace RideAlong.Controllers
                 UserId = p.Id,
                 FestivalId = p.FestivalId,
                 Description = p.Description,
-                Likes = p.Likes,
-                CommentId = p.CommentId,
+                Likes = p.Likes,                CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
-                FestivalName = p.Festival?.FestivalName,
+                FestivalName = p.Festival?.FestivalName ?? string.Empty,
                 LikedByMe = false,
                 UserName = _userService.GetUserByIdAsync(p.UserId).Result.Username,
                 UserHandle = p.User?.Username != null ? $"@{p.User.Username}" : $"user{p.UserId}",
@@ -282,19 +276,11 @@ namespace RideAlong.Controllers
             }
 
             return Json(new { likes = post.Likes });
-        }
-
-        [HttpPost]
+        }        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(int postId, int festivalId, string description)
         {
-            var currentUsername = HttpContext.User.Identity?.Name;
-            if (string.IsNullOrEmpty(currentUsername))
-            {
-                return Unauthorized();
-            }
-
-            var currentUser = await _userService.GetUserByUsernameAsync(currentUsername);
+            var currentUser = await GetCurrentUserAsync();
             if (currentUser == null)
             {
                 return Unauthorized();
@@ -302,28 +288,10 @@ namespace RideAlong.Controllers
 
             try
             {
-            if (_currentUser == null)
-                    return Unauthorized();
-
-                int userIdDefault = _currentUser.Id;
-
-              
-                if (currentUser == null) return Unauthorized();
-
                 var post = await _postService.GetByIdAsync(postId);
-
-        
-                if (post == null) return NotFound();
+                if (post == null) 
+                    return NotFound();
                
-                var newComment = new Post
-                {
-                    UserId = currentUser.Id,
-                    FestivalId = festivalId,
-                    Description = description.Trim(),
-                    CommentId = postId,
-                    CreatedAt = DateTime.UtcNow,
-                    Likes = 0
-                };  
                 await _postService.AddCommentAsync(postId, currentUser.Id, festivalId, description);
                 TempData["Success"] = "Comment created successfully!";
                 return RedirectToAction(nameof(Index));
@@ -333,38 +301,7 @@ namespace RideAlong.Controllers
                 _logger.LogError(ex, "Comment creation failed");
                 return await ReloadIndexViewWithError("Failed to create comment.");
             }
-        }
-        //[HttpPost]
-        //[ValidateAntiForgeryToken]
-        //public async Task<IActionResult> AddComment(int postId, int userId, int festivalId, string description)
-        //{
-        //    try
-        //    {
-        //        var post = await _postService.GetByIdAsync(postId);
-        //        var userIdDefault = int.Parse(User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? "1");
-        //        if (post == null) return NotFound();
-        //        //var userIdDefault = 1;
-        //        var newComment = new Post
-        //        {
-        //            UserId = userIdDefault,
-        //            FestivalId = festivalId,
-        //            Description = description,
-        //            CommentId = postId,
-        //            CreatedAt = DateTime.UtcNow,
-        //            Likes = 0
-        //        };
-        //        await _postService.AddCommentAsync(postId, userIdDefault, festivalId, description);
-        //        TempData["Success"] = "Comment created successfully!";
-        //        return RedirectToAction(nameof(Index));
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Comment creation failed");
-        //        return await ReloadIndexViewWithError("Failed to create comment. Please try again.");
-        //    }
-        //}
-
-        private async Task<User> GetCurrentUserAsync()
+        }        private async Task<User?> GetCurrentUserAsync()
         {
             var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (!string.IsNullOrEmpty(userIdClaim) && int.TryParse(userIdClaim, out int userId))

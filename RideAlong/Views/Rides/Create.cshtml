@@ -9,10 +9,10 @@
     <div class="create-ride-content">
         <h1 class="page-title">Create Ride for @Model.festival?.FestivalName</h1>
         <form asp-action="Create" method="post" id="rideForm">
-            <div class="form-container">
-                <div class="form-group">
+            <div class="form-container">                <div class="form-group">
                     <label for="startAddress" class="form-label">Your Starting Location</label>
-                    <input id="startAddress" class="form-control" name="StartAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
+                    <input id="startAddress" class="form-control" placeholder="Enter your starting address" autocomplete="off" />
+                    <span id="startAddressValidation" class="text-danger"></span>
                 </div>
                 <div class="map-display">
                     <div id="map"></div>
@@ -51,25 +51,23 @@
                             Context.Request.Query["returnUrl"])"
                         class="btn btn-secondary">Cancel</a>
                 </div>
-            </div>
-
-            <!-- Hidden fields for StartAddress -->
-            <input type="hidden" name="StartAddress.street" id="startStreet" />
-            <input type="hidden" name="StartAddress.city" id="startCity" />
-            <input type="hidden" name="StartAddress.state" id="startState" />
-            <input type="hidden" name="StartAddress.country" id="startCountry" />
-            <input type="hidden" name="StartAddress.postal_code" id="startPostal" />
-            <input type="hidden" name="StartAddress.latitude" id="startLat" />
-            <input type="hidden" name="StartAddress.longitude" id="startLng" />
+            </div>            <!-- Hidden fields for StartAddress -->
+            <input type="hidden" name="StartAddress.Street" id="startStreet" />
+            <input type="hidden" name="StartAddress.City" id="startCity" />
+            <input type="hidden" name="StartAddress.State" id="startState" />
+            <input type="hidden" name="StartAddress.Country" id="startCountry" />
+            <input type="hidden" name="StartAddress.PostalCode" id="startPostal" />
+            <input type="hidden" name="StartAddress.Latitude" id="startLat" />
+            <input type="hidden" name="StartAddress.Longitude" id="startLng" />
 
             <!-- Hidden fields for EndAddress, pre-filled from model (festival address) -->
-            <input type="hidden" id="endStreet" name="EndAddress.street" value="@Model.EndAddress?.Street" />
-            <input type="hidden" id="endCity" name="EndAddress.city" value="@Model.EndAddress?.City" />
-            <input type="hidden" id="endState" name="EndAddress.state" value="@Model.EndAddress?.State" />
-            <input type="hidden" id="endCountry" name="EndAddress.country" value="@Model.EndAddress?.Country" />
-            <input type="hidden" id="endPostal" name="EndAddress.postal_code" value="@Model.EndAddress?.PostalCode" />
-            <input type="hidden" id="endLat" name="EndAddress.latitude" value="@Model.EndAddress?.Latitude" />
-            <input type="hidden" id="endLng" name="EndAddress.longitude" value="@Model.EndAddress?.Longitude" />
+            <input type="hidden" id="endStreet" name="EndAddress.Street" value="@Model.EndAddress?.Street" />
+            <input type="hidden" id="endCity" name="EndAddress.City" value="@Model.EndAddress?.City" />
+            <input type="hidden" id="endState" name="EndAddress.State" value="@Model.EndAddress?.State" />
+            <input type="hidden" id="endCountry" name="EndAddress.Country" value="@Model.EndAddress?.Country" />
+            <input type="hidden" id="endPostal" name="EndAddress.PostalCode" value="@Model.EndAddress?.PostalCode" />
+            <input type="hidden" id="endLat" name="EndAddress.Latitude" value="@Model.EndAddress?.Latitude" />
+            <input type="hidden" id="endLng" name="EndAddress.Longitude" value="@Model.EndAddress?.Longitude" />
         </form>
 
     </div>
@@ -132,15 +130,20 @@
                         types: ['geocode'],
                         componentRestrictions: { country: 'nl' }
                     }
-                );
-
-                autocompleteStart.addListener('place_changed', function () {
+                );                autocompleteStart.addListener('place_changed', function () {
+                    console.log('[MAPS_DEBUG] Place changed event triggered');
                     const place = autocompleteStart.getPlace();
+                    console.log('[MAPS_DEBUG] Place object:', place);
+                    console.log('[MAPS_DEBUG] Place geometry:', place.geometry);
+                    console.log('[MAPS_DEBUG] Place address_components:', place.address_components);
+                    
                     if (!place.geometry || !place.geometry.location) {
                         document.getElementById('startAddressValidation').innerText = "No valid location found for start address.";
-                        console.error("Invalid start place:", place);
+                        console.error("[MAPS_DEBUG] Invalid start place:", place);
                         return;
                     }
+                    
+                    console.log('[MAPS_DEBUG] Valid place found, setting location');
                     setStartLocation(place.geometry.location, place);
                     calculateRoute();
                     // Clear error on place selection
@@ -152,9 +155,9 @@
                 console.error("Error initializing map:", error);
                 document.getElementById('startAddressValidation').innerText = "Failed to initialize the map. Please try again.";
             }
-        }
-
-        function setStartLocation(location, place) {
+        }        function setStartLocation(location, place) {
+            console.log('[MAPS_DEBUG] setStartLocation called with:', location, place);
+            
             if (startMarker) startMarker.setMap(null);
 
             startMarker = new google.maps.Marker({
@@ -166,10 +169,14 @@
 
             document.getElementById('startLat').value = location.lat();
             document.getElementById('startLng').value = location.lng();
+            console.log('[MAPS_DEBUG] Set coordinates - lat:', location.lat(), 'lng:', location.lng());
 
             // Fill hidden inputs from place.address_components if available
             if (place && place.address_components) {
+                console.log('[MAPS_DEBUG] Calling fillAddressFields with address components');
                 fillAddressFields(place.address_components, 'start');
+            } else {
+                console.log('[MAPS_DEBUG] No address components available in place object');
             }
 
             // Optional: center map to fit both points
@@ -177,6 +184,7 @@
 
             startMarker.addListener('dragend', function (event) {
                 const pos = event.latLng;
+                console.log('[MAPS_DEBUG] Marker dragged to new position:', pos.lat(), pos.lng());
                 updateMarkerPosition(startMarker, pos, 'startLat', 'startLng', 'startAddress');
                 fitMapBounds();
                 calculateRoute();
@@ -200,43 +208,89 @@
                     document.getElementById('startAddressValidation').innerText = "Unable to validate address. Please try again.";
                 }
             });
-        }
-
-        function fillAddressFields(components, prefix) {
+        }        function fillAddressFields(components, prefix) {
+            console.log('[MAPS_DEBUG] Filling address fields with prefix:', prefix);
+            console.log('[MAPS_DEBUG] Address components:', components);
+            
             // Reset fields first
-            const fields = ['street', 'city', 'state', 'country', 'postal'];
-            fields.forEach(f => document.getElementById(`${prefix}${capitalize(f)}`).value = '');
+            const fieldIds = [`${prefix}Street`, `${prefix}City`, `${prefix}State`, `${prefix}Country`, `${prefix}Postal`];
+            fieldIds.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.value = '';
+                    console.log('[MAPS_DEBUG] Reset field:', id);
+                } else {
+                    console.log('[MAPS_DEBUG] Field not found:', id);
+                }
+            });
+
+            let streetNumber = '';
+            let streetName = '';
 
             for (const comp of components) {
+                console.log('[MAPS_DEBUG] Processing component:', comp.types, 'long_name:', comp.long_name, 'short_name:', comp.short_name);
+                
                 if (comp.types.includes('street_number')) {
-                    // append street number later with route
-                    let street = document.getElementById(`${prefix}Street`).value || '';
-                    street = comp.long_name + ' ' + street;
-                    document.getElementById(`${prefix}Street`).value = street.trim();
+                    streetNumber = comp.long_name;
+                    console.log('[MAPS_DEBUG] Found street number:', streetNumber);
                 }
                 if (comp.types.includes('route')) {
-                    // add route (street name)
-                    let street = document.getElementById(`${prefix}Street`).value || '';
-                    if (street) {
-                        street = street + ' ' + comp.long_name;
-                    } else {
-                        street = comp.long_name;
-                    }
-                    document.getElementById(`${prefix}Street`).value = street.trim();
+                    streetName = comp.long_name;
+                    console.log('[MAPS_DEBUG] Found route:', streetName);
                 }
-                if (comp.types.includes('locality')) {
-                    document.getElementById(`${prefix}City`).value = comp.long_name;
+                if (comp.types.includes('locality') || comp.types.includes('sublocality') || comp.types.includes('administrative_area_level_2')) {
+                    const cityElement = document.getElementById(`${prefix}City`);
+                    if (cityElement && !cityElement.value) { // Only set if not already set
+                        cityElement.value = comp.long_name;
+                        console.log('[MAPS_DEBUG] Set city:', comp.long_name);
+                    }
                 }
                 if (comp.types.includes('administrative_area_level_1')) {
-                    document.getElementById(`${prefix}State`).value = comp.short_name;
+                    const stateElement = document.getElementById(`${prefix}State`);
+                    if (stateElement) {
+                        stateElement.value = comp.short_name || comp.long_name;
+                        console.log('[MAPS_DEBUG] Set state:', comp.short_name || comp.long_name);
+                    }
                 }
                 if (comp.types.includes('country')) {
-                    document.getElementById(`${prefix}Country`).value = comp.long_name;
+                    const countryElement = document.getElementById(`${prefix}Country`);
+                    if (countryElement) {
+                        countryElement.value = comp.long_name;
+                        console.log('[MAPS_DEBUG] Set country:', comp.long_name);
+                    }
                 }
                 if (comp.types.includes('postal_code')) {
-                    document.getElementById(`${prefix}Postal`).value = comp.long_name;
+                    const postalElement = document.getElementById(`${prefix}Postal`);
+                    if (postalElement) {
+                        postalElement.value = comp.long_name;
+                        console.log('[MAPS_DEBUG] Set postal code:', comp.long_name);
+                    }
                 }
             }
+
+            // Combine street number and street name
+            const fullStreet = `${streetNumber} ${streetName}`.trim();
+            const streetElement = document.getElementById(`${prefix}Street`);
+            if (streetElement) {
+                if (fullStreet) {
+                    streetElement.value = fullStreet;
+                    console.log('[MAPS_DEBUG] Set full street:', fullStreet);
+                } else if (streetName) {
+                    // If no street number, at least use the route name
+                    streetElement.value = streetName;
+                    console.log('[MAPS_DEBUG] Set street (no number):', streetName);
+                } else {
+                    console.log('[MAPS_DEBUG] Warning: No street information found');
+                }
+            }
+
+            // Log final values for debugging
+            fieldIds.forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    console.log(`[MAPS_DEBUG] Final ${id}:`, element.value);
+                }
+            });
         }
 
         function capitalize(s) {
@@ -286,29 +340,47 @@
             bounds.extend(startMarker.getPosition());
             bounds.extend(endMarker.getPosition());
             map.fitBounds(bounds);
-        }
-
-        // Validate form before submit
+        }        // Validate form before submit
         document.querySelector('form').addEventListener('submit', function (e) {
+            console.log('[FORM_DEBUG] Form submission started');
+            
             const startLat = document.getElementById('startLat').value;
             const startLng = document.getElementById('startLng').value;
             const startCity = document.getElementById('startCity').value;
             const startStreet = document.getElementById('startStreet').value;
+            const startState = document.getElementById('startState').value;
+            const startCountry = document.getElementById('startCountry').value;
+            const startPostal = document.getElementById('startPostal').value;
             const endLat = document.getElementById('endLat').value;
             const endLng = document.getElementById('endLng').value;
             const validationSpan = document.getElementById('startAddressValidation');
+
+            // Debug all field values
+            console.log('[FORM_DEBUG] Start Address Fields:');
+            console.log('  startLat:', startLat);
+            console.log('  startLng:', startLng);
+            console.log('  startStreet:', startStreet);
+            console.log('  startCity:', startCity);
+            console.log('  startState:', startState);
+            console.log('  startCountry:', startCountry);
+            console.log('  startPostal:', startPostal);
+            console.log('[FORM_DEBUG] End Address Fields:');
+            console.log('  endLat:', endLat);
+            console.log('  endLng:', endLng);
 
             // Check if latitude and longitude for start address are present
             if (!startLat || !startLng) {
                 e.preventDefault();
                 validationSpan.innerText = "Please enter a valid start location.";
+                console.log('[FORM_DEBUG] Form submission blocked: Missing lat/lng');
                 return false;
             }
 
-            // Check if required address components (city, street, house number) are present
+            // Check if required address components (city, street) are present
             if (!startCity || !startStreet) {
                 e.preventDefault();
-                validationSpan.innerText = "Please enter a valid start address with at least city, street, and house number.";
+                validationSpan.innerText = "Please enter a valid start address with at least city and street.";
+                console.log('[FORM_DEBUG] Form submission blocked: Missing city or street');
                 return false;
             }
 
@@ -317,11 +389,21 @@
             if (!hasHouseNumber) {
                 e.preventDefault();
                 validationSpan.innerText = "Please include a house number in the start address.";
+                console.log('[FORM_DEBUG] Form submission blocked: Missing house number');
+                return false;
+            }
+
+            // Check if postal code is present (required by server)
+            if (!startPostal) {
+                e.preventDefault();
+                validationSpan.innerText = "Please ensure the address includes a postal code.";
+                console.log('[FORM_DEBUG] Form submission blocked: Missing postal code');
                 return false;
             }
 
             // Clear validation message if all checks pass
             validationSpan.innerText = '';
+            console.log('[FORM_DEBUG] Form validation passed, submitting...');
 
             // endLat and endLng are fixed from festival data, assume always present
             return true;
