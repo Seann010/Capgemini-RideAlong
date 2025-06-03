@@ -137,6 +137,14 @@
                     console.log('[MAPS_DEBUG] Place geometry:', place.geometry);
                     console.log('[MAPS_DEBUG] Place address_components:', place.address_components);
                     
+                    // Log all available component types for debugging
+                    if (place.address_components) {
+                        console.log('[MAPS_DEBUG] Available address component types:');
+                        place.address_components.forEach((comp, index) => {
+                            console.log(`[MAPS_DEBUG] Component ${index}:`, comp.types.join(','), '=', comp.long_name);
+                        });
+                    }
+                    
                     if (!place.geometry || !place.geometry.location) {
                         document.getElementById('startAddressValidation').innerText = "No valid location found for start address.";
                         console.error("[MAPS_DEBUG] Invalid start place:", place);
@@ -196,11 +204,11 @@
             document.getElementById(latId).value = position.lat();
             document.getElementById(lngId).value = position.lng();
             reverseGeocode(position, addressId, 'start');  // only start address can be updated this way
-        }
-
-        function reverseGeocode(latLng, inputId, prefix) {
+        }        function reverseGeocode(latLng, inputId, prefix) {
+            console.log('[MAPS_DEBUG] Starting reverse geocode for prefix:', prefix);
             geocoder.geocode({ location: latLng }, (results, status) => {
                 if (status === "OK" && results[0]) {
+                    console.log('[MAPS_DEBUG] Reverse geocode successful:', results[0]);
                     document.getElementById(inputId).value = results[0].formatted_address;
                     fillAddressFields(results[0].address_components, prefix);
                 } else {
@@ -208,7 +216,7 @@
                     document.getElementById('startAddressValidation').innerText = "Unable to validate address. Please try again.";
                 }
             });
-        }        function fillAddressFields(components, prefix) {
+        }function fillAddressFields(components, prefix) {
             console.log('[MAPS_DEBUG] Filling address fields with prefix:', prefix);
             console.log('[MAPS_DEBUG] Address components:', components);
             
@@ -238,11 +246,12 @@
                     streetName = comp.long_name;
                     console.log('[MAPS_DEBUG] Found route:', streetName);
                 }
+                // Enhanced city handling - check multiple address component types for city
                 if (comp.types.includes('locality') || comp.types.includes('sublocality') || comp.types.includes('administrative_area_level_2')) {
                     const cityElement = document.getElementById(`${prefix}City`);
-                    if (cityElement && !cityElement.value) { // Only set if not already set
+                    if (cityElement && !cityElement.value) { // Only set if not already set (prefer locality over others)
                         cityElement.value = comp.long_name;
-                        console.log('[MAPS_DEBUG] Set city:', comp.long_name);
+                        console.log('[MAPS_DEBUG] Set city from', comp.types[0] + ':', comp.long_name);
                     }
                 }
                 if (comp.types.includes('administrative_area_level_1')) {
@@ -258,39 +267,101 @@
                         countryElement.value = comp.long_name;
                         console.log('[MAPS_DEBUG] Set country:', comp.long_name);
                     }
-                }
-                if (comp.types.includes('postal_code')) {
+                }                if (comp.types.includes('postal_code') || comp.types.includes('postal_code_prefix') || comp.types.includes('postal_code_suffix')) {
                     const postalElement = document.getElementById(`${prefix}Postal`);
                     if (postalElement) {
-                        postalElement.value = comp.long_name;
-                        console.log('[MAPS_DEBUG] Set postal code:', comp.long_name);
+                        // Use existing value if available, otherwise set new value
+                        if (!postalElement.value) {
+                            postalElement.value = comp.long_name;
+                        }
+                        console.log('[MAPS_DEBUG] Set postal code from', comp.types.join(',') + ':', comp.long_name);
+                    } else {
+                        console.log('[MAPS_DEBUG] ERROR: Postal element not found for prefix:', prefix);
                     }
                 }
             }
 
-            // Combine street number and street name
-            const fullStreet = `${streetNumber} ${streetName}`.trim();
+            // Enhanced street address handling
             const streetElement = document.getElementById(`${prefix}Street`);
             if (streetElement) {
-                if (fullStreet) {
-                    streetElement.value = fullStreet;
-                    console.log('[MAPS_DEBUG] Set full street:', fullStreet);
+                if (streetNumber && streetName) {
+                    // Full address with street number
+                    streetElement.value = `${streetNumber} ${streetName}`;
+                    console.log('[MAPS_DEBUG] Set full street with number:', `${streetNumber} ${streetName}`);
                 } else if (streetName) {
-                    // If no street number, at least use the route name
+                    // Just the street name (no number available)
                     streetElement.value = streetName;
-                    console.log('[MAPS_DEBUG] Set street (no number):', streetName);
+                    console.log('[MAPS_DEBUG] Set street name only (no number):', streetName);
                 } else {
-                    console.log('[MAPS_DEBUG] Warning: No street information found');
+                    console.log('[MAPS_DEBUG] Warning: No street information found in address components');
+                    // Try to extract street info from formatted address if available
+                    const autocompleteValue = document.getElementById('startAddress').value;
+                    if (autocompleteValue) {
+                        // Extract potential street info from the first part of the address
+                        const addressParts = autocompleteValue.split(',');
+                        if (addressParts.length > 0) {
+                            streetElement.value = addressParts[0].trim();
+                            console.log('[MAPS_DEBUG] Fallback: extracted street from formatted address:', addressParts[0].trim());
+                        }
+                    }
                 }
-            }
-
-            // Log final values for debugging
+            }            // Final validation and logging
+            console.log('[MAPS_DEBUG] Final address field values:');
             fieldIds.forEach(id => {
                 const element = document.getElementById(id);
                 if (element) {
-                    console.log(`[MAPS_DEBUG] Final ${id}:`, element.value);
+                    console.log(`[MAPS_DEBUG] ${id}:`, element.value || '(empty)');
                 }
-            });
+            });            // CRITICAL FIX: If postal code is still missing, try to extract from formatted address
+            const postalElement = document.getElementById(`${prefix}Postal`);
+            if (postalElement && !postalElement.value) {
+                console.log('[MAPS_DEBUG] Postal code missing, attempting fallback extraction...');
+                
+                // First try: Extract from the autocomplete input value
+                const autocompleteValue = document.getElementById('startAddress').value;
+                if (autocompleteValue) {
+                    console.log('[MAPS_DEBUG] Trying to extract postal code from:', autocompleteValue);
+                    
+                    // Try to extract Dutch postal code pattern (1234 AB)
+                    const postalCodeMatch = autocompleteValue.match(/\b\d{4}\s*[A-Z]{2}\b/i);
+                    if (postalCodeMatch) {
+                        postalElement.value = postalCodeMatch[0].replace(/\s+/g, ' ').toUpperCase();
+                        console.log('[MAPS_DEBUG] Fallback: extracted postal code from formatted address:', postalElement.value);
+                    } else {
+                        console.log('[MAPS_DEBUG] No Dutch postal code pattern found in address');
+                        
+                        // Second try: Look for any sequence of digits + letters that could be a postal code
+                        const generalPostalMatch = autocompleteValue.match(/\b\d{4,5}\s*[A-Z]{1,3}\b/i);
+                        if (generalPostalMatch) {
+                            postalElement.value = generalPostalMatch[0].replace(/\s+/g, ' ').toUpperCase();
+                            console.log('[MAPS_DEBUG] Fallback: extracted general postal code pattern:', postalElement.value);
+                        } else {
+                            console.log('[MAPS_DEBUG] Warning: Could not extract any postal code from formatted address:', autocompleteValue);
+                        }
+                    }
+                }
+                
+                // Third try: Look in all address components again for any postal-related types
+                if (!postalElement.value && components) {
+                    console.log('[MAPS_DEBUG] Third attempt: searching all components for postal-related data...');
+                    for (const comp of components) {
+                        // Check for any component that might contain postal code data
+                        if (comp.types.some(type => type.toLowerCase().includes('postal'))) {
+                            postalElement.value = comp.long_name;
+                            console.log('[MAPS_DEBUG] Found postal code in component with types:', comp.types.join(','), '- value:', comp.long_name);
+                            break;
+                        }
+                    }
+                }
+                
+                // Final fallback: Set a default postal code if we still have nothing
+                if (!postalElement.value) {
+                    console.log('[MAPS_DEBUG] CRITICAL: No postal code found anywhere - this will cause validation errors');
+                    // Don't set a fake postal code, let validation handle it
+                }
+            } else if (postalElement) {
+                console.log('[MAPS_DEBUG] Postal code already set:', postalElement.value);
+            }
         }
 
         function capitalize(s) {
@@ -340,7 +411,7 @@
             bounds.extend(startMarker.getPosition());
             bounds.extend(endMarker.getPosition());
             map.fitBounds(bounds);
-        }        // Validate form before submit
+        }        // Enhanced form validation before submit
         document.querySelector('form').addEventListener('submit', function (e) {
             console.log('[FORM_DEBUG] Form submission started');
             
@@ -371,47 +442,104 @@
             // Check if latitude and longitude for start address are present
             if (!startLat || !startLng) {
                 e.preventDefault();
-                validationSpan.innerText = "Please enter a valid start location.";
+                validationSpan.innerText = "Please select a valid start location from the dropdown suggestions.";
                 console.log('[FORM_DEBUG] Form submission blocked: Missing lat/lng');
                 return false;
             }
 
-            // Check if required address components (city, street) are present
-            if (!startCity || !startStreet) {
+            // Check if required address components are present
+            if (!startStreet || !startCity) {
                 e.preventDefault();
-                validationSpan.innerText = "Please enter a valid start address with at least city and street.";
-                console.log('[FORM_DEBUG] Form submission blocked: Missing city or street');
+                validationSpan.innerText = "Please ensure your address includes both street and city information. Try typing a more complete address.";
+                console.log('[FORM_DEBUG] Form submission blocked: Missing street or city');
                 return false;
-            }
-
-            // Check if street contains a house number (basic check for a number in street field)
-            const hasHouseNumber = /\d/.test(startStreet);
-            if (!hasHouseNumber) {
-                e.preventDefault();
-                validationSpan.innerText = "Please include a house number in the start address.";
-                console.log('[FORM_DEBUG] Form submission blocked: Missing house number');
-                return false;
-            }
-
-            // Check if postal code is present (required by server)
+            }            // Check if postal code is present (required by server validation)
             if (!startPostal) {
                 e.preventDefault();
-                validationSpan.innerText = "Please ensure the address includes a postal code.";
-                console.log('[FORM_DEBUG] Form submission blocked: Missing postal code');
-                return false;
+                console.log('[FORM_DEBUG] POSTAL CODE MISSING - attempting one more extraction...');
+                
+                // Last ditch effort to find postal code before showing error
+                const autocompleteValue = document.getElementById('startAddress').value;
+                if (autocompleteValue) {
+                    const postalCodeMatch = autocompleteValue.match(/\b\d{4}\s*[A-Z]{2}\b/i);
+                    if (postalCodeMatch) {
+                        document.getElementById('startPostal').value = postalCodeMatch[0].replace(/\s+/g, ' ').toUpperCase();
+                        console.log('[FORM_DEBUG] Last-minute postal code extraction successful:', postalCodeMatch[0]);
+                        // Don't prevent submission, let it continue
+                    } else {
+                        validationSpan.innerText = `Please ensure your address includes a postal code. Current address: "${autocompleteValue}" doesn't contain a recognizable Dutch postal code (format: 1234 AB). Try typing a more complete address or select from Google's suggestions.`;
+                        console.log('[FORM_DEBUG] Form submission blocked: Missing postal code, address was:', autocompleteValue);
+                        return false;
+                    }
+                } else {
+                    validationSpan.innerText = "Please enter a valid start address with postal code.";
+                    console.log('[FORM_DEBUG] Form submission blocked: No address entered');
+                    return false;
+                }
+            }
+
+            // Enhanced check for house number in street field
+            const hasHouseNumber = /\d/.test(startStreet);
+            if (!hasHouseNumber) {
+                // Try to be more helpful - sometimes the street might have the number at the end
+                const streetParts = startStreet.split(' ');
+                const hasNumberAnywhere = streetParts.some(part => /\d/.test(part));
+                
+                if (!hasNumberAnywhere) {
+                    e.preventDefault();
+                    validationSpan.innerText = "Please include a house number in your address (e.g., '123 Main Street').";
+                    console.log('[FORM_DEBUG] Form submission blocked: No house number found in street');
+                    return false;
+                }
+            }
+
+            // Check if country is Netherlands (since we're using NL-specific features)
+            if (!startCountry || !startCountry.toLowerCase().includes('nether')) {
+                console.log('[FORM_DEBUG] Warning: Address may not be in Netherlands, but allowing submission');
             }
 
             // Clear validation message if all checks pass
             validationSpan.innerText = '';
-            console.log('[FORM_DEBUG] Form validation passed, submitting...');
+            console.log('[FORM_DEBUG] Form validation passed, submitting with complete address data...');
 
             // endLat and endLng are fixed from festival data, assume always present
             return true;
-        });
-
-        // Clear error message when user starts typing in startAddress
+        });        // Clear error message when user starts typing in startAddress
         document.getElementById('startAddress').addEventListener('input', function () {
             document.getElementById('startAddressValidation').innerText = '';
+        });
+
+        // Add real-time address validation
+        function validateAddressFields() {
+            const startPostal = document.getElementById('startPostal').value;
+            const startStreet = document.getElementById('startStreet').value;
+            const startCity = document.getElementById('startCity').value;
+            const validationSpan = document.getElementById('startAddressValidation');
+            
+            if (!startPostal && (startStreet || startCity)) {
+                validationSpan.innerText = 'Postal code is missing. Please select your address from Google Maps suggestions or type a more complete address.';
+                validationSpan.style.color = '#orange';
+            } else if (startPostal && startStreet && startCity) {
+                validationSpan.innerText = 'Address looks good! ✓';
+                validationSpan.style.color = '#green';
+                setTimeout(() => {
+                    validationSpan.innerText = '';
+                }, 2000);
+            } else {
+                validationSpan.innerText = '';
+            }
+        }
+
+        // Monitor for changes in hidden fields to provide real-time feedback
+        ['startPostal', 'startStreet', 'startCity'].forEach(id => {
+            const element = document.getElementById(id);
+            if (element) {
+                new MutationObserver(validateAddressFields).observe(element, {
+                    attributes: true,
+                    attributeFilter: ['value']
+                });
+                element.addEventListener('input', validateAddressFields);
+            }
         });
 
         window.initMap = initMap;
