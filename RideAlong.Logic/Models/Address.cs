@@ -35,7 +35,7 @@ namespace RideAlong.Logic.Models
         [StringLength(20)]
         public string PostalCode { get; set; }
 
-        public string Longitude { get; set; }
-        public string Latitude { get; set; }
+        public double Longitude { get; set; }
+        public double Latitude { get; set; }
     }
 }

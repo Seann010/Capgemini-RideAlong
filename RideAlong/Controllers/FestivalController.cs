@@ -88,8 +88,8 @@ namespace RideAlong.Controllers
                     State = festival.Address.State,
                     Country = festival.Address.Country,
                     postal_code = festival.Address.PostalCode,
-                    Latitude = double.TryParse(festival.Address.Latitude, out var lat) ? lat : 0,
-                    Longitude = double.TryParse(festival.Address.Longitude, out var lon) ? lon : 0
+                    Latitude = festival.Address.Latitude,
+                    Longitude = festival.Address.Longitude
                 },
                 FestivalPictures = festivalPictures?.Select(p => new FestivalPictureViewModel
                 {

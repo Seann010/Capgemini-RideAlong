@@ -55,10 +55,10 @@ namespace RideAlong.Data.Repositories
                 if (startAddress == null)
                     throw new ArgumentNullException(nameof(startAddress), "Start address cannot be null");
 
-                if (string.IsNullOrEmpty(startAddress.Longitude))
-                    startAddress.Longitude = "0";
-                if (string.IsNullOrEmpty(startAddress.Latitude))
-                    startAddress.Latitude = "0";
+                if (startAddress.Longitude == null)
+                    startAddress.Longitude = 0;
+                if (startAddress.Latitude == null)
+                    startAddress.Latitude = 0;
 
                 var existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a =>
                     a.Street == startAddress.Street &&

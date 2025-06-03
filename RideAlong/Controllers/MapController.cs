@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using RideAlong.Logic.Models;
 using RideAlong.Logic.Services;
 using RideAlong.Models;
 
@@ -27,19 +28,20 @@ namespace RideAlong.Controllers
                     AddressId = f.AddressId,
                     MusicType = f.MusicType,
                     Description = f.Description,
-                    Picture = f.Picture
+                    Picture = f.Picture,
                 },
                 Address = f.Address != null ? new AdressesViewModel
                 {
+                    AddressId = f.Address.Id,
                     Street = f.Address.Street,
                     City = f.Address.City,
                     State = f.Address.State,
                     Country = f.Address.Country,
                     postal_code = f.Address.PostalCode,
-                    Latitude = double.TryParse(f.Address.Latitude, out var lat) ? lat : 0,
-                    Longitude = double.TryParse(f.Address.Longitude, out var lon) ? lon : 0
+                    Latitude = f.Address.Latitude,
+                    Longitude = f.Address.Longitude
                 } : new AdressesViewModel()
-            }).ToList();    
+            }).ToList();
             return View(festivalsModel);
         }
 
