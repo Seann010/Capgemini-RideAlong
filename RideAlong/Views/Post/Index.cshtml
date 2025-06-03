@@ -1,9 +1,6 @@
 ﻿@model PostIndexViewModel
 <div class="post-container">
     <div class="user-profile">
-        @* <img src="@ViewBag.CurrentUser.avatar" alt="User Avatar" /> *@
-        @* <span>@ViewBag.CurrentUser.name</span> *@
-        @* <span>@ViewBag.CurrentUser.handle</span> *@
     </div>
     <div class="post-container-body">
         <div class="header">
@@ -86,7 +83,6 @@
 
                     <div class="post-content">@post.Description</div>
 
-                    @* Display post image if available *@
                     @if (!string.IsNullOrEmpty(post.PictureUrl))
                     {
                         <div class="post-image">
@@ -242,12 +238,10 @@
             }
 
             function toggleLike(postId) {
-                // Implement like functionality
                 console.log('Toggle like for post:', postId);
             }
 
             function submitComment(event, postId) {
-                // You can add additional validation or processing here if needed
                 console.log('Submitting comment for post:', postId);
             }
         </script>

@@ -9,53 +9,78 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace RideAlong.Controllers
-{
-    public class RidesController : Controller, IAsyncActionFilter
+{    public class RidesController : BaseController
     {
         private readonly IRideRepository _rideRepository;
         private readonly IFestivalRepository _festivalRepository;
-        private readonly IUserRepository _userRepository;
         private readonly IAddressRepository _addressRepository;
         private readonly UserService _userService;
-        private User _currentUser;
+        private readonly MessagingService _messagingService;
 
         public RidesController(
             IRideRepository rideRepository,
             IFestivalRepository festivalRepository,
             IUserRepository userRepository,
             IAddressRepository addressRepository,
-            UserService userService)
+            UserService userService,
+            MessagingService messagingService,
+            JWTService jwtService) : base(userRepository, jwtService)
         {
             _rideRepository = rideRepository;
             _festivalRepository = festivalRepository;
-            _userRepository = userRepository;
             _addressRepository = addressRepository;
             _userService = userService;
+            _messagingService = messagingService;
         }
 
-        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
-        {
-            var username = context.HttpContext.User.Identity?.Name;
-            if (!string.IsNullOrEmpty(username))
-            {
-                _currentUser = await _userService.GetUserByUsernameAsync(username);
-            }
-            await next();
-        }
-
-        private int GetCurrentUserId() => _currentUser?.Id ?? 0;
-
-        public async Task<IActionResult> Index()
+        private int GetCurrentUserId() => CurrentUser?.Id ?? 0;        public async Task<IActionResult> Index()
         {
             var rides = await _rideRepository.GetAllAsync();
-            return View(rides);
-        }
+            
+            if (CurrentUser != null)
+            {
+                // Get existing contacts for the current user to determine chat button state
+                var existingContacts = await _messagingService.GetContactsAsync(CurrentUser.Id);
+                var existingContactIds = existingContacts.Select(c => c.ContactUserId).ToList();
+                ViewBag.ExistingContactIds = existingContactIds;
 
-        public async Task<IActionResult> Details(int id)
+                // Get ride creators for display
+                var rideCreators = new Dictionary<int, string>();
+                var startLocations = new Dictionary<int, string>();
+
+                foreach (var ride in rides)
+                {
+                    if (ride.user_id.HasValue)
+                    {
+                        var user = await _userService.GetUserByIdAsync(ride.user_id.Value);
+                        rideCreators[ride.user_id.Value] = user?.Username ?? "Unknown driver";
+                    }
+
+                    if (ride.start_location_id.HasValue)
+                    {
+                        var address = await _addressRepository.GetByIdAsync(ride.start_location_id.Value);
+                        startLocations[ride.id] = address != null ? 
+                            $"{address.City}, {address.State}" : "Location unavailable";
+                    }
+                    else
+                    {
+                        startLocations[ride.id] = "No location set";
+                    }
+                }                ViewBag.RideCreators = rideCreators;
+                ViewBag.StartLocations = startLocations;
+                ViewBag.CurrentUserId = CurrentUser.Id;
+            }
+            else
+            {
+                ViewBag.CurrentUserId = null;
+            }
+            
+            return View(rides);
+        }public async Task<IActionResult> Details(int id)
         {
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null) return NotFound();
-            if (_currentUser == null) return Unauthorized();
+            if (CurrentUser == null) return Unauthorized();
 
             var startLocation = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endLocation = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
@@ -76,11 +101,9 @@ namespace RideAlong.Controllers
                     Status = booking.status,
                     BookingDate = booking.BookingDate
                 });
-            }
-
-            ViewBag.RideBookings = bookingViewModels;
+            }            ViewBag.RideBookings = bookingViewModels;
             ViewBag.BookedSeats = await _rideRepository.GetBookedSeatsForRideAsync(id);
-            ViewBag.IsAuthenticated = User.Identity.IsAuthenticated;
+            ViewBag.IsAuthenticated = User.Identity?.IsAuthenticated ?? false;
             ViewBag.IsRideCreator = ride.user_id == GetCurrentUserId();
             ViewBag.IsUserBooked = await _rideRepository.IsUserBookedOnRideAsync(id, GetCurrentUserId());
             ViewBag.FestivalId = await _rideRepository.GetFestivalIdForRideAsync(id);
@@ -104,43 +127,85 @@ namespace RideAlong.Controllers
                 festival = festival
             };
             return View(model);
-        }
-
-        [HttpPost]
+        }        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RideCreateViewModel model)
         {
-            if (_currentUser == null) return Unauthorized();
+            Console.WriteLine("[RIDE_CREATE] Create method started");
+            
+            if (CurrentUser == null) 
+            {
+                Console.WriteLine("[RIDE_CREATE] ERROR: CurrentUser is null - authentication failed");
+                return Unauthorized();
+            }
+            
+            Console.WriteLine($"[RIDE_CREATE] User authenticated: {CurrentUser.Username} (ID: {CurrentUser.Id})");
 
             var festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
             if (festival == null)
             {
+                Console.WriteLine($"[RIDE_CREATE] ERROR: Festival not found with ID: {model.Ride.FestivalId}");
                 ModelState.AddModelError("", "Festival not found.");
                 return View(model);
             }
+            
+            Console.WriteLine($"[RIDE_CREATE] Festival found: {festival.FestivalName} (ID: {festival.FestivalId})");
 
-            model.Ride.user_id = _currentUser.Id;
-
+            model.Ride.user_id = CurrentUser.Id;
+            Console.WriteLine($"[RIDE_CREATE] Set ride user_id to: {model.Ride.user_id}");
+            
             if (!ModelState.IsValid)
             {
+                Console.WriteLine("[RIDE_CREATE] ModelState is invalid:");
+                foreach (var state in ModelState)
+                {
+                    foreach (var error in state.Value.Errors)
+                    {
+                        Console.WriteLine($"[RIDE_CREATE] - {state.Key}: {error.ErrorMessage}");
+                    }
+                }
                 model.festival = festival;
                 return View(model);
             }
+            
+            Console.WriteLine("[RIDE_CREATE] ModelState is valid, attempting to save ride");
 
-            var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
-            if (rideId > 0)
-                return RedirectToAction(nameof(Details), new { id = rideId });
+            try
+            {
+                Console.WriteLine($"[RIDE_CREATE] Calling AddAsync with ride data:");
+                Console.WriteLine($"[RIDE_CREATE] - FestivalId: {model.Ride.FestivalId}");
+                Console.WriteLine($"[RIDE_CREATE] - UserId: {model.Ride.user_id}");
+                Console.WriteLine($"[RIDE_CREATE] - DepartureTime: {model.Ride.departure_time}");
+                Console.WriteLine($"[RIDE_CREATE] - AvailableSeats: {model.Ride.available_seats}");
+                Console.WriteLine($"[RIDE_CREATE] - StartAddress: {model.StartAddress?.Street}, {model.StartAddress?.City}");
+                
+                var rideId = await _rideRepository.AddAsync(model.Ride, model.StartAddress, festival);
+                
+                Console.WriteLine($"[RIDE_CREATE] Ride created successfully with ID: {rideId}");
+                
+                if (rideId > 0)
+                {
+                    Console.WriteLine($"[RIDE_CREATE] Redirecting to Details page for ride ID: {rideId}");
+                    return RedirectToAction(nameof(Details), new { id = rideId });
+                }
+                else
+                {
+                    Console.WriteLine("[RIDE_CREATE] ERROR: AddAsync returned invalid ID");
+                    ModelState.AddModelError("", "Failed to create ride. Please try again.");
+                }
+            }            catch
+            {
+                Console.WriteLine("[RIDE_CREATE] ERROR: Exception occurred during ride creation");
+                ModelState.AddModelError("", "Failed to create ride. Please try again.");
+            }
 
-            ModelState.AddModelError("", "Failed to create ride. Please try again.");
             model.festival = festival;
             return View(model);
-        }
-
-        public async Task<IActionResult> Edit(int id)
+        }public async Task<IActionResult> Edit(int id)
         {
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null) return NotFound();
-            if (_currentUser == null || ride.user_id != GetCurrentUserId()) return Unauthorized();
+            if (CurrentUser == null || ride.user_id != GetCurrentUserId()) return Unauthorized();
 
             var startAddress = await _addressRepository.GetByIdAsync(ride.start_location_id ?? 0);
             var endAddress = await _addressRepository.GetByIdAsync(ride.end_location_id ?? 0);
@@ -201,15 +266,13 @@ namespace RideAlong.Controllers
         {
             await _rideRepository.DeleteAsync(id);
             return RedirectToAction(nameof(Index));
-        }
-
-        [HttpPost]
+        }        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> BookRide(int rideId, string returnUrl)
         {
-            if (_currentUser == null) return Unauthorized();
+            if (CurrentUser == null) return Unauthorized();
 
-            int currentUserId = _currentUser.Id;
+            int currentUserId = CurrentUser.Id;
             if (await _rideRepository.IsUserBookedOnRideAsync(rideId, currentUserId))
             {
                 TempData["ErrorMessage"] = "You have already booked this ride.";

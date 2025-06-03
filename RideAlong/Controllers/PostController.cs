@@ -16,8 +16,7 @@ namespace RideAlong.Controllers
 {
     [Authorize]
     public class PostController : Controller, IAsyncActionFilter
-    {
-        private readonly PostService _postService;
+    {        private readonly PostService _postService;
         private readonly FestivalService _festivalService;
         private readonly UserService _userService;
         private readonly ILogger<PostController> _logger;
@@ -33,7 +32,7 @@ namespace RideAlong.Controllers
             this.webHostEnvironment = webHostEnvironment;
         }
 
-        public async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
+        public override async Task OnActionExecutionAsync(ActionExecutingContext context, ActionExecutionDelegate next)
         {
             var username = context.HttpContext.User.Identity?.Name;
             if (!string.IsNullOrEmpty(username))
@@ -56,7 +55,7 @@ namespace RideAlong.Controllers
             {
                 Id = p.Id,
                 UserId = p.UserId,
-                FestivalId = p.FestivalId,
+                FestivalId = p.FestivalId,                
                 Description = p.Description,
                 Likes = p.Likes,
                 CommentId = p.CommentId,
@@ -100,16 +99,16 @@ namespace RideAlong.Controllers
                 ModelState.Remove("UserAvatar");
                 ModelState.Remove("FestivalName");
 
-                if (!ModelState.IsValid)
-                {
-                    var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
-                    _logger.LogWarning("Model validation failed: {Errors}", string.Join(", ", errors));
-                    return await ReloadIndexViewWithError("Please select a festival and enter a description");
-                }
+                //if (!ModelState.IsValid)
+                //{
+                //    var errors = ModelState.Values.SelectMany(v => v.Errors).Select(e => e.ErrorMessage);
+                //    _logger.LogWarning("DEBUG: Model validation failed: {Errors}", string.Join(", ", errors));
+                //    return await ReloadIndexViewWithError("Please select a festival and enter a description");
+                //}
 
                 if (_currentUser == null)
                 {
-                    _logger.LogWarning("Current user is null during post creation");
+                    _logger.LogWarning("DEBUG: Current user is null during post creation");
                     return RedirectToAction("Login", "Home");
                 }
 
@@ -137,14 +136,13 @@ namespace RideAlong.Controllers
                     CommentId = model.CommentId,
                     Likes = 0,
                     CreatedAt = DateTime.UtcNow,
-                    PictureUrl = null
                 };
 
                 if (imageFile != null && imageFile.Length > 0)
                 {
                     try
                     {
-                        string uploadFolder = Path.Combine(webHostEnvironment.WebRootPath, "image", "posts");
+                        string uploadFolder = Path.Combine(webHostEnvironment.WebRootPath, "image", "festivals");
                         if (!Directory.Exists(uploadFolder))
                         {
                             Directory.CreateDirectory(uploadFolder);
@@ -158,27 +156,27 @@ namespace RideAlong.Controllers
                             await imageFile.CopyToAsync(stream);
                         }
 
-                        post.PictureUrl = $"/image/posts/{uniqueFileName}";
+                        post.PictureUrl = $"/image/festivals/{uniqueFileName}";
+                        model.PictureUrl = post.PictureUrl; 
                     }
                     catch (Exception ex)
                     {
-                        _logger.LogError(ex, "Error uploading image");
-                        return await ReloadIndexViewWithError("Error uploading image. Please try again.");
+                        _logger.LogError(ex, "DEBUG: Error uploading image");
+                        return await ReloadIndexViewWithError("DEBUG: Error uploading image. Please try again.");
                     }
                 }
-
                 await _postService.AddAsync(post);
-                TempData["Success"] = "Post created successfully!";
+                TempData["Success"] = "DEBUG: Post created successfully!";
                 return RedirectToAction(nameof(Index));
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Post creation failed");
+                _logger.LogError(ex, "DEBUG: Post creation failed");
                 return await ReloadIndexViewWithError("An unexpected error occurred. Please try again.");
             }
         }
 
-        private async Task<IActionResult> ReloadIndexViewWithError(string errorMessage = null)
+        private async Task<IActionResult> ReloadIndexViewWithError(string? errorMessage = null)
         {
             if (!string.IsNullOrEmpty(errorMessage))
             {
@@ -194,8 +192,7 @@ namespace RideAlong.Controllers
                 UserId = p.Id,
                 FestivalId = p.FestivalId,
                 Description = p.Description,
-                Likes = p.Likes,
-                CommentId = p.CommentId,
+                Likes = p.Likes,                CommentId = p.CommentId,
                 CreatedAt = p.CreatedAt,
                 FestivalName = p.Festival?.FestivalName,
                 PictureUrl = p.PictureUrl, 
@@ -256,19 +253,11 @@ namespace RideAlong.Controllers
             }
 
             return Json(new { likes = post.Likes });
-        }
-
-        [HttpPost]
+        }        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddComment(int postId, int festivalId, string description)
         {
-            var currentUsername = HttpContext.User.Identity?.Name;
-            if (string.IsNullOrEmpty(currentUsername))
-            {
-                return Unauthorized();
-            }
-
-            var currentUser = await _userService.GetUserByUsernameAsync(currentUsername);
+            var currentUser = await GetCurrentUserAsync();
             if (currentUser == null)
             {
                 return Unauthorized();

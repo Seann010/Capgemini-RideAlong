@@ -24,11 +24,9 @@ namespace RideAlong.Data.Repositories
         public async Task<List<Ride>> GetAllAsync()
         {
             return await _context.Rides.ToListAsync();
-        }
-
-        public async Task<Ride> GetByIdAsync(int id)
+        }        public async Task<Ride> GetByIdAsync(int id)
         {
-            return await _context.Rides.FindAsync(id);
+            return await _context.Rides.FindAsync(id) ?? throw new InvalidOperationException($"Ride with ID {id} not found");
         }
 
         public async Task<List<Ride>> GetRidesByUserIdAsync(int userId)
@@ -42,115 +40,57 @@ namespace RideAlong.Data.Repositories
         {
             return await _context.Rides
                 .AnyAsync(r => r.user_id == userId && r.id == rideId);
-        }
-
-        public async Task<int> AddAsync(Ride ride, Address startAddress, FestivalModel festival)
+        }        public async Task<int> AddAsync(Ride ride, Address startAddress, FestivalModel festival)
         {
             using var transaction = await _context.Database.BeginTransactionAsync();
-            
             try
             {
-                // Debug information
-                Console.WriteLine("Adding addresses and ride:");
-                Console.WriteLine($"Start Address: {startAddress.Street}, {startAddress.City}, {startAddress.State}");
-          
-                Console.WriteLine($"Ride: Departure={ride.departure_time}, Seats={ride.available_seats}, UserId={ride.user_id}, FestivalId={ride.FestivalId}");
+                if (festival == null)
+                    throw new ArgumentNullException(nameof(festival), "Festival cannot be null");
 
-                var endAddress = GetAddressDetailsAsync(festival.AddressId).Result;
+                var endAddress = await GetAddressDetailsAsync(festival.AddressId);
+                if (endAddress == null)
+                    throw new InvalidOperationException($"Festival address with ID {festival.AddressId} not found");
 
+                if (startAddress == null)
+                    throw new ArgumentNullException(nameof(startAddress), "Start address cannot be null");
 
-                // Set default values for longitude and latitude if they're null
                 if (string.IsNullOrEmpty(startAddress.Longitude))
                     startAddress.Longitude = "0";
                 if (string.IsNullOrEmpty(startAddress.Latitude))
                     startAddress.Latitude = "0";
-                if (string.IsNullOrEmpty(endAddress.Longitude))
-                    endAddress.Longitude = "0";
-                if (string.IsNullOrEmpty(endAddress.Latitude))
-                    endAddress.Latitude = "0";
 
-                // Add addresses to context
-                await _context.Addresses.AddAsync(startAddress);
-
-                // Save changes to get the address IDs
-                Console.WriteLine("Saving addresses...");
-                await _context.SaveChangesAsync();
-                Console.WriteLine($"Addresses saved. Start ID: {startAddress.Id}, End ID: {endAddress.Id}");
-
-                // Set the location IDs on the ride
-                ride.start_location_id = startAddress.Id;
-                ride.end_location_id = endAddress.Id;
-
-                // Add ride to context
-                await _context.Rides.AddAsync(ride);
-
-                // Save changes again to save the ride
-                Console.WriteLine("Saving ride...");
-                await _context.SaveChangesAsync();
-                Console.WriteLine($"Ride saved. ID: {ride.id}");
-                await transaction.CommitAsync();
-                return ride.id;
-            }
-            catch (DbUpdateException ex)
-            {
-                var innerException = ex.InnerException;
-                Console.WriteLine($"Database error: {ex.Message}");
-                if (innerException != null)
+                var existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a =>
+                    a.Street == startAddress.Street &&
+                    a.City == startAddress.City &&
+                    a.State == startAddress.State &&
+                    a.Country == startAddress.Country &&
+                    a.PostalCode == startAddress.PostalCode);                int startAddressId;
+                if (existingStartAddress != null)
                 {
-                    return 0;
-                }
-                
-                bool hasCoordinates = !string.IsNullOrEmpty(startAddress.Latitude) && 
-                                      !string.IsNullOrEmpty(startAddress.Longitude);
-                
-                Address existingStartAddress = null;
-                
-                if (hasCoordinates)
-                {
-                    existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a => 
-                        a.Latitude == startAddress.Latitude && 
-                        a.Longitude == startAddress.Longitude);
-                }
-                
-                if (existingStartAddress == null)
-                {
-                    existingStartAddress = await _context.Addresses.FirstOrDefaultAsync(a =>
-                        a.Street == startAddress.Street &&
-                        a.City == startAddress.City &&
-                        a.State == startAddress.State &&
-                        a.Country == startAddress.Country &&
-                        a.PostalCode == startAddress.PostalCode);
-                }
-                    
-                if (existingStartAddress == null)
-                {
-                    _context.Addresses.Add(startAddress);
-                    await _context.SaveChangesAsync();
-                    ride.start_location_id = startAddress.Id;
+                    startAddressId = existingStartAddress.Id;
                 }
                 else
                 {
-                    ride.start_location_id = existingStartAddress.Id;
+                    await _context.Addresses.AddAsync(startAddress);
+                    await _context.SaveChangesAsync();
+                    startAddressId = startAddress.Id;
                 }
-                
-                var festivalAddress = await _context.Addresses.FindAsync(festival.AddressId);
-                if (festivalAddress != null)
-                {
-                    ride.end_location_id = festivalAddress.Id;
-                }
-                
+
+                ride.start_location_id = startAddressId;
+                ride.end_location_id = endAddress?.Id ?? throw new InvalidOperationException("End address not found");
                 ride.FestivalId = festival.FestivalId;
-                
-                _context.Rides.Add(ride);
+
+                await _context.Rides.AddAsync(ride);
                 await _context.SaveChangesAsync();
                 
                 await transaction.CommitAsync();
                 return ride.id;
             }
-            catch (Exception)
+            catch
             {
                 await transaction.RollbackAsync();
-                return 0;
+                throw;
             }
         }
 
@@ -231,11 +171,9 @@ namespace RideAlong.Data.Repositories
             return await _context.RideBookings
                 .Where(rb => rb.RideId == rideId)
                 .ToListAsync();
-        }
-
-        public async Task<RideBooking> GetBookingByIdAsync(int bookingId)
+        }        public async Task<RideBooking> GetBookingByIdAsync(int bookingId)
         {
-            return await _context.RideBookings.FindAsync(bookingId);
+            return await _context.RideBookings.FindAsync(bookingId) ?? throw new InvalidOperationException($"Booking with ID {bookingId} not found");
         }
 
         public async Task UpdateBookingStatusAsync(int bookingId, string status)

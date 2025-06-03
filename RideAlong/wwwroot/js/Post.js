@@ -83,11 +83,8 @@
         } else {
             commentInputArea.style.display = 'none';
         }
-    };
-
-    window.submitComment = async function (event, postId) {
+    };    window.submitComment = async function (event, postId) {
         event.preventDefault();
-        console.log("[DEBUG] Comment submission started");
 
         const form = event.target;
         const formData = new FormData(form);
@@ -108,7 +105,7 @@
 
             window.location.reload();
         } catch (error) {
-            console.error("[ERROR] Comment submission failed:", error);
+            console.error("Comment submission failed:", error);
             alert(`Comment failed: ${error.message}`);
         }
     };

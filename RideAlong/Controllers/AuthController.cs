@@ -100,13 +100,16 @@ namespace RideAlong.Controllers
 
             var token = _jwtService.GenerateToken(existingUser.Username, existingUser.Email, existingUser.Role);
 
-            Response.Cookies.Append("jwt", token, new CookieOptions
+            var cookieOptions = new CookieOptions
             {
                 HttpOnly = true,
-                Secure = true,
-                SameSite = SameSiteMode.Strict,
-                Expires = DateTime.UtcNow.AddHours(1)
-            });
+                Secure = false,
+                SameSite = SameSiteMode.Lax,
+                Path = "/",
+                Expires = DateTime.UtcNow.AddDays(7)
+            };
+
+            Response.Cookies.Append("jwt", token, cookieOptions);
 
             return Ok(new { username = existingUser.Username });
         }

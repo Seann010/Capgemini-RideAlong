@@ -37,41 +37,16 @@ namespace RideAlong.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CreateFestival(FestivalCreateViewModel model)
-        {
-            try
+        {            try
             {
-                Console.WriteLine($"ModelState.IsValid: {ModelState.IsValid}");
-
-                foreach (var entry in ModelState)
-                {
-                    foreach (var error in entry.Value.Errors)
-                    {
-                        Console.WriteLine($"[Model Error] {entry.Key}: {error.ErrorMessage}");
-                    }
-                }
-
-
                 if (!ModelState.IsValid)
                 {
-                    foreach (var entry in ModelState)
-                    {
-                        foreach (var error in entry.Value.Errors)
-                        {
-                            Console.WriteLine($"ModelState error on '{entry.Key}': {error.ErrorMessage}");
-                        }
-                    }
-
                     return View(model);
                 }
 
-                
                 var savedAddress = await _addressRepository.AddAsync(model.Address);
-
-                
                 model.Festival.AddressId = savedAddress.Id;
                 model.Festival.Picture = "image/festivals/10.jpg";
-
-                
                 await _festivalRepository.AddAsync(model.Festival);
 
                 TempData["SuccessMessage"] = "Festival created successfully!";

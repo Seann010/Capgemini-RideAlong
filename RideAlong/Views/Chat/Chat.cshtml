@@ -9,21 +9,14 @@
 
 <div class="chat-parent-container">
     <div class="chat-container">
-        <!-- Contacts Sidebar -->
-        <div class="contacts-sidebar">
-            <div class="contact-header">
+        <!-- Contacts Sidebar -->        <div class="contacts-sidebar">
             <h5>Contacts</h5>
-            <a href="@Url.Action("Users")" class="text-primary">Find more users</a>
+            <div style="display: flex; justify-content: left; align-items: center; margin-bottom: 20px; gap: 20px">
+                <h2 class="text-dark mb-0">Chat</h2>
+                <a href="@Url.Action("Users")" class="btn btn-primary">
+                    ← Find new contacts
+                </a>
             </div>
-            @* @if (User.IsInRole("admin")) *@
-            @* { *@
-                @* <div style="display: flex; justify-content: left; align-items: center; margin-bottom: 20px; gap: 20px"> *@
-                @*     <h2 class="text-dark mb-0">Chat</h2> *@
-                @*     <a href="@Url.Action("Users")" class="btn btn-primary"> *@
-                @*         ← Find new contacts *@
-                @*     </a> *@
-                @* </div> *@
-            @* } *@
             <ul class="list-unstyled">
                 @if (contacts != null && contacts.Any())
                 {
@@ -119,36 +112,6 @@
             if (chatMessages) {
                 chatMessages.scrollTop = chatMessages.scrollHeight;
             }
-        };
-    </script>
-
-    @* <script> *@
-    @*     var connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); *@
-
-    @*     connection.start().catch(function (err) { *@
-    @*         return console.error(err.toString()); *@
-    @*     }); *@
-
-    @*     document.getElementById("SendMessage").addEventListener("click", function (event) { *@
-    @*         event.preventDefault(); *@
-    @*         var user = document.getElementById("displayname").value.toString(); *@
-    @*         var message = document.getElementById("message").value; *@
-
-    @*         connection.invoke("SendMessage", user, message).catch(function (err) { *@
-    @*             return console.error(err.toString()); *@
-    @*         }); *@
-    @*     }); *@
-
-    @*     connection.on("ReceiveMessage", function (user, message) { *@
-    @*         var encodedMsg = user + ": " + message; *@
-    @*         var li = document.createElement("li"); *@
-    @*         li.textContent = encodedMsg; *@
-
-    @*         var discussion = document.getElementById("discussion"); *@
-    @*         if (discussion) { *@
-    @*             discussion.appendChild(li); *@
-    @*         } *@
-    @*     }); *@
-    @* </script> *@
+        };    </script>
 }
 
