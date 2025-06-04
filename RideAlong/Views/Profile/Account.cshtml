@@ -22,7 +22,7 @@
     <div class="main-content">
         <form asp-action="UpdateProfile" method="post" class="profile-form" enctype="multipart/form-data">
             <div class="profile-picture">
-                <img src="@(Model.ProfilePicture ?? "/images/default-profile.png")" alt="Profile Picture">
+                <img src="@(Model.ProfilePicture ?? "/image/default-profile.png")" alt="Profile Picture">
                 <div class="profile-picture-actions">
                     <button type="button" class="btn-upload" id="uploadPhotoBtn">Upload New Photo</button>
                     <button type="submit" formaction="@Url.Action("DeleteProfilePicture")" class="btn-delete" id="deletePhotoBtn">Delete</button>

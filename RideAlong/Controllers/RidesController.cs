@@ -130,7 +130,8 @@ namespace RideAlong.Controllers
                 festival = festival
             };
             return View(model);
-        }        [HttpPost]
+        }        
+        [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(RideCreateViewModel model)
         {
@@ -204,7 +205,8 @@ namespace RideAlong.Controllers
 
             model.festival = festival;
             return View(model);
-        }public async Task<IActionResult> Edit(int id)
+        }
+        public async Task<IActionResult> Edit(int id)
         {
             var ride = await _rideRepository.GetByIdAsync(id);
             if (ride == null) return NotFound();
@@ -225,21 +227,49 @@ namespace RideAlong.Controllers
 
             return View(model);
         }
-
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(int id, RideEditViewModel model)
         {
+            Console.WriteLine($"[EDIT_RIDE] Received id: {id}, model.Ride.id: {model.Ride.id}");
             if (id != model.Ride.id) return NotFound();
 
             if (!ModelState.IsValid)
             {
+                foreach (var state in ModelState)
+                {
+                    foreach (var error in state.Value.Errors)
+                    {
+                        Console.WriteLine($"[EDIT_RIDE] Error in {state.Key}: {error.ErrorMessage}");
+                    }
+                }
                 model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
                 return View(model);
             }
 
             var existingRide = await _rideRepository.GetByIdAsync(id);
             if (existingRide == null) return NotFound();
+
+            // Validate addresses  
+            if (model.StartAddress == null || model.EndAddress == null)
+            {
+                Console.WriteLine("[EDIT_RIDE] ERROR: StartAddress or EndAddress is null");
+                ModelState.AddModelError("", "Address data is incomplete.");
+                model.festival = await _festivalRepository.GetByIdAsync(model.Ride.FestivalId ?? 0);
+                return View(model);
+            }
+
+            // Ensure postal_code is not null  
+            if (string.IsNullOrEmpty(model.StartAddress.PostalCode))
+            {
+                Console.WriteLine("[EDIT_RIDE] WARNING: StartAddress.PostalCode is null, setting default");
+                model.StartAddress.PostalCode = "UNKNOWN";
+            }
+            if (string.IsNullOrEmpty(model.EndAddress.PostalCode))
+            {
+                Console.WriteLine("[EDIT_RIDE] WARNING: EndAddress.PostalCode is null, setting default");
+                model.EndAddress.PostalCode = "UNKNOWN";
+            }
 
             var savedStartAddress = await _addressRepository.SaveAsync(model.StartAddress);
             var savedEndAddress = await _addressRepository.SaveAsync(model.EndAddress);
@@ -251,9 +281,9 @@ namespace RideAlong.Controllers
             existingRide.notes = model.Ride.notes;
 
             await _rideRepository.UpdateAsync(existingRide, savedStartAddress, savedEndAddress);
-            return RedirectToAction(nameof(Index));
+            Console.WriteLine($"[EDIT_RIDE] Ride updated successfully with ID: {id}");
+            return RedirectToAction("GetRidesByFestivalId", "Festival", new { festivalId = model.Ride.FestivalId });
         }
-
         public async Task<IActionResult> Delete(int id)
         {
             var ride = await _rideRepository.GetByIdAsync(id);
